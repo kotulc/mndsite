@@ -34,6 +34,18 @@
   --feed-chip-text-lightness: 73%;
   --feed-active-chip-lightness: 83%;
 }
+html:is([data-theme="neo"], [data-theme="modern"]) .mnd-feed {
+  --feed-soft: var(--site-theme-surface);
+  --feed-stripe: color-mix(in oklch, var(--site-theme-surface), var(--site-chrome-bg));
+  --feed-edge: var(--site-gray-400);
+  --feed-focus: var(--site-primary-600);
+  --feed-divider: var(--site-gray-200);
+  --feed-secondary: var(--site-gray-600);
+  --feed-active-text: var(--site-gray-900);
+  --feed-active-meta: var(--site-gray-600);
+  --feed-active-background: var(--site-chrome-bg);
+  color: var(--site-gray-900);
+}
 .mnd-feed > :nth-child(even) { --feed-card-fill: var(--feed-stripe); }
 .mnd-feed-entry { container: feed-card / inline-size; min-width: 0; margin-inline: .65rem; border: 1px solid var(--feed-border); border-radius: .25rem; background: var(--feed-card-fill, var(--feed-soft)); }
 .mnd-feed-entry[open] {

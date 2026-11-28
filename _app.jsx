@@ -4,11 +4,21 @@ import '../styles/global.css'
 import '../components/feed/feed.css'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
+import { ThemeProvider, useTheme } from 'next-themes'
 import { browseFilter } from '../components/facets'
 import { SiteSearchProvider } from '../components/SiteSearch'
 import siteMeta from '../public/site-meta.json'
 import { useEffect } from 'react'
 import siteConfig from '../site.config'
+
+const THEMES = ['light', 'dark', 'neo', 'modern']
+const THEME_COLORS = { neo: '#080d0a', modern: '#131e28' }
+
+function ThemeColor() {
+  const { resolvedTheme } = useTheme()
+  const color = Object.hasOwn(THEME_COLORS, resolvedTheme) && THEME_COLORS[resolvedTheme]
+  return color ? <Head><meta name="theme-color" content={color} /></Head> : null
+}
 
 
 export default function App({ Component, pageProps }) {
@@ -33,9 +43,12 @@ export default function App({ Component, pageProps }) {
             href={new URL('rss.xml', siteConfig.rss.site_url).href} />
         </Head>
       )}
-      <SiteSearchProvider>
-        <Component {...pageProps} />
-      </SiteSearchProvider>
+      <ThemeProvider attribute="data-theme" themes={THEMES} enableColorScheme={false} disableTransitionOnChange>
+        <SiteSearchProvider>
+          <Component {...pageProps} />
+        </SiteSearchProvider>
+        <ThemeColor />
+      </ThemeProvider>
     </>
   )
 }

@@ -106,10 +106,12 @@ mndsite configuration is limited to rendering, content paths, navigation order, 
 The `theme` block styles the whole site from two named presets — no CSS required.
 
 **`theme.color`** sets the accent palette used for links, active nav items, chips, and
-buttons, in both light and dark mode. Available palettes:
+buttons in the standard Light and Dark modes. Available palettes:
 
 `default` · `slate` · `gray` · `blue` · `indigo` · `violet` · `rose` · `orange` ·
 `amber` · `emerald` · `teal` · `cyan`
+
+The navbar theme button cycles through **System**, **Light**, **Dark**, **Modern**, and **Neo** and remembers the selection in the browser. System follows the device setting. Modern uses mndflow's blue canvas and keeps the site's configured typeset. Neo uses mndflow's green retro palette and a monospace font.
 
 **`theme.typeset`** sets the body font from a curated system-font stack — zero network
 requests, no layout shift:
@@ -128,8 +130,8 @@ requests, no layout shift:
 |-------|--------|
 | `none` | Nextra defaults (navbar white/dark; footer light gray / dark neutral) |
 | `primary` | Soft tint from `theme.color` |
-| `background` | Match the page background (white in light mode, `#111` in dark) |
-| CSS color | Applied as-is in both modes, e.g. `"#f8fafc"` |
+| `background` | Match the page background in the selected mode |
+| CSS color | Applied as-is in every mode, e.g. `"#f8fafc"` |
 
 ```yaml
 theme:
