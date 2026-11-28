@@ -5,6 +5,7 @@
 const fs   = require('fs')
 const os   = require('os')
 const path = require('path')
+const { execFileSync } = require('node:child_process')
 
 const { parse_fm, sort_entries, extract_content, norm_path, slug_to_title } = require('../../scripts/ingest')
 const { load_config } = require('../../scripts/config')
@@ -169,7 +170,11 @@ test('reading card indexing uses rendered heading IDs and honors page overrides'
   fs.writeFileSync(path.join(content, 'default.md'), '# Default\n\n## Card\n\n### Inline\n\nInline prose.\n')
   fs.writeFileSync(path.join(content, 'summary.md'), '---\nreading_cards:\n  card: A short preview\n---\n\n# Summary\n\n## Card\n')
   const config = { ...load_config(ROOT_CFG), content, root: destination, feed: null, homepage_feed: false }
-  await ingest.run(config)
+  // Start without a live pages/ directory, as on the deployment runner.
+  execFileSync(process.execPath, [
+    '-e', "require(process.argv[1]).run(JSON.parse(require('node:fs').readFileSync(0, 'utf8')))",
+    require.resolve('../../scripts/ingest'),
+  ], { cwd: content, input: JSON.stringify(config) })
 
   const search = JSON.parse(fs.readFileSync(path.join(destination, 'public', 'search-index.json'), 'utf8'))
   expect(search['/nested'].cards.map(({ id, parents }) => [id, parents])).toEqual([

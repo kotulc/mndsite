@@ -74,10 +74,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.reading-article[data-scrolling]) {
-    scroll-behavior: smooth;
-  }
-
   .reading-card[data-animate] .mnd-feed-chevron {
     transition: transform 200ms ease;
   }
