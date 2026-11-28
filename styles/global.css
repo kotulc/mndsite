@@ -3,6 +3,7 @@
 /* Site design tokens — primary shades derive from Nextra's theme-injected hue/saturation
    (set via theme.color in mndsite.yaml), so custom classes follow the configured palette */
 :root {
+  color-scheme: light;
   --site-hs: var(--nextra-primary-hue, 212deg) var(--nextra-primary-saturation, 100%);
   --site-primary-100: hsl(var(--site-hs) 94%);
   --site-primary-600: hsl(var(--site-hs) 45%);
@@ -20,6 +21,7 @@
 }
 
 :is(html[class~="dark"]) {
+  color-scheme: dark;
   --site-primary-100: hsl(var(--site-hs) 45% / 0.18);
   --site-primary-600: hsl(var(--site-hs) 60%);
   --site-primary-700: hsl(var(--site-hs) 70%);
@@ -31,6 +33,61 @@
   --site-gray-900: #ededed;
   --site-section-link: #9ca3af;
   --site-chrome-bg: #111;
+}
+
+/* Neo and Modern use mndflow's retro and cyanotype palettes. */
+html[data-theme="neo"] {
+  --nextra-primary-hue: 142deg;
+  --nextra-primary-saturation: 64%;
+  --site-chrome-bg: oklch(.145 .015 160);
+  --site-theme-surface: oklch(.195 .0175 160);
+  --site-gray-100: oklch(.255 .02 160);
+  --site-gray-200: oklch(.335 .0275 160);
+  --site-gray-400: oklch(.50 .03 160);
+  --site-gray-500: oklch(.65 .035 160);
+  --site-gray-600: oklch(.75 .035 160);
+  --site-gray-900: oklch(.88 .05 160);
+  --site-primary-600: oklch(.80 .19 150);
+}
+
+html[data-theme="modern"] {
+  --nextra-primary-hue: 204deg;
+  --nextra-primary-saturation: 76%;
+  --site-chrome-bg: oklch(.225 .0225 245);
+  --site-theme-surface: oklch(.275 .02625 245);
+  --site-gray-100: oklch(.335 .03 245);
+  --site-gray-200: oklch(.45 .04125 245);
+  --site-gray-400: oklch(.545 .045 245);
+  --site-gray-500: oklch(.68 .0525 245);
+  --site-gray-600: oklch(.78 .0525 245);
+  --site-gray-900: oklch(.945 .04 245);
+  --site-primary-600: oklch(.86 .13 230);
+}
+
+html:is([data-theme="neo"], [data-theme="modern"]) {
+  --site-primary-100: color-mix(in oklch, var(--site-primary-600) 16%, transparent);
+  --site-primary-700: color-mix(in oklch, var(--site-primary-600), var(--site-gray-900) 25%);
+  --site-section-link: var(--site-gray-600);
+}
+
+html:is([data-theme="neo"], [data-theme="modern"]) :is(body, .nextra-content, .page-title-row h1) {
+  color: var(--site-gray-900);
+}
+
+html:is([data-theme="neo"], [data-theme="modern"]) body {
+  background-color: var(--site-chrome-bg);
+}
+
+html[data-theme="neo"] body {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+html:is([data-theme="neo"], [data-theme="modern"]) :is(.theme-toggle, a.nx-text-primary-600:not([data-reading-open])) {
+  color: var(--site-primary-600);
+}
+
+html:is([data-theme="neo"], [data-theme="modern"]) .nextra-toc a.nx-text-gray-500:not([data-reading-open], :hover) {
+  color: var(--site-section-link);
 }
 
 .reading-article {
@@ -158,7 +215,18 @@
   align-self: center;
 }
 
-/* Navbar/footer chrome — loaded after Nextra; html data attrs set in theme.config.jsx. */
+/* Navbar/footer chrome — html data attributes come from _document.jsx. */
+html:is([data-theme="neo"], [data-theme="modern"]):is(:not([data-chrome-navbar]), [data-chrome-navbar="none"]) .nextra-nav-container-blur,
+html:is([data-theme="neo"], [data-theme="modern"]):is(:not([data-chrome-footer]), [data-chrome-footer="none"]) footer {
+  background-color: var(--site-theme-surface) !important;
+}
+
+@media (width < 768px) {
+  html:is([data-theme="neo"], [data-theme="modern"]) .nextra-sidebar-container {
+    background-color: var(--site-chrome-bg);
+  }
+}
+
 html[data-chrome-navbar="primary"] .nextra-nav-container-blur {
   background-color: hsl(var(--site-hs) 94%) !important;
 }
