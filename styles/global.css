@@ -14,6 +14,7 @@
   --site-gray-500: #6b7280;
   --site-gray-600: #4b5563;
   --site-gray-900: #111827;
+  --site-section-link: var(--site-gray-500);
   --site-chrome-bg: #fff;   /* page background — used by theme.navbar/footer: background */
   --content-gutter: 1.5rem;
 }
@@ -28,7 +29,137 @@
   --site-gray-500: #8a8a8a;
   --site-gray-600: #a3a3a3;
   --site-gray-900: #ededed;
+  --site-section-link: #9ca3af;
   --site-chrome-bg: #111;
+}
+
+.reading-article {
+  --reading-toolbar-height: 3rem;
+  margin-top: 1.5rem;
+  overflow-anchor: none;
+}
+
+.reading-controls {
+  position: sticky;
+  top: var(--nextra-navbar-height, 4rem);
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--reading-toolbar-height);
+  margin-bottom: .75rem;
+  padding: .25rem .625rem;
+  border-bottom: 1px solid var(--site-gray-200);
+  background: var(--site-chrome-bg);
+  color: var(--site-gray-600);
+  font-size: .8125rem;
+}
+
+.reading-controls button {
+  padding: .45rem .5rem;
+  border-radius: .35rem;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.reading-controls button:enabled:hover {
+  background: var(--site-gray-100);
+}
+
+.reading-card > summary,
+.reading-card-body [id] {
+  scroll-margin-top: calc(var(--reading-toolbar-height) + 0.75rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.reading-article[data-scrolling]) {
+    scroll-behavior: smooth;
+  }
+
+  .reading-card[data-animate] .mnd-feed-chevron {
+    transition: transform 200ms ease;
+  }
+
+  .reading-card::details-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 0fr;
+  }
+
+  .reading-card[data-animate]::details-content {
+    transition: grid-template-rows 220ms ease, content-visibility 220ms allow-discrete;
+  }
+
+  .reading-card[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
+  .reading-card > .reading-card-panel {
+    overflow: clip;
+    min-height: 0;
+  }
+}
+
+.reading-subsection {
+  margin-block: .5rem;
+  border: 1px solid var(--feed-border);
+  border-radius: .25rem;
+}
+
+.reading-subsection[open] {
+  border-color: var(--feed-edge);
+}
+
+.reading-subsection > summary {
+  min-height: 2.5rem;
+  padding: .45rem .7rem;
+}
+
+.reading-subsection > summary .mnd-feed-title {
+  font-size: .9375rem;
+  white-space: normal;
+}
+
+.reading-card-body [data-reading-id] > :is(h2, h3):first-child:not(:focus-within) {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Nextra renders page navigation after a separate vertical spacer. */
+.nextra-content > main > .nx-mt-16:has(+ .nx-border-t.nx-pt-8 > a[title]) {
+  margin-top: 3rem;
+}
+
+.nextra-content > main > .nx-border-t.nx-pt-8:has(> a[title]) {
+  align-items: baseline;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top-width: 0;
+}
+
+.nextra-content > main > .nx-border-t.nx-pt-8 > a[title] {
+  max-width: calc((100% - 1rem) / 2);
+  padding: 0;
+  color: var(--site-primary-700);
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.nextra-content > main > .nx-border-t.nx-pt-8 > a[title]:hover {
+  color: var(--site-primary-600);
+}
+
+.nextra-content > main > .nx-border-t.nx-pt-8 > a[title] > svg {
+  height: 0.875rem;
+  align-self: center;
 }
 
 /* Navbar/footer chrome — loaded after Nextra; html data attrs set in theme.config.jsx. */
@@ -80,6 +211,117 @@ html[data-chrome-footer="background"] footer {
   display: none;
 }
 
+.nextra-sidebar-container > .nx-grow {
+  padding-inline: .9rem;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+}
+
+.support-banner {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  min-block-size: var(--support-banner-height);
+  padding: .25rem 1rem max(.25rem, env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--site-gray-200);
+  background: color-mix(in srgb, var(--site-chrome-bg) 96%, var(--site-gray-900));
+  color: var(--site-gray-600);
+  font-size: .8125rem;
+  text-align: center;
+}
+
+body:has(.support-banner) {
+  --support-banner-height: calc(2.25rem + env(safe-area-inset-bottom));
+}
+
+.support-banner a {
+  padding: .125rem .75rem;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.support-banner:hover,
+.support-banner:has(a:focus-visible) {
+  border-block-start-color: color-mix(in srgb, var(--site-primary-600) 35%, var(--site-gray-200));
+  background-color: var(--site-chrome-bg);
+  background-image: linear-gradient(var(--site-primary-100), var(--site-primary-100));
+  color: var(--site-gray-900);
+}
+
+.support-banner a:focus-visible {
+  outline: 2px solid var(--site-primary-600);
+  outline-offset: 2px;
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) {
+  gap: .15rem;
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) li > :is(a, button) {
+  border-radius: .36rem;
+  padding: .57rem .65rem;
+  color: var(--site-section-link);
+  font-weight: 540;
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) li > :is(a, button):hover {
+  background: var(--site-gray-100);
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) li > :is(a, button):focus-visible {
+  outline: 2px solid var(--site-gray-500);
+  outline-offset: -2px;
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) li.active > :is(a, button) {
+  background: var(--site-gray-100);
+  color: var(--site-gray-900);
+  font-weight: 650;
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) ul {
+  gap: .05rem;
+  margin: 0 0 .2rem;
+  margin-inline-start: 1.15rem;
+  padding-inline: .5rem 0;
+  border-inline-start: 1px solid var(--site-gray-200);
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) ul::before {
+  content: none;
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) ul li > :is(a, button) {
+  padding: .24rem .48rem;
+  font-size: .8125rem;
+}
+
+/* Nextra also adds section anchors to its mobile navigation tree. */
+.nextra-menu-mobile li.active > ul:has(> li > a[href^="#"]) {
+  display: none;
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) li > div > .nx-pt-1:has(> ul) {
+  padding-top: 0;
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) li:has(> :is(a, button) + div) > :is(a, button) {
+  font-weight: 650;
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) > li:has(> :is(a, button) + div) > :is(a, button) {
+  padding-block-end: .375rem;
+}
+
+.nextra-sidebar-container :is(.nextra-menu-desktop, .nextra-menu-mobile) li:has(> :is(a, button) + div) > :is(a, button) > svg {
+  width: .95rem;
+  height: .95rem;
+  color: var(--site-gray-600);
+  flex: none;
+}
+
 .nextra-search input {
   display: block;
   width: 100%;
@@ -93,6 +335,10 @@ html[data-chrome-footer="background"] footer {
 
 .nextra-search input:focus-visible {
   outline: 2px solid var(--site-primary-600);
+}
+
+html:has(.published-feed) {
+  --nextra-navbar-height: 3.25rem;
 }
 
 @media (width < 768px) {
@@ -130,6 +376,19 @@ html[data-chrome-footer="background"] footer {
 
   .nextra-sidebar-container.md\:nx-w-64 {
     width: var(--sidebar-width);
+  }
+
+  .nextra-sidebar-container.md\:nx-sticky::after {
+    content: "";
+    position: absolute;
+    inset-block: 1.4rem 1rem;
+    inset-inline-end: 0;
+    border-inline-end: 1px solid var(--site-gray-200);
+    pointer-events: none;
+  }
+
+  .nextra-sidebar-container > .nx-grow {
+    padding-block: 1.4rem 1rem;
   }
 
   .nextra-nav-container nav {
@@ -173,6 +432,59 @@ html[data-chrome-footer="background"] footer {
   .navbar-icons {
     width: calc(var(--sidebar-width) - 1.5rem);
   }
+
+}
+
+@media screen and (min-width: 768px) {
+  /* Reserve the navigation column while the sidebar stays pinned to the viewport. */
+  div:has(> .nextra-sidebar-container.md\:nx-sticky) {
+    padding-inline-start: var(--sidebar-width);
+  }
+
+  div:has(> .nextra-sidebar-container.md\:nx-sticky.md\:nx-w-20) {
+    padding-inline-start: 5rem;
+  }
+
+  .nextra-sidebar-container.md\:nx-sticky {
+    position: fixed;
+    top: var(--nextra-navbar-height);
+    inset-inline-start: max(0px, (100% - 90rem) / 2);
+    height: min(var(--site-sidebar-height, 100vh), calc(100vh - var(--nextra-navbar-height) - var(--support-banner-height, 0px)));
+    transition-property: width;
+  }
+
+  .nextra-sidebar-container.md\:nx-sticky > .nx-grow {
+    height: auto;
+    min-height: 0;
+  }
+}
+
+@media screen and (min-width: 1280px) {
+  div:has(> .nextra-toc) {
+    padding-inline-end: var(--sidebar-width);
+  }
+
+  body:has(:is(.published-feed, .page-feed)) div:has(> .nextra-toc):not(:has(> .nextra-toc :is(a, button, .page-contents-desc))) {
+    padding-inline-end: 0;
+  }
+
+  .nextra-toc {
+    position: fixed;
+    top: var(--nextra-navbar-height);
+    inset-inline-end: max(0px, (100% - 90rem) / 2);
+    max-height: min(var(--site-sidebar-height, 100vh), calc(100vh - var(--nextra-navbar-height) - var(--support-banner-height, 0px)));
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    overflow-anchor: none;
+  }
+
+  /* Scroll the outer panel so Nextra's active-heading effect cannot scroll it. */
+  .nextra-toc > .nextra-scrollbar {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
 }
 
 
@@ -458,12 +770,16 @@ button.chip-danger:hover { background: #fee2e2; filter: none; }
 
 /* Page contents — the right sidebar body (toc.title + toc.extraContent) and the same
    body inline in the Contents panel. */
-.page-contents {
+.page-contents,
+.nextra-toc p:has(.page-contents-heading) + ul {
   font-size: 0.8125rem;
+}
+
+.page-contents {
   color: var(--site-gray-600);
 }
 
-/* Block labels (Description / On This Page / Related), shared with the filter panel.
+/* Block labels (Description / Page sections / Related), shared with the filter panel.
    Declared block so the sidebar's <span> copies stack like the <p> copies elsewhere. */
 .panel-label {
   display: block;
@@ -473,7 +789,6 @@ button.chip-danger:hover { background: #fee2e2; filter: none; }
   font-weight: 600;
 }
 
-/* Description: a <p> in the panel, a <span> inside Nextra's ToC title <p> in the sidebar */
 .page-contents-desc {
   display: block;
   margin: 0;
@@ -482,28 +797,34 @@ button.chip-danger:hover { background: #fee2e2; filter: none; }
   line-height: 1.6;
 }
 
-/* Only the sidebar title slot puts these two adjacent, with no block wrapper between,
-   so the description's divider hangs off the heading that follows it. */
-.page-contents-desc + .page-contents-heading {
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--site-gray-200);
-}
-
-/* One rhythm down the sidebar: 1.25rem between blocks, whoever renders them. Nextra's
-   own divider above Related is 2rem/2rem out of the box — bring it into line. */
-.nextra-toc .page-contents-block + .page-contents-block {
+/* Keep the spacing consistent between metadata blocks. */
+.page-contents-block + .page-contents-block {
   margin-top: 1.25rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--site-gray-200);
 }
 
 .nextra-toc div.nx-sticky.nx-bottom-0 {
+  position: static;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+  box-shadow: none;
+}
+
+.nextra-toc ul + div.nx-sticky.nx-bottom-0:has(.page-contents-block) {
   margin-top: 1.25rem;
   padding-top: 1.25rem;
+  border-top: 1px solid var(--site-gray-200);
 }
 
 .nextra-toc p:has(.page-contents-heading) { margin-bottom: 0.375rem; }
+
+.nextra-toc a[data-reading-open],
+.page-contents-list a[aria-current="location"] {
+  color: var(--site-primary-700);
+  font-weight: 600;
+}
 
 .page-contents-list {
   list-style: none;
@@ -514,39 +835,95 @@ button.chip-danger:hover { background: #fee2e2; filter: none; }
 .page-contents-list li { margin: 0; }
 
 .page-contents-list li,
-.related-link { padding: 0.25rem 0; }
+.related-link { padding-block: 0.25rem; }
+
+.page-contents-list a,
+.related-link a {
+  color: var(--site-section-link);
+  text-decoration: none;
+}
 
 .page-contents-list a {
-  color: var(--site-primary-600);
-  text-decoration: none;
   font-weight: 500;
   line-height: 1.35;
 }
 
 .page-contents-list a:hover { text-decoration: underline; text-underline-offset: 2px; }
 
-.page-contents-sub { padding-left: 0.85rem; }
+.page-contents-sub { padding-inline-start: 1rem; }
 
-.page-contents-sub a { font-weight: 400; color: var(--site-gray-600); }
+.page-contents-sub a { font-weight: 400; }
 
-.page-contents-sub a:hover { color: var(--site-primary-600); }
+.related-link a { font-weight: 600; }
 
-.related-link a {
-  color: var(--site-primary-600);
-  text-decoration: none;
-  font-weight: 600;
+.related-link a:hover { color: var(--site-gray-900); }
+
+button.page-contents-toggle {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
 }
 
-.related-link a:hover { text-decoration: underline; }
-
-.page-contents-edit {
-  display: block;
-  color: var(--site-primary-600);
-  text-decoration: none;
-  font-weight: 500;
+button.page-contents-toggle:hover {
+  color: var(--site-gray-900);
 }
 
-.page-contents-edit:hover { text-decoration: underline; }
+.page-contents-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--site-gray-400);
+  border-radius: 2px;
+  font: bold 0.875rem/1 Georgia, serif;
+}
+
+.page-contents-toggle:hover .page-contents-icon {
+  border-color: currentColor;
+  background: var(--site-gray-100);
+}
+
+.page-contents-toggle[aria-expanded="true"] .page-contents-icon {
+  border-color: currentColor;
+  background: var(--site-primary-100);
+  color: var(--site-primary-700);
+}
+
+.page-contents-panel {
+  margin-block: 0.75rem 1.25rem;
+  padding: 1rem;
+  scroll-margin-top: calc(var(--nextra-navbar-height, 4rem) + 0.75rem);
+  border: 1px solid var(--site-gray-200);
+  border-radius: 0.5rem;
+  background: var(--site-chrome-bg);
+  overflow-wrap: anywhere;
+}
+
+.page-contents-panel:focus-visible {
+  outline: 2px solid var(--site-primary-600);
+  outline-offset: 2px;
+}
+
+.page-title-heading { display: contents; }
+
+@media (width < 1280px) {
+  .page-title-heading {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 0.125rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .page-title-heading > h1 { min-width: 0; }
+  .page-title-heading > .page-contents-toggle { margin-block-end: -0.125rem; }
+}
+
+@media (min-width: 1280px) {
+  button.page-contents-toggle,
+  .page-contents-panel { display: none; }
+}
 
 .site-footer {
   display: flex;
@@ -583,11 +960,8 @@ button.chip-danger:hover { background: #fee2e2; filter: none; }
 }
 
 
-/* Published feed layout and controls */
-html:has(.published-feed) {
-  --nextra-navbar-height: 3.25rem;
-}
-body:has(.published-feed) article h1 {
+/* Feed layout and controls */
+article:has(:is(.published-feed, .page-feed)) h1 {
   font-size: clamp(1.9rem, 3vw, 2.375rem);
   line-height: 1.15;
   letter-spacing: -.04em;
@@ -633,20 +1007,20 @@ body:has(.published-feed) article h1 {
   body:has(.published-feed) .nextra-sidebar-container {
     top: var(--nextra-navbar-height);
   }
-  body:has(.published-feed) .nextra-toc:not(:has(a, button)) {
+  body:has(:is(.published-feed, .page-feed)) .nextra-toc:not(:has(a, button, .page-contents-desc)) {
     display: none;
   }
-  article:has(.published-feed) {
+  article:has(:is(.published-feed, .page-feed)) {
     justify-content: flex-start;
   }
-  article:has(.published-feed) main {
+  article:has(:is(.published-feed, .page-feed)) main {
     max-width: 56rem;
     padding-block: 2rem;
   }
 }
 
 @media (768px <= width < 1280px) {
-  article:has(.published-feed) main {
+  article:has(:is(.published-feed, .page-feed)) main {
     padding-inline-end: clamp(1rem, 4vw, 3rem);
   }
 }
@@ -655,7 +1029,7 @@ body:has(.published-feed) article h1 {
 .browse-result { border-bottom: 1px solid var(--site-gray-200); padding: .85rem 0; }
 .browse-result > a { color: var(--site-primary-600); font-weight: 600; }
 .browse-result p { font-size: .9rem; color: var(--site-gray-600); margin: .3rem 0; }
-.browse-result mark {
+:is(.browse-result, .page-feed) mark {
   background: var(--site-primary-100);
   color: inherit;
   border-radius: .125em;

@@ -109,13 +109,12 @@ Nextra layout
 │   ├── h1 + PageMeta                     (display.header)
 │   └── page MDX body
 └── Right TOC column (Nextra, ≥ xl)
-    ├── Description (TocTitle) + Nextra heading list (when sections listed)
-    └── PageContents tail                   (Related, Edit — display.toc)
+    ├── Page sections                        (Nextra heading list when sections are enabled)
+    └── PageContents                        (Description, Related Pages, Related Links, Recent Posts)
 ```
 
 When `sections` is omitted from `display.toc`, `PageContents` renders the entire sidebar.
-When it is listed, Nextra owns the heading list and scroll-spy; `PageContents` fills the
-description slot and the tail below Nextra's headings.
+When it is listed, Nextra renders the heading list and scroll-spy before `PageContents`.
 
 The `.page-contents-*`, `.contents-*`, `.page-crumbs`, and `.panel-label` classes in
 `global.css` style these regions. Nextra pins the right column sticky with its own

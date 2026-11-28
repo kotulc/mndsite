@@ -3,14 +3,15 @@ import { useRouter } from 'next/router'
 import Breadcrumbs from './components/Breadcrumbs'
 import PageHeader from './components/PageHeader'
 import TagList from './components/TagList'
-import PageContents, { TocTitle, TocExtra, TocHeading } from './components/PageContents'
-import SiteFooter from './components/SiteFooter'
+import PageContents, { TocExtra, TocHeading } from './components/PageContents'
+import { SiteFooterLayout } from './components/SiteFooter'
 import GitHubLink from './components/GitHubLink'
 import FeedLink, { FeedSubscription } from './components/FeedLink'
 import ThemeToggle from './components/ThemeToggle'
-import NavbarSearch from './components/BrowseSearch'
+import NavbarSearch from './components/SiteSearch'
 import { group_chips, header_field_keys } from './components/facets'
 import { PageHeading } from './components/PageChrome'
+import { useSection } from './components/SectionContext'
 import siteConfig from './site.config'
 import siteMeta from './public/site-meta.json'
 
@@ -85,17 +86,30 @@ const THEME_CSS = [
 ].filter(Boolean).join('')
 
 
-function PageTitle({ children }) {
-  return (
+function PageTitle({ children, 'data-page-file': sourceFile }) {
+  const { filePath } = useSection()
+  const heading = <PageHeading>{children}</PageHeading>
+  const render_header = toggle => (
     <>
       <Breadcrumbs heading={children} />
       <div className="page-title-row">
-        <PageHeading>{children}</PageHeading>
+        {toggle ? <div className="page-title-heading">{heading}{toggle}</div> : heading}
         <FeedSubscription />
       </div>
       <PageMeta />
     </>
   )
+
+  if (!sourceFile || sourceFile !== filePath) return render_header()
+  return <PageContents order={siteConfig.display.toc} render_header={render_header} />
+}
+
+
+function PageContentsWithoutTitle({ 'data-page-file': sourceFile }) {
+  const { filePath } = useSection()
+  // An imported MDX fragment shares the page's components and context.
+  if (sourceFile !== filePath) return null
+  return <PageContents order={siteConfig.display.toc} render_header={toggle => toggle} />
 }
 
 
@@ -134,11 +148,12 @@ export default {
       </div>
     ),
   },
-  footer: { text: <SiteFooter /> },
+  footer: { component: SiteFooterLayout },
   useNextSeoProps() {
+    const { pathname } = useRouter()
     const meta = use_page_meta()
     return {
-      titleTemplate: `%s – ${siteConfig.title}`,
+      titleTemplate: pathname === '/' && siteConfig.homepage_feed ? '%s' : `%s – ${siteConfig.title}`,
       description: meta.desc || siteConfig.description || undefined,
     }
   },
@@ -150,13 +165,13 @@ export default {
     </>
   ),
   feedback: { content: null },
-  // Nextra renders editLink before toc.extraContent, so its own copy is disabled here —
-  // PageContents renders "Edit this page" itself, last, after Related.
-  editLink: { component: () => null },
-  // With `sections` listed, Nextra owns the heading list (and its scroll-spy) and the
-  // description rides in its title slot; otherwise PageContents renders the sidebar whole.
+  editLink: { component: null },
+  // Nextra renders the section list and scroll-spy above the page metadata.
   toc: TOC_HAS_SECTIONS
-    ? { title: <TocTitle />, extraContent: <TocExtra />, headingComponent: TocHeading }
+    ? { title: <span className="panel-label page-contents-heading">Page sections</span>, extraContent: <TocExtra />, headingComponent: TocHeading }
     : { component: () => <PageContents order={siteConfig.display.toc} /> },
-  components: { h1: PageTitle },
+  components: {
+    h1: PageTitle,
+    'mnd-page-contents': PageContentsWithoutTitle,
+  },
 }

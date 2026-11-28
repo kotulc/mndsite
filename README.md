@@ -9,7 +9,7 @@ Point it at a directory of content with a YAML config, and it outputs a fully-bu
 
 `mndsite` is a Next.js + Nextra-based static site renderer designed to work at the end of a markdown publishing pipeline. In the typical workflow, **mndmap** organizes source markdown, enriches frontmatter, and emits a destination directory; `mndsite` mirrors that tree, builds navigation, and produces a `dist/` folder. Publishing is left to the caller.
 
-[Trendly](https://github.com/kotulc/trendly) opens the same repository to preview posts, manage draft publication, and read RSS subscriptions. Editors and agents work on the Markdown files. mndsite builds the public pages, expandable feed, and RSS from those files and `mndsite.yaml`.
+[Trendly](https://github.com/kotulc/trendly) opens the same repository to preview posts, manage draft publication, and read RSS subscriptions. Editors and agents work on the Markdown files. mndsite builds the public pages, post feed, and RSS from those files and `mndsite.yaml`.
 
 Raw markdown directories also work when content is already publication-ready — the same YAML config and CLI apply.
 
@@ -47,7 +47,7 @@ or browse [Features](docs/features/overview.md) for the full capability overview
 - **Nav ordering** — sibling order via `nav_order` from mndmap or YAML
 - **Custom components** — optional consumer React components synced each build
 - **Breadcrumbs** — trail above the title (`display.crumbs`)
-- **Right sidebar** description, sections, related, and edit link (`display.toc`)
+- **Right sidebar** description, sections, related pages, related links, and recent posts (`display.toc`)
 - **Theme toggle** — light / dark / system toggle in the navbar (`display.navbar`)
 - **GitHub header icon** — circular GitHub repo link, auto-shown from `repo_url`
 - **YAML config** — single file drives the entire build
@@ -114,8 +114,9 @@ title: My Site
 # Optional — site identity
 description: none            # SEO meta description added to every page
 repo_url: none               # shows a GitHub icon in the navbar when set
-feed_url: none               # section slug linked from the navbar feed icon
-expandable_feed: false       # show dated posts inline at the feed_url section
+# feed:                       # optional public feed and RSS selection
+#   path: /feed/
+#   include: [posts/]
 rss: false                   # opt in with { site_url: https://example.org/site/ }
 footer: default              # custom footer credits; `default` keeps the built-in
 
@@ -147,14 +148,8 @@ frontmatter:
 display:
   crumbs: true                           # breadcrumb trail above the title
   header: [date, reading_time, facets]   # metadata under the title; accepts facet names
-  toc: [description, sections, related, edit]   # right sidebar (≥ xl)
+  toc: [description, sections, related]   # right sidebar (≥ xl)
   navbar: [browse, theme, feed, github]          # navbar icons, left to right
-
-# Optional — "Edit this page" targets; used ONLY when repo_url is set
-edit:
-  branch: main                 # branch the link targets
-  path: auto                   # repo-relative content root; `auto` uses the content dir
-  url: auto                    # template override; `auto` derives one from the repo_url host
 
 # Optional — consumer extensions
 components: none             # React components mirrored into components/custom/
@@ -167,7 +162,7 @@ output: ./dist               # output directory for built site
 
 ### Browsing pages by label
 
-Type in the navbar search to open live results on the **Pages** view, or open it directly (grid icon, **Browse pages**) to see all published pages. Match titles, paths, descriptions, labels, and page text. Use the grouped filter to narrow results by label. Article chips link to the same results. Query text and filters are shareable, for example `/browse/?q=deployment` or `/browse/?facet=status&tag=stable`.
+The **Pages** homepage lists all published pages when `homepage_feed` is enabled. Use the navbar search to match titles, paths, descriptions, labels, and page text. Searches from articles and article chips open the site-wide results, which can also be narrowed by label. Query text and filters are shareable, for example `/browse/?q=deployment` or `/browse/?facet=status&tag=stable`.
 
 Declare labels in `frontmatter.facets`. A facet can read several keys. The `tags` facet uses Trendly's spelling normalization. Other facets retain their authored labels. For example:
 
@@ -190,7 +185,7 @@ there is no second switch. Zones and their elements:
 |------|----------|---------|
 | `crumbs` | `true` / `false` | Breadcrumb trail above the title |
 | `header` | `date`, `reading_time`, `facets`, or any facet name | Date, reading time, facet chips |
-| `toc` | `description`, `sections`, `related`, `edit` | Right sidebar at ≥ xl |
+| `toc` | `description`, `sections`, `related` | Right sidebar at ≥ xl |
 | `contents` | same as `toc` | Inline Contents panel below the title (defaults to `toc`) |
 | `navbar` | `browse`, `theme`, `feed`, `github` | Navbar icons |
 
@@ -203,15 +198,6 @@ display:
 
 Frontmatter stays on the emitted page for Nextra; the reader sees values only through
 `frontmatter` mappings into `site-meta.json` and the display zones above.
-
-### Edit links
-
-`repo_url` is what enables them — with no `repo_url` there is no "Edit this page" link and
-the `edit` block is ignored entirely. When it is set, each page links to the repo copy of
-the file it was built from (`docs/features/overview.md`), using a template derived from the
-host: GitHub, GitLab, and Bitbucket are known, and any other host falls back to `repo_url`
-itself. `edit.path` defaults to the content directory relative to `mndsite.yaml`; set it
-explicitly when the config file is not at the repo root.
 
 ### Config contract version
 
@@ -227,12 +213,14 @@ added, changed, and removed, including the 0.1 → 0.2 key replacements.
 Set the public site URL to enable a build-time RSS 2.0 feed.
 
 ```yaml
-feed_url: updates
+feed:
+  path: /updates/
+  include: [updates/, guides/release-notes.md]
 rss:
   site_url: https://example.org/my-site/
 ```
 
-mndsite writes `rss.xml`, adds RSS autodiscovery to the site, and shows **Subscribe via RSS** beside the feed title. On card feeds, the sidebar lists the same dated posts as the cards, newest first within each folder. Undated articles remain available through Search and at their own URLs. The RSS icon in the navbar opens that page. For sites that publish RSS without a `feed_url`, the icon opens the XML feed directly. RSS contains dated posts beneath that section, newest first, with summaries and links to the full posts. Leave `feed_url` unset to include dated posts from across the site.
+MndSite writes `rss.xml` and adds RSS autodiscovery to the site. `feed.include` selects directories and individual Markdown files relative to `content`. Feed and RSS list the same dated pages, newest first, at their original URLs. The site tree follows the content directory and `nav_order`. Omit `feed.path` to link the navbar icon directly to RSS, or omit the `feed` block to include dated pages from across the site in RSS.
 
 List repository-relative Markdown paths under `drafts` in `mndsite.yaml` to keep those files out of generated pages, navigation, and feeds. Remove a path from the list to publish it again at the same URL. You can also keep draft files and draft-only assets outside the published content directory.
 
@@ -243,11 +231,11 @@ drafts:
 
 Use the complete public site URL, including any GitHub Pages subpath. Keep the existing `BASE_PATH` setting for the build. Feed item IDs use the permanent post URL, so revisions at the same URL retain their IDs.
 
-### Expandable post feed
+### Post feed cards
 
-Set `expandable_feed: true` and point `feed_url` at a section inside the content directory. The section page lists the same dated posts used for RSS when both are enabled. Each row expands to show the Markdown body, source cards, and a permanent link. Write a `description` in frontmatter or let mndsite generate an excerpt. The optional `sources` list supports an HTTP(S) `url` and optional `title`, `publisher`, `description`, `image_url`, `kind`, `audio_url`, `video_url`, and `placement`.
+Set `feed.path` to the public route for post cards. This route can be separate from the directories in `feed.include`. Each card links to the full post and shows its frontmatter `description` or a generated excerpt.
 
-The card shows a media-type icon based on the first source, the post title, a source label, and the publication date. Use `site` to set the source label. Expanded cards show values from `frontmatter.facets`. Give a YouTube or direct audio link the Markdown title `"embed"` for a click-to-load player inside the expanded post. Set `placement: inline` on its source entry to show the player only in the body.
+The card shows the post title, a media-type icon based on the first entry in `sources`, a source label, the publication date, and facet chips. Use `site` to set the source label.
 
 For a local preview, run `npm run watch -- --config <path>` and `npm run dev` in separate terminals. The watcher rebuilds the feed when the config or files in the content, assets, or components directories change.
 

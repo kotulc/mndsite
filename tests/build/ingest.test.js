@@ -121,20 +121,74 @@ describe('pages output ordering', () => {
     expect(keys.slice(0, expected.length)).toEqual(expected)
   })
 
-  test('feed navigation lists the same posts in the same order as the cards', () => {
+  test('the feed selection leaves the content tree in navigation order', () => {
     const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), 'updates', '_meta.json'), 'utf8'))
     const cards = JSON.parse(fs.readFileSync(path.join(root, 'public', 'post-feed.json'), 'utf8'))
-    expect(Object.entries(meta).filter(([, value]) => !value.display).map(([slug]) => '/updates/' + slug))
-      .toEqual(cards.map(card => card.href))
+    expect(Object.keys(meta).filter(slug => slug !== 'index'))
+      .toEqual(['publishing-with-trendly', 'simplification', 'welcome'])
+    expect(cards.map(card => card.href)).toEqual(['/updates/publishing-with-trendly', '/updates/welcome'])
     const nav = JSON.parse(fs.readFileSync(path.join(pages_dir(), '_meta.json'), 'utf8'))
-    expect(nav.updates.theme.pagination).toBe(false)
+    expect(nav.updates).toBe('Updates')
   })
 
-  test('root redirect is hidden and its About target is listed once', () => {
+  test('the homepage feed stays out of the site tree and About is listed once', () => {
     const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), '_meta.json'), 'utf8'))
-    expect(meta.index).toEqual({ display: 'hidden' })
+    expect(fs.readFileSync(path.join(pages_dir(), 'index.mdx'), 'utf8')).toContain('<PageFeed />')
+    expect(meta.index).toEqual({ display: 'hidden', theme: { toc: false, pagination: false } })
     expect(Object.values(meta).filter(title => title === 'About')).toHaveLength(1)
+    expect(fs.readFileSync(path.join(pages_dir(), 'features', 'index.mdx'), 'utf8')).toContain('<AutoRedirect')
   })
+
+  test('homepage_feed uses the root Pages index as the browse route', () => {
+    const site = JSON.parse(fs.readFileSync(path.join(root, 'public/site-meta.json'), 'utf8'))
+    expect(site.browse).toBe('/')
+    expect(fs.existsSync(path.join(pages_dir(), 'browse.mdx'))).toBe(false)
+    expect(fs.readFileSync(path.join(pages_dir(), 'index.mdx'), 'utf8')).not.toContain('<AutoRedirect')
+  })
+
+  test('homepage reading order follows root, nested, and Updates navigation', () => {
+    const { reading_order } = JSON.parse(fs.readFileSync(path.join(root, 'public', 'site-meta.json'), 'utf8'))
+    expect(reading_order.slice(0, 4)).toEqual(['/about', '/getting-started', '/configuration', '/archive'])
+    expect(reading_order.filter(url => url.startsWith('/features/')).slice(0, 3))
+      .toEqual(['/features/overview', '/features/components', '/features/content-pipeline'])
+    expect(reading_order.filter(url => url.startsWith('/updates/')))
+      .toEqual(['/updates/publishing-with-trendly', '/updates/simplification', '/updates/welcome'])
+  })
+})
+
+test('reading card indexing uses rendered heading IDs and honors page overrides', async () => {
+  const content = path.join(root, 'reading-sources')
+  const destination = path.join(root, 'reading-output')
+  fs.mkdirSync(content)
+  fs.writeFileSync(path.join(content, 'nested.md'), [
+    '---', 'reading_cards_depth: 3', '---', '', '# Nested', '',
+    'Repeat', '------', '', 'Parent prose.', '', '### Detail', '', 'First child.', '',
+    '```text', '## Example in code', '```', '', '## Repeat', '', '### Detail', '', 'Second child.',
+  ].join('\n'))
+  fs.writeFileSync(path.join(content, 'plain.md'), '---\nreading_cards: false\n---\n\n# Plain\n\n## Stays visible\n')
+  fs.writeFileSync(path.join(content, 'default.md'), '# Default\n\n## Card\n\n### Inline\n\nInline prose.\n')
+  fs.writeFileSync(path.join(content, 'summary.md'), '---\nreading_cards:\n  card: A short preview\n---\n\n# Summary\n\n## Card\n')
+  const config = { ...load_config(ROOT_CFG), content, root: destination, feed: null, homepage_feed: false }
+  await ingest.run(config)
+
+  const search = JSON.parse(fs.readFileSync(path.join(destination, 'public', 'search-index.json'), 'utf8'))
+  expect(search['/nested'].cards.map(({ id, parents }) => [id, parents])).toEqual([
+    ['repeat', []], ['detail', ['Repeat']], ['repeat-1', []], ['detail-1', ['Repeat']],
+  ])
+  expect(search['/nested'].cards[0].text).not.toContain('First child.')
+  expect(search['/nested'].cards[1].text).toContain('## Example in code')
+  expect(search['/default'].cards.map(card => card.id)).toEqual(['card'])
+  expect(search['/default'].cards[0].text).toContain('Inline prose.')
+  expect(typeof search['/plain']).toBe('string')
+  expect(fs.readFileSync(path.join(destination, 'pages', 'plain.mdx'), 'utf8')).not.toContain('MndReadingArticle')
+
+  await ingest.run({ ...config, reading_cards: false })
+
+  const disabledSearch = JSON.parse(fs.readFileSync(path.join(destination, 'public', 'search-index.json'), 'utf8'))
+  for (const slug of ['default', 'nested', 'plain', 'summary']) {
+    expect(typeof disabledSearch[`/${slug}`]).toBe('string')
+    expect(fs.readFileSync(path.join(destination, 'pages', `${slug}.mdx`), 'utf8')).not.toContain('MndReadingArticle')
+  }
 })
 
 

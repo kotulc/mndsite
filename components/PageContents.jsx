@@ -1,14 +1,13 @@
 /**
- * The right sidebar's body: page description, in-page sections, Related links, and
- * "Edit this page", rendered in the order of the display list handed to it (`display.toc`).
+ * The right sidebar's page metadata, recent posts, and site links.
  *
- * Above the xl breakpoint Nextra owns the sidebar's heading list and its scroll-spy, so
- * the sidebar slots are adapters: TocTitle puts the description above Nextra's "On This
- * Page" label, TocExtra renders whatever Nextra did not.
+ * Above the xl breakpoint Nextra renders the headings before the page metadata.
  */
 import Link from 'next/link'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useSection, find_page } from './SectionContext'
 import siteConfig from '../site.config'
+import siteMeta from '../public/site-meta.json'
 
 
 // Longest entry name rendered in full; past this, Sections and Related elide. Sized to
@@ -21,26 +20,6 @@ export function cap_name(name) {
   const text = String(name || '')
   if (text.length <= NAME_CAP) return text
   return `${text.slice(0, NAME_CAP).replace(/\s+\S*$/, '')}…`
-}
-
-
-export function edit_href(page) {
-  /** Edit target for a page: the repo copy of the file it was built from. Requires
-   *  repo_url; falls back to the repo root for unknown hosts or generated pages. */
-  const { repo_url, edit } = siteConfig
-  if (!repo_url) return ''
-
-  const root = repo_url.replace(/\/+$/, '')
-  const source = (page && page.source) || ''
-  if (!edit || !edit.url || !source) return root
-
-  const file = [edit.path, source].filter(Boolean).join('/')
-  return edit.url
-    .replace('{repo_url}', root)
-    .replace('{branch}', edit.branch)
-    .replace('{path}', edit.path)
-    .replace('{source}', source)
-    .replace('{file}', file)
 }
 
 
@@ -74,23 +53,10 @@ function related_items(page) {
   for (const r of page.related || []) {
     if (!r?.url || seen.has(r.url)) continue
     seen.add(r.url)
-    items.push({ href: r.url, name: r.name, external: false })
+    items.push({ href: r.url, name: r.name, external: /^https?:\/\//i.test(r.url) })
   }
 
   return items
-}
-
-
-export function contents_items(order, page, sections) {
-  /** The listed elements that actually have something to show on this page. */
-  if (!page) return []
-  return order.filter(item => {
-    if (item === 'description') return !!page.desc
-    if (item === 'sections') return !!sections.length
-    if (item === 'related') return !!related_items(page).length
-    if (item === 'edit') return !!edit_href(page)
-    return false
-  })
 }
 
 
@@ -109,10 +75,10 @@ function Description({ page }) {
 }
 
 
-function Sections({ sections, on_navigate }) {
+function Sections({ sections, on_navigate, format_name }) {
   return (
     <div className="page-contents-block">
-      <Label>On This Page</Label>
+      <Label>Page sections</Label>
       <ul className="page-contents-list">
         {sections.map((section, i) => {
           const id = section.id
@@ -123,7 +89,7 @@ function Sections({ sections, on_navigate }) {
                 title={section.name}
                 onClick={on_navigate}
               >
-                {cap_name(section.name)}
+                {format_name(section.name)}
               </a>
             </li>
           )
@@ -134,16 +100,16 @@ function Sections({ sections, on_navigate }) {
 }
 
 
-function Related({ page }) {
+function SidebarLinks({ label, links, format_name }) {
   return (
     <div className="page-contents-block">
-      <Label>Related</Label>
+      <Label>{label}</Label>
       <div className="page-contents-links">
-        {related_items(page).map(({ href, name, external }) => (
+        {links.map(({ href, name, external }) => (
           <div key={href} className="related-link">
             {external
-              ? <a href={href} title={name} target="_blank" rel="noopener noreferrer">{cap_name(name)}</a>
-              : <Link href={href} title={name}>{cap_name(name)}</Link>}
+              ? <a href={href} title={name} target="_blank" rel="noopener noreferrer">{format_name(name)}</a>
+              : <Link href={href} title={name}>{format_name(name)}</Link>}
           </div>
         ))}
       </div>
@@ -152,58 +118,80 @@ function Related({ page }) {
 }
 
 
-function EditLink({ page }) {
-  return (
-    <div className="page-contents-block">
-      <Label>Source</Label>
-      <a href={edit_href(page)} target="_blank" rel="noopener noreferrer" className="page-contents-edit">
-        Edit this page
-      </a>
-    </div>
-  )
-}
+function ContentsToggle({ children, render_header }) {
+  const [open, set_open] = useState(false)
+  const id = useId()
+  const button = useRef(null)
+  const panel = useRef(null)
 
+  useEffect(() => {
+    if (open) panel.current.focus()
+  }, [open])
 
-export default function PageContents({ order, on_navigate }) {
-  const { page, sections } = useSection()
-  const items = contents_items(order, page, sections)
-  if (!items.length) return null
+  function close_on_escape(event) {
+    if (event.key !== 'Escape') return
+    event.stopPropagation()
+    set_open(false)
+    button.current.focus()
+  }
 
-  return (
-    <div className="page-contents">
-      {items.map(item => {
-        if (item === 'description') return <Description key={item} page={page} />
-        if (item === 'sections') return <Sections key={item} sections={sections} on_navigate={on_navigate} />
-        if (item === 'related') return <Related key={item} page={page} />
-        return <EditLink key={item} page={page} />
-      })}
-    </div>
-  )
-}
-
-
-const TOC_ORDER = siteConfig.display.toc
-const TOC_TAIL = TOC_ORDER.filter(item => item === 'related' || item === 'edit')
-const TOC_NO_HEADINGS = TOC_ORDER.filter(item => item !== 'sections')
-
-
-export function TocTitle() {
-  /** Sidebar heading slot: the page description above Nextra's "On This Page" label. */
-  const { page } = useSection()
-  const desc = TOC_ORDER.includes('description') && page && page.desc
-  // Spans, not the block markup above: Nextra wraps this slot in its own <p>
   return (
     <>
-      {desc && (
-        <>
-          <span className="panel-label">Description</span>
-          <span className="page-contents-desc">{desc}</span>
-        </>
+      {render_header(
+        <button type="button" className="icon-link page-contents-toggle" ref={button}
+          aria-label="Page contents" aria-expanded={open} aria-controls={id} title="Page contents"
+          onClick={() => set_open(!open)}>
+          <span className="page-contents-icon" aria-hidden="true">i</span>
+        </button>
       )}
-      <span className="panel-label page-contents-heading">On This Page</span>
+      <section id={id} className="page-contents-panel" ref={panel} tabIndex={-1}
+        aria-label="Page contents" hidden={!open} onKeyDown={close_on_escape}>
+        {children}
+      </section>
     </>
   )
 }
+
+
+export default function PageContents({ order, on_navigate, render_header }) {
+  const { page, sections } = useSection()
+  if (!page) return render_header?.() ?? null
+
+  const related = order.includes('related') ? related_items(page) : []
+  const relatedPages = related.filter(item => !item.external)
+  const relatedLinks = new Map(related.filter(item => item.external).map(item => [item.href, item]))
+  for (const link of siteConfig.related_links || []) {
+    relatedLinks.set(link.href, { ...link, external: /^https?:\/\//i.test(link.href) })
+  }
+  const posts = siteMeta.recent_posts || []
+  const format_name = render_header ? name => name : cap_name
+  const items = order.flatMap(item => {
+    if (item === 'description' && page.desc) return <Description key={item} page={page} />
+    if (item === 'sections' && sections.length) return <Sections key={item} sections={sections} on_navigate={on_navigate} format_name={format_name} />
+    if (item === 'related' && relatedPages.length) return <SidebarLinks key={item} label="Related Pages" links={relatedPages} format_name={format_name} />
+    return []
+  })
+  if (!items.length && !relatedLinks.size && !posts.length) return render_header?.() ?? null
+
+  const contents = (
+    <div className="page-contents">
+      {items}
+      {relatedLinks.size > 0 && <SidebarLinks label="Related Links" links={[...relatedLinks.values()]} format_name={format_name} />}
+      {posts.length > 0 && <SidebarLinks label="Recent Posts" links={posts} format_name={format_name} />}
+    </div>
+  )
+
+  if (!render_header) return contents
+
+  return (
+    <ContentsToggle key={page.url} render_header={render_header}>
+      {contents}
+    </ContentsToggle>
+  )
+}
+
+
+const TOC_TAIL = siteConfig.display.toc.filter(item => item !== 'sections')
 
 
 export function TocHeading({ children }) {
@@ -214,8 +202,5 @@ export function TocHeading({ children }) {
 
 
 export function TocExtra() {
-  /** Sidebar tail slot: what Nextra does not render — everything, on a page with no
-   *  headings, since Nextra then drops its title slot (and with it the description). */
-  const { sections } = useSection()
-  return <PageContents order={sections.length ? TOC_TAIL : TOC_NO_HEADINGS} />
+  return <PageContents order={TOC_TAIL} />
 }

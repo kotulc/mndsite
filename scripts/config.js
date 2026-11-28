@@ -11,14 +11,8 @@ const { resolve_theme } = require('./theme')
 
 const DISPLAY_ELEMENTS = {
   header:   ['date', 'reading_time', 'facets'],
-  toc:      ['description', 'sections', 'related', 'edit'],
+  toc:      ['description', 'sections', 'related'],
   navbar:   ['browse', 'feed', 'github', 'theme'],
-}
-
-const EDIT_TEMPLATES = {
-  'github.com':    '{repo_url}/edit/{branch}/{file}',
-  'gitlab.com':    '{repo_url}/-/edit/{branch}/{file}',
-  'bitbucket.org': '{repo_url}/src/{branch}/{file}?mode=edit',
 }
 
 const FACET_COLORS = { blue: 210, violet: 265, amber: 35, rose: 340, green: 150, teal: 190 }
@@ -40,15 +34,15 @@ const DEFAULTS = {
   feed_url:       'none',
   rss:            false,
   expandable_feed: false,
+  homepage_feed:  false,
   footer:         'default',
   theme:          { color: 'default', typeset: 'sans', navbar: 'none', footer: 'none' },
   display: {
     crumbs: true,
     header: ['date', 'reading_time', 'facets'],
-    toc:    ['description', 'sections', 'related', 'edit'],
+    toc:    ['description', 'sections', 'related'],
     navbar: ['browse', 'feed', 'github', 'theme'],
   },
-  edit:           { branch: 'main', path: 'auto', url: 'auto' },
   nav_order:      {},
   frontmatter: {
     title:        'title',
@@ -89,6 +83,34 @@ function resolve_rss(raw) {
   }
 }
 
+function resolve_feed(raw, section, expandable) {
+  if (raw == null) {
+    if (!section) return null
+    const directory = section.replace(/^\/+|\/+$/g, '')
+    if (directory && !/^[\w-]+(?:\/[\w-]+)*$/.test(directory)) {
+      throw new Error("mndsite.yaml: 'feed_url' must be a site section")
+    }
+    return { path: '/' + directory, include: [directory ? directory + '/' : './'], cards: expandable }
+  }
+  if (typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.include)) {
+    throw new Error("mndsite.yaml: 'feed.include' must be a list of content-relative paths")
+  }
+  const route = typeof raw.path === 'string' ? raw.path.trim().replace(/^\/+|\/+$/g, '') : ''
+  if (raw.path != null && (!route || !/^[\w-]+(?:\/[\w-]+)*$/.test(route))) {
+    throw new Error("mndsite.yaml: 'feed.path' must be a site path such as /feed/")
+  }
+  const include = raw.include.map(value => {
+    const entry = typeof value === 'string' ? value.trim() : ''
+    if (entry === '.' || entry === './') return './'
+    const relative = entry.replace(/^\.\//, '').replace(/\/$/, '')
+    if (/[\\:\0]/.test(relative) || relative.split('/').some(part => !part || part === '.' || part === '..')) {
+      throw new Error("mndsite.yaml: 'feed.include' must contain paths relative to content")
+    }
+    return entry.endsWith('/') || !/\.mdx?$/i.test(relative) ? relative + '/' : relative
+  })
+  return { path: route ? '/' + route : '', include: [...new Set(include)], cards: !!route }
+}
+
 
 function label_for(name) {
   return name.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
@@ -110,6 +132,48 @@ function as_bool(name, value, fallback = false) {
   if (value == null || value === '') return fallback
   if (typeof value === 'boolean') return value
   throw new Error(`mndsite.yaml: ${name} must be true or false`)
+}
+
+
+function resolve_support(raw) {
+  if (raw == null || raw === false) return null
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error("mndsite.yaml: 'support' must be a mapping or false")
+  }
+  const enabled = as_bool('support.enabled', raw.enabled, true)
+  if (!enabled) return null
+
+  const url = resolve_link_url(raw.url)
+  if (!url) throw new Error("mndsite.yaml: 'support.url' must be an HTTP(S) URL or a site-relative path starting with /")
+  if (raw.title != null && typeof raw.title !== 'string') {
+    throw new Error("mndsite.yaml: 'support.title' must be text")
+  }
+  return { url, title: raw.title?.trim() || 'Support' }
+}
+
+
+function resolve_link_url(raw) {
+  const url = typeof raw === 'string' ? raw.trim() : ''
+  if (/^\/(?!\/)[^\\\s]*$/.test(url)) return url
+  if (/^https?:\/\/[^\\\s]+$/i.test(url)) {
+    try { return new URL(url).href }
+    catch { return '' }
+  }
+  return ''
+}
+
+
+function resolve_related_links(raw) {
+  if (raw == null) return []
+  if (!Array.isArray(raw)) throw new Error("mndsite.yaml: 'related_links' must be a list of title and url entries")
+  return raw.map((link, index) => {
+    const name = typeof link?.title === 'string' ? link.title.trim() : ''
+    const href = resolve_link_url(link?.url)
+    if (!name || !href) {
+      throw new Error(`mndsite.yaml: 'related_links[${index}]' requires a title and an HTTP(S) URL or site-relative path starting with /`)
+    }
+    return { name, href }
+  })
 }
 
 
@@ -194,6 +258,7 @@ function resolve_display(raw, facets) {
   const cfg = { ...DEFAULTS.display, ...raw_display }
   cfg.crumbs = resolve_crumbs(raw_display.crumbs)
   if (!Array.isArray(cfg.toc)) throw new Error(`mndsite.yaml: display.toc must be a list`)
+  cfg.toc = cfg.toc.filter(item => item !== 'edit')
 
   const field_keys = header_field_keys(facets)
 
@@ -229,29 +294,6 @@ function resolve_frontmatter(raw) {
 }
 
 
-function content_in_repo(config_dir, content_dir) {
-  const rel = path.relative(config_dir, content_dir).split(path.sep).join('/')
-  return !rel || rel.startsWith('..') || path.isAbsolute(rel) ? '' : rel
-}
-
-
-function resolve_edit(raw, repo_url, config_dir, content_dir) {
-  const cfg = { ...DEFAULTS.edit, ...(raw || {}) }
-
-  if (!cfg.branch) throw new Error(`mndsite.yaml: edit.branch must be a branch name`)
-  cfg.path = unset(cfg.path)
-    ? content_in_repo(config_dir, content_dir)
-    : String(cfg.path).replace(/^\/+|\/+$/g, '')
-
-  cfg.url = optional(cfg.url)
-  if (!cfg.url && repo_url) {
-    const host = (repo_url.match(/^https?:\/\/([^/]+)/) || [])[1] || ''
-    cfg.url = EDIT_TEMPLATES[host.replace(/^www\./, '')] || ''
-  }
-  return cfg
-}
-
-
 function load_config(yaml_path) {
   const abs  = path.resolve(yaml_path)
   const dir  = path.dirname(abs)
@@ -275,16 +317,28 @@ function load_config(yaml_path) {
   const icon = optional(cfg.icon)
   cfg.icon = icon ? '/' + icon.replace(/^\/+/, '') : ''
   cfg.rss = resolve_rss(raw.rss)
+  cfg.support = resolve_support(raw.support)
+  cfg.related_links = resolve_related_links(raw.related_links)
+  delete cfg.edit
   cfg.drafts = raw.drafts ?? []
   if (!Array.isArray(cfg.drafts) || cfg.drafts.some(file => typeof file !== 'string' || /[\\:\0]/.test(file) ||
     file.split('/').some(part => !part || part === '.' || part === '..') || !/\.mdx?$/i.test(file))) {
     throw new Error("mndsite.yaml: 'drafts' must be a list of repository-relative Markdown paths")
   }
-  if (cfg.expandable_feed !== true && cfg.expandable_feed !== false) {
+  if (raw.feed == null && cfg.expandable_feed !== true && cfg.expandable_feed !== false) {
     throw new Error("mndsite.yaml: 'expandable_feed' must be true or false")
   }
-  if (cfg.expandable_feed && !/^\/?[\w-]+(?:\/[\w-]+)*\/?$/.test(cfg.feed_url)) {
+  if (raw.feed == null && cfg.expandable_feed && !/^\/?[\w-]+(?:\/[\w-]+)*\/?$/.test(cfg.feed_url)) {
     throw new Error("mndsite.yaml: 'expandable_feed' requires a 'feed_url' section")
+  }
+  cfg.feed = resolve_feed(raw.feed, cfg.feed_url, cfg.expandable_feed)
+  if (cfg.homepage_feed !== true && cfg.homepage_feed !== false) {
+    throw new Error("mndsite.yaml: 'homepage_feed' must be true or false")
+  }
+  const readingCards = raw.reading_cards
+  if (readingCards != null && readingCards !== false &&
+    (typeof readingCards !== 'object' || ![2, 3].includes(readingCards.max_depth))) {
+    throw new Error("mndsite.yaml: 'reading_cards.max_depth' must be 2 or 3")
   }
 
   const theme = { ...DEFAULTS.theme, ...(raw.theme || {}) }
@@ -309,7 +363,6 @@ function load_config(yaml_path) {
 
   cfg.content = path.resolve(dir, cfg.content)
   cfg.output  = path.resolve(dir, cfg.output)
-  cfg.edit    = resolve_edit(raw.edit, cfg.repo_url, dir, cfg.content)
   if (cfg.components) cfg.components = path.resolve(dir, cfg.components)
   if (cfg.assets)     cfg.assets     = path.resolve(dir, cfg.assets)
 
@@ -320,9 +373,10 @@ function load_config(yaml_path) {
 function write_site_config(config, dest_dir) {
   const dir  = dest_dir || path.join(__dirname, '..')
   const keys = [
-    'title', 'icon', 'repo_url', 'feed_url', 'rss', 'description', 'footer',
+    'title', 'icon', 'repo_url', 'feed', 'homepage_feed', 'rss', 'description', 'footer', 'support',
     'theme', 'nav_order', 'frontmatter',
-    'display', 'edit',
+    'display', 'related_links',
+    ...(config.reading_cards != null ? ['reading_cards'] : []),
   ]
   const values = Object.fromEntries(keys.map(k => [k, config[k]]))
   const body = Object.entries(values)

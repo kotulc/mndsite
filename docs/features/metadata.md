@@ -36,8 +36,8 @@ reach the UI only through configured `fields`, `facets`, and `display` lists.
 | Facet chips | `display.header` (`facets` or facet names) | `page.facets` |
 | Description | `display.toc` | `desc` via `frontmatter.description` |
 | Section list | `display.toc` | Compiled MDX headings and their anchor IDs |
-| Related | `display.toc` | `links`, `related` |
-| Edit link | `display.toc` | `repo_url`, `edit`, `page.source` |
+| Related Pages | `display.toc` | Internal `links` and `related` entries |
+| Related Links | `related_links` and `display.toc` | Site-wide links and external article links |
 
 Omitting an element from its display list turns it off — there is no separate boolean switch.
 
@@ -70,8 +70,10 @@ dimension upstream supplies.
 
 **`TagList`** — facet chips; each uses `chip-{facetName}` with hue from config.
 
-**`PageContents`** — Description, sections, Related, and Edit blocks in list order. Used in
-the right sidebar and the inline Contents panel.
+**`PageContents`** renders the description, section links, and related pages configured by `display.toc`,
+along with any Related Links and Recent Posts. Below 1280px, the **Page contents** button beside the
+title opens this content below the page header. Press Escape from within the panel to close it and
+return focus to the button.
 
 
 **`SiteFooter`** — copyright, build timestamp, credits.

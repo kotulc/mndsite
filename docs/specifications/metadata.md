@@ -58,8 +58,7 @@ each is called. Values keep their supplied shape: a list stays a list, a scalar 
 | Sections | Carry no facet values (no local section tagging) |
 
 `source` is the ingested file's path relative to the content root, keeping its original
-extension (`index.md`, not the emitted `index.mdx`). It exists so "Edit this page" can point
-at the repo copy of that file, and is unused when `repo_url` is not set.
+extension (`index.md`, not the emitted `index.mdx`). Feed selection uses this path to match configured files and directories.
 
 Future upstream enrichment (Taggly) must arrive through frontmatter and be declared as a
 facet before mndsite renders it.
@@ -115,5 +114,5 @@ mndmap may fill missing `reading_time` upstream (words ÷ 200, minimum 1 minute)
 ## Sections
 
 `sections` mirror the heading tree extracted from page body text. Section records carry
-`name`, `level`, and nested `sections`. `PageContents` uses them for the **On This Page**
+`name`, `level`, and nested `sections`. `PageContents` uses them for the **Page sections**
 list and in-page anchor links.
