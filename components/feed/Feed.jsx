@@ -187,7 +187,7 @@ function PostLink({ href, title, children, external, resolve_media }) {
   </span>
 }
 
-function Post({ entry, open, focus_on_open, toggle, default_source, resolve_image, resolve_link, publication_controls }) {
+function Post({ entry, open, focus_on_open, toggle, default_source, resolve_image, resolve_link, publication_controls, link_card }) {
   const first_source = entry.sources?.[0]
   const source_url = web_url(first_source?.url)
   const first_host = source_url?.hostname.replace(/^www\./, '')
@@ -214,7 +214,8 @@ function Post({ entry, open, focus_on_open, toggle, default_source, resolve_imag
     return resolve_link?.(url, entry) || ''
   }
   return (
-    <FeedCard title={entry.title} excerpt={entry.summary} searchExcerpt={entry.searchExcerpt} open={open} focusOnOpen={focus_on_open} toggle={toggle} meta={<>
+    <FeedCard title={entry.title} excerpt={entry.summary} preview={link_card ? entry.summary : entry.searchExcerpt}
+      href={link_card ? entry.href : undefined} open={open} focusOnOpen={focus_on_open} toggle={toggle} meta={<>
       {site && <span className="mnd-feed-site" title={site}>{site}</span>}
       {publication}
     </>} tags={(show_draft_chip || chips.length > 0) && (
@@ -248,7 +249,7 @@ function Post({ entry, open, focus_on_open, toggle, default_source, resolve_imag
   )
 }
 
-export default function Feed({ entries, defaultSource, resolveImage, resolveLink, renderAction, initialExpanded, publicationControls }) {
+export default function Feed({ entries, defaultSource, resolveImage, resolveLink, renderAction, initialExpanded, publicationControls, linkCards }) {
   const [expanded, set_expanded] = useState(initialExpanded ?? null)
 
   return (
@@ -258,7 +259,7 @@ export default function Feed({ entries, defaultSource, resolveImage, resolveLink
           focus_on_open={initialExpanded === entry.id}
           toggle={() => set_expanded(current => current === entry.id ? null : entry.id)}
           default_source={defaultSource} resolve_image={resolveImage} resolve_link={resolveLink}
-          publication_controls={publicationControls} />
+          publication_controls={publicationControls} link_card={linkCards} />
         const action = renderAction?.(entry)
         return action ? <div className="mnd-feed-row" key={entry.id}>
           {post}<div className="mnd-feed-action">{action}</div>

@@ -92,7 +92,12 @@ export function FeedCard({ title, meta, tags, badge, excerpt, searchExcerpt, pre
       {(!open || href) && preview && <span className="mnd-feed-search-excerpt">{preview}</span>}
     </span>
     {tags}
-    {badge}
+    {href ? (
+      <span className="mnd-feed-card-end">
+        {badge}
+        <span className="mnd-feed-chevron mnd-feed-chevron-link" aria-hidden="true" />
+      </span>
+    ) : badge}
   </>
 
   if (href) return <Link href={href} className="mnd-feed-entry mnd-feed-summary">{heading}</Link>

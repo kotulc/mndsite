@@ -37,7 +37,7 @@ Writing `""` reads the same as the default, so no value in the file ever needs t
 | `icon` | string | `none` | Site-relative image path for the navbar mark and browser favicon, such as `/assets/mnd.svg` |
 | `description` | string | `none` | SEO meta description added to every page's `<head>` |
 | `repo_url` | string | `none` | GitHub repo link shown as an icon in the header; `none` hides it |
-| `feed.path` | string | unset | Public route for the expandable Feed page and its navbar link |
+| `feed.path` | string | unset | Public route for the Feed page and its navbar link |
 | `feed.include` | list | all dated content if `feed` is omitted | Files and directories to select, relative to `content`. Feed and RSS use the same selection. |
 | `homepage_feed` | boolean | `false` | Show published pages as cards on the homepage, after any authored index content. Cards follow the sidebar's reading order by default. Search them from the navbar or use the label and date controls. |
 | `rss.site_url` | URL | unset | Absolute deployed site URL, including its base path. Enables RSS at `rss.xml` |
@@ -190,7 +190,7 @@ facet's key simply has no value for it, and keeps its route either way.
 
 ## Pages
 
-When `homepage_feed` is enabled, the **Pages** homepage lists all published pages. Use the navbar search to match titles, paths, descriptions, labels, and page text. Searches from articles and article chips open site-wide results. Sites can also link directly to the results by including `browse` in `display.navbar`. Query text and filters are shareable, for example `/browse/?q=deployment` or `/browse/?facet=status&tag=stable`.
+When `homepage_feed` is enabled, the **Pages** homepage lists all published pages. Each card links to the page and shows its frontmatter description or a generated excerpt. Use the navbar search to match titles, paths, descriptions, labels, and page text. Searches from articles and article chips open site-wide results. Sites can also link directly to the results by including `browse` in `display.navbar`. Query text and filters are shareable, for example `/browse/?q=deployment` or `/browse/?facet=status&tag=stable`.
 
 Declare labels in `frontmatter.facets`. A facet can read several keys. The `tags` facet uses Trendly's spelling normalization. Other facets retain their authored labels. For example:
 

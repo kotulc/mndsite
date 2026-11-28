@@ -5,15 +5,6 @@ import { normalize_tags } from './card-meta.mjs'
 import entries from '../../public/post-feed.json'
 import siteConfig from '../../site.config'
 
-function relative_url(value, from) {
-  try {
-    const url = new URL(value, 'https://mndsite.invalid/' + from)
-    return url.origin === 'https://mndsite.invalid' ? url : null
-  } catch {
-    return null
-  }
-}
-
 const posts = entries.map(entry => {
   const tags = entry.facets?.find(facet => facet.name === 'tags')?.values || []
   const searchable = [
@@ -27,7 +18,7 @@ const tags = [...new Set(posts.flatMap(post => post.tags))].sort()
 const mediaTypes = [...new Set(posts.map(post => post.media))].sort()
 
 export default function PublishedFeed() {
-  const { basePath, query, text, update } = useSiteSearch()
+  const { query, text, update } = useSiteSearch()
   const tag = normalize_tags([single(query.tag)])[0] || ''
   const media = single(query.media)
   const oldest = query.sort === 'oldest'
@@ -59,23 +50,6 @@ export default function PublishedFeed() {
       <span className="feed-count" role="status">{visible.length} {visible.length === 1 ? 'post' : 'posts'}</span>
     </div>
     {!visible.length && <p className="feed-empty">{posts.length ? 'No posts match these filters.' : 'No published posts yet.'}</p>}
-    <Feed
-      entries={visible.map(({ entry }) => ({ ...entry, href: basePath + entry.href + '/' }))}
-      defaultSource={siteConfig.title}
-      resolveImage={(value, entry) => {
-        const url = relative_url(value, entry.path)
-        if (!url) return undefined
-        const asset = url.pathname.indexOf('/_assets/')
-        const images = url.pathname.lastIndexOf('/images/')
-        if (asset >= 0) return basePath + url.pathname.slice(asset)
-        if (images >= 0) return basePath + '/images' + url.pathname.slice(0, images) + url.pathname.slice(images + 7)
-        return url.pathname.startsWith('/assets/') ? basePath + url.pathname : undefined
-      }}
-      resolveLink={(value, entry) => {
-        const url = relative_url(value, entry.path)
-        if (!url) return undefined
-        return basePath + (value.startsWith('#') ? entry.href.slice(basePath.length) : url.pathname.replace(/\.(?:mdx?|html)$/i, '/')) + url.search + url.hash
-      }}
-    />
+    <Feed entries={visible.map(({ entry }) => entry)} defaultSource={siteConfig.title} linkCards />
   </section>
 }

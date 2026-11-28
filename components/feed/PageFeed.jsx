@@ -1,5 +1,3 @@
-import Link from 'next/link'
-import { useState } from 'react'
 import siteMeta from '../../public/site-meta.json'
 import siteConfig from '../../site.config'
 import { group_chips } from '../facets'
@@ -36,7 +34,6 @@ const oldestFirst = [...pages].sort((a, b) =>
 const sortOrders = { '': readingOrder, newest: newestFirst, oldest: oldestFirst }
 
 export default function PageFeed() {
-  const [expanded, setExpanded] = useState(null)
   const { basePath, query, text, update } = useSiteSearch()
   const selection = pageLabelSelection(query)
   const sort = query.sort === 'newest' || query.sort === 'oldest' ? query.sort : ''
@@ -70,11 +67,9 @@ export default function PageFeed() {
         {visible.map(page => {
           const match = pageSearchMatch(content?.[page.url], phrase)
           const preview = highlight(match?.excerpt || page.preview, highlights)
-          const href = match?.card ? { pathname: page.url, hash: match.card.id } : undefined
-          return <FeedCard key={page.url} title={page.name} excerpt={preview} preview={preview}
+          const href = match?.card ? { pathname: page.url, hash: match.card.id } : page.url
+          return <FeedCard key={page.url} title={page.name} preview={preview}
             href={href}
-            open={expanded === page.url}
-            toggle={() => setExpanded(current => current === page.url ? null : page.url)}
             meta={<>
               {match?.card ? <span>{highlight(sectionSearchLabel(match.card), highlights)}</span> : <>
                 {page.published && <time className="mnd-feed-publication" dateTime={page.published}>{page.published}</time>}
@@ -83,10 +78,7 @@ export default function PageFeed() {
             </>}
             tags={page.chips.length > 0 && <span className="mnd-feed-tags">
               {page.chips.map(chip => <FacetChip key={JSON.stringify([chip.name, chip.value])} facet={chip} />)}
-            </span>}
-            badge={<span className={href ? 'mnd-feed-chevron page-feed-chevron-link' : 'mnd-feed-chevron'} aria-hidden="true" />}>
-            <Link href={page.url} aria-label={`Read ${page.name}`}>Read page</Link>
-          </FeedCard>
+            </span>} />
         })}
       </div>
     )}

@@ -429,7 +429,7 @@ function write_feed_page(config, pages, entries) {
   }
 }
 
-async function write_expandable_feed(config, entries) {
+async function write_post_feed(config, entries) {
   if (!config.feed?.cards) return
   const { card_meta } = await import('../components/feed/card-meta.mjs')
   const cards = entries.map(({ page }) => {
@@ -571,7 +571,7 @@ async function generate(config) {
     return [page.url, cards ? { text, cards } : text]
   }))
   fs.writeFileSync(path.join(TARGET.public, 'search-index.json'), JSON.stringify(search) + '\n')
-  await write_expandable_feed(config, entries)
+  await write_post_feed(config, entries)
   write_rss(TARGET.public, entries, config)
   console.log(`  Wrote site metadata (${pages.length} pages) to public/site-meta.json`)
 

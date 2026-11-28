@@ -62,7 +62,7 @@ describe('static RSS feed', () => {
   })
 
   test('a separate feed route selects directories and exact files for both outputs', async () => {
-    post('posts/updates/new.md', 'Selected update', '2026-10-10')
+    post('posts/updates/new.md', 'Selected update', '2026-10-10', 'An authored post description.')
     post('posts/updates/notes.md', 'Undated note')
     post('posts/updates/draft.md', 'Draft update', '2026-10-14')
     post('posts/guide.md', 'Selected guide', '2026-10-12')
@@ -79,6 +79,7 @@ describe('static RSS feed', () => {
     expect(JSON.parse(read('pages/updates/_meta.json')).notes).toBe('Undated note')
     const cards = JSON.parse(read('public/post-feed.json'))
     expect(cards.map(card => card.href)).toEqual(['/guide', '/updates/new'])
+    expect(cards.map(card => card.summary)).toEqual(['First paragraph.', 'An authored post description.'])
     expect(JSON.parse(read('public/site-meta.json')).recent_posts).toEqual([
       { href: '/guide', name: 'Selected guide' },
       { href: '/updates/new', name: 'Selected update' },

@@ -33,7 +33,7 @@ title: My Site                 # required
 description: none              # SEO meta description on every page
 repo_url: none                 # GitHub icon; `none` hides it
 feed_url: none                 # section slug behind the navbar feed icon
-expandable_feed: false         # list expandable posts at the feed_url section
+expandable_feed: false         # show linked post cards at the feed_url section
 rss: false                     # opt in with { site_url: https://example.org/site/ }
 footer: default                # footer credits; `default` keeps the built-in
 
@@ -168,7 +168,7 @@ Reordering is the same edit: change list order.
 
 | Kept | Why |
 |---|---|
-| Published feed | mndsite exports dated posts as expandable cards and RSS. Trendly previews the cards and manages subscriptions. |
+| Published feed | mndsite exports dated posts as linked cards and RSS. Trendly previews the cards and manages subscriptions. |
 | Legacy `images/` copy + EXIF stripping | mndsite must build raw markdown with no mndmap in the pipeline |
 | `components` / `assets` sync | Consumer extension points, unrelated to the pipeline split |
 

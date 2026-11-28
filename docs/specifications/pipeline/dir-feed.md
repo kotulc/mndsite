@@ -8,7 +8,7 @@ status: stable
 
 # Feed selection
 
-Set `feed.path` to the public Feed route and list Markdown files or directories under `feed.include`, relative to `content`. Directories include their descendants. Use `./` for the entire content tree or `[]` for an empty selection. An authored page at the Feed route can introduce the cards. Entries share Trendly's card layout and expand to show the Markdown body and cited media.
+Set `feed.path` to the public Feed route and list Markdown files or directories under `feed.include`, relative to `content`. Directories include their descendants. Use `./` for the entire content tree or `[]` for an empty selection. An authored page at the Feed route can introduce the cards. Cards show the frontmatter description or a generated excerpt and link to the full post.
 
 Search the published posts with `/` or the search box. Choose a tag to narrow the results, or change the date order. Feeds with multiple media types also offer a media filter. Copy the URL to share the current selection.
 

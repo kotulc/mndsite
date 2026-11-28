@@ -9,7 +9,7 @@ Point it at a directory of content with a YAML config, and it outputs a fully-bu
 
 `mndsite` is a Next.js + Nextra-based static site renderer designed to work at the end of a markdown publishing pipeline. In the typical workflow, **mndmap** organizes source markdown, enriches frontmatter, and emits a destination directory; `mndsite` mirrors that tree, builds navigation, and produces a `dist/` folder. Publishing is left to the caller.
 
-[Trendly](https://github.com/kotulc/trendly) opens the same repository to preview posts, manage draft publication, and read RSS subscriptions. Editors and agents work on the Markdown files. mndsite builds the public pages, expandable feed, and RSS from those files and `mndsite.yaml`.
+[Trendly](https://github.com/kotulc/trendly) opens the same repository to preview posts, manage draft publication, and read RSS subscriptions. Editors and agents work on the Markdown files. mndsite builds the public pages, post feed, and RSS from those files and `mndsite.yaml`.
 
 Raw markdown directories also work when content is already publication-ready — the same YAML config and CLI apply.
 
@@ -231,11 +231,11 @@ drafts:
 
 Use the complete public site URL, including any GitHub Pages subpath. Keep the existing `BASE_PATH` setting for the build. Feed item IDs use the permanent post URL, so revisions at the same URL retain their IDs.
 
-### Expandable post feed
+### Post feed cards
 
-Set `feed.path` to the public route for expandable cards. This route can be separate from the directories in `feed.include`. Each row expands to show the Markdown body, source cards, and a permanent link. Write a `description` in frontmatter or let mndsite generate an excerpt. The optional `sources` list supports an HTTP(S) `url` and optional `title`, `publisher`, `description`, `image_url`, `kind`, `audio_url`, `video_url`, and `placement`.
+Set `feed.path` to the public route for post cards. This route can be separate from the directories in `feed.include`. Each card links to the full post and shows its frontmatter `description` or a generated excerpt.
 
-The card shows a media-type icon based on the first source, the post title, a source label, and the publication date. Use `site` to set the source label. Expanded cards show values from `frontmatter.facets`. Give a YouTube or direct audio link the Markdown title `"embed"` for a click-to-load player inside the expanded post. Set `placement: inline` on its source entry to show the player only in the body.
+The card shows the post title, a media-type icon based on the first entry in `sources`, a source label, the publication date, and facet chips. Use `site` to set the source label.
 
 For a local preview, run `npm run watch -- --config <path>` and `npm run dev` in separate terminals. The watcher rebuilds the feed when the config or files in the content, assets, or components directories change.
 

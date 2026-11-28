@@ -19,7 +19,7 @@ At build time the CLI generates `site.config.js` from the YAML; both the ingest 
 | `title` | string | — | Site name shown in browser tab and navbar logo |
 | `description` | string | `''` | SEO meta description; per-page frontmatter overrides it |
 | `repo_url` | string | `''` | GitHub repo URL; shows the navbar GitHub icon when non-empty |
-| `feed.path` | string | unset | Public route for the expandable Feed page |
+| `feed.path` | string | unset | Public route for the Feed page |
 | `feed.include` | list | all dated content if `feed` is omitted | Content-relative Markdown files and directories shared by Feed and RSS |
 | `rss.site_url` | URL | unset | Public site URL used for RSS discovery and post permalinks |
 | `drafts` | list | `[]` | Repository-relative Markdown paths excluded from the build |

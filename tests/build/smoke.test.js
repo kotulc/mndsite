@@ -49,7 +49,11 @@ test('published documentation links to the exported Feed page and current reposi
   expect(rss.textContent).toBe('Subscribe via RSS')
   expect(rss.getAttribute('href')).toBe('https://kotulc.github.io/mndsite/rss.xml')
   expect(fs.existsSync(path.join(OUT, 'rss.xml'))).toBe(true)
-  expect(updates.querySelector('.published-feed')).not.toBeNull()
+  const posts = JSON.parse(fs.readFileSync(path.join(OUT, 'post-feed.json'), 'utf8'))
+  const cards = [...updates.querySelectorAll('.published-feed .mnd-feed-entry')]
+  expect(cards.map(card => card.getAttribute('href'))).toEqual(posts.map(post => base + post.href + '/'))
+  expect(cards.map(card => card.querySelector('.mnd-feed-search-excerpt').textContent))
+    .toEqual(posts.map(post => post.summary))
   expect(updates.querySelector('a[aria-label="GitHub repository"]').getAttribute('href'))
     .toBe('https://github.com/kotulc/mndsite')
   const specification = read('specifications/specification/index.html')
@@ -62,15 +66,23 @@ test('the homepage shows a card for every published page and retains the site tr
   const html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8')
   const home = new DOMParser().parseFromString(html, 'text/html')
   const meta = JSON.parse(fs.readFileSync(path.join(OUT, 'site-meta.json'), 'utf8'))
-  const titles = [...home.querySelectorAll('.page-feed summary .mnd-feed-title')].map(card => card.textContent)
+  const cards = [...home.querySelectorAll('.page-feed .mnd-feed-entry')]
+  const titles = cards.map(card => card.querySelector('.mnd-feed-title').textContent)
   const sidebar = home.querySelector('.nextra-sidebar-container')
   const base = JSON.parse(home.getElementById('__NEXT_DATA__').textContent).assetPrefix || ''
 
   expect(home.querySelector('main h1').textContent).toBe('Pages')
   expect(home.title).toBe('Pages')
   expect([...titles].sort()).toEqual(meta.pages.map(page => page.name).sort())
-  const namesByRoute = new Map(meta.pages.map(page => [page.url, page.name]))
-  expect(titles).toEqual(meta.reading_order.map(url => namesByRoute.get(url)))
+  const pagesByRoute = new Map(meta.pages.map(page => [page.url, page]))
+  expect(titles).toEqual(meta.reading_order.map(url => pagesByRoute.get(url).name))
+  expect(cards.map(card => card.getAttribute('href'))).toEqual(meta.reading_order.map(url => base + url + '/'))
+  expect(cards.map(card => card.querySelector('.mnd-feed-search-excerpt')?.textContent || '')).toEqual(
+    meta.reading_order.map(url => {
+      const page = pagesByRoute.get(url)
+      return page.desc || page.excerpt || ''
+    })
+  )
   const controls = home.querySelector('.page-feed .feed-controls')
   expect(home.querySelectorAll('input[type="search"]')).toHaveLength(1)
   expect(home.querySelector('nav input[aria-label="Search pages"]').form.getAttribute('action')).toBe(base + '/')
@@ -100,7 +112,7 @@ test('article search and labels link to the published page results', () => {
   expect(listing.querySelector('.nextra-sidebar-container a[href$="/about/"]')).not.toBeNull()
   if (meta.browse === '/') {
     expect(listing.querySelector('.page-feed')).not.toBeNull()
-    expect(listing.querySelectorAll('.page-feed summary .mnd-feed-title')).toHaveLength(meta.pages.length)
+    expect(listing.querySelectorAll('.page-feed a.mnd-feed-entry')).toHaveLength(meta.pages.length)
   } else {
     const rows = [...listing.querySelectorAll('main .browse-result > a')]
     expect(rows).toHaveLength(meta.pages.length)

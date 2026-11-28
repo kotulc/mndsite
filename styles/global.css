@@ -242,7 +242,11 @@ body:has(.support-banner) {
   text-decoration: none;
 }
 
-.support-banner a:hover {
+.support-banner:hover,
+.support-banner:has(a:focus-visible) {
+  border-block-start-color: color-mix(in srgb, var(--site-primary-600) 35%, var(--site-gray-200));
+  background-color: var(--site-chrome-bg);
+  background-image: linear-gradient(var(--site-primary-100), var(--site-primary-100));
   color: var(--site-gray-900);
 }
 
@@ -860,8 +864,7 @@ button.page-contents-toggle {
   height: 2.75rem;
 }
 
-button.page-contents-toggle:hover,
-button.page-contents-toggle[aria-expanded="true"] {
+button.page-contents-toggle:hover {
   color: var(--site-gray-900);
 }
 
@@ -876,10 +879,15 @@ button.page-contents-toggle[aria-expanded="true"] {
   font: bold 0.875rem/1 Georgia, serif;
 }
 
-.page-contents-toggle:hover .page-contents-icon,
-.page-contents-toggle[aria-expanded="true"] .page-contents-icon {
+.page-contents-toggle:hover .page-contents-icon {
   border-color: currentColor;
   background: var(--site-gray-100);
+}
+
+.page-contents-toggle[aria-expanded="true"] .page-contents-icon {
+  border-color: currentColor;
+  background: var(--site-primary-100);
+  color: var(--site-primary-700);
 }
 
 .page-contents-panel {
