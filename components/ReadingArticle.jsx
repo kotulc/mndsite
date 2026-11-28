@@ -25,6 +25,14 @@ function cardPath(card) {
   return path
 }
 
+function canAlignSection(anchor) {
+  const root = document.scrollingElement
+  const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0
+  const margin = parseFloat(getComputedStyle(anchor).scrollMarginTop) || 0
+  const top = anchor.getBoundingClientRect().top + root.scrollTop - padding - margin
+  return top <= root.scrollHeight - root.clientHeight + 1
+}
+
 export default function ReadingArticle({ children, summaries, openFirst }) {
   const cards = Children.toArray(children).filter(cardId)
   const ids = cards.flatMap(cardIds)
@@ -57,17 +65,41 @@ export default function ReadingArticle({ children, summaries, openFirst }) {
     const pending = pendingScroll.current
     if (!pending || !open) return
     pendingScroll.current = null
-    const { anchor, top, focus } = pending
-    if (focus) {
-      // Wait for the accordion layout before scrolling to the section.
+    const { anchor, top, smooth } = pending
+    if (top === undefined) {
+      const root = article.current
+      let observer
+      let settleTimer
+      // Let the section open and any native fragment navigation finish first.
       const frame = requestAnimationFrame(() => {
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (anchor.tabIndex < 0 && !anchor.hasAttribute('tabindex')) anchor.tabIndex = -1
+        anchor.focus({ preventScroll: true })
         startNavigation()
-        anchor.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'instant' : 'smooth' })
+
+        function align() {
+          observer?.disconnect()
+          clearTimeout(settleTimer)
+          if (!root.hasAttribute('data-scrolling')) return
+          startNavigation()
+          anchor.scrollIntoView({ block: 'start', behavior: smooth && !reduceMotion ? 'smooth' : 'instant' })
+        }
+
+        const card = anchor.closest('[data-reading-card][data-animate]')
+        if (card && !reduceMotion && !canAlignSection(anchor)) {
+          // Near the bottom of the page, the opening card can create more scroll room.
+          observer = new ResizeObserver(() => { if (canAlignSection(anchor)) align() })
+          observer.observe(card)
+          settleTimer = setTimeout(align, 300)
+        } else {
+          align()
+        }
       })
-      return () => cancelAnimationFrame(frame)
-    } else if (top === undefined) {
-      anchor.scrollIntoView({ block: 'start', behavior: 'instant' })
+      return () => {
+        cancelAnimationFrame(frame)
+        observer?.disconnect()
+        clearTimeout(settleTimer)
+      }
     } else {
       const delta = anchor.getBoundingClientRect().top - top
       if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' })
@@ -83,8 +115,7 @@ export default function ReadingArticle({ children, summaries, openFirst }) {
       const target = document.getElementById(fragmentId(hash))
       const card = target?.closest('[data-reading-card]')
       if (!card || !root.contains(card)) return null
-      const summary = card.querySelector('summary')
-      return { path: cardPath(card), target, summary }
+      return { path: cardPath(card), target }
     }
 
     function reveal(section) {
@@ -118,10 +149,9 @@ export default function ReadingArticle({ children, summaries, openFirst }) {
       if (!section) return
       lastHash.current = url.hash
       startNavigation()
-      pendingScroll.current = { anchor: section.target, focus: true }
+      pendingScroll.current = { anchor: section.target, smooth: true }
       // Commit the accordion before the browser resolves the fragment.
       flushSync(() => reveal(section))
-      section.summary.focus({ preventScroll: true })
     }
 
     let frame = 0
@@ -163,11 +193,7 @@ export default function ReadingArticle({ children, summaries, openFirst }) {
 
   function toggleSummary(event, path, isOpen) {
     event.preventDefault()
-    if (!isOpen) {
-      const anchor = event.currentTarget
-      anchor.focus({ preventScroll: true })
-      pendingScroll.current = { anchor, focus: true }
-    }
+    if (!isOpen) pendingScroll.current = { anchor: event.currentTarget, smooth: true }
     setAnimatedCard(path.at(-1))
     setCurrent(path[0])
     setOpen(isOpen ? path.slice(0, -1) : path)
@@ -195,7 +221,7 @@ export default function ReadingArticle({ children, summaries, openFirst }) {
       node => cardId(node) ? renderCard(node, path) : node))
     return <details key={id} className={nested ? 'reading-card reading-subsection' : 'mnd-feed-entry reading-card'}
       data-reading-card={id} data-animate={animatedCard === id ? '' : undefined} open={isOpen}>
-      <summary id={id} className="mnd-feed-summary" onClick={event => toggleSummary(event, path, isOpen)}>
+      <summary id={id} className="mnd-feed-summary" tabIndex={0} onClick={event => toggleSummary(event, path, isOpen)}>
         <span className="mnd-feed-info">
           <span className="mnd-feed-title">{title}</span>
           {!isOpen && preview && <span className="mnd-feed-search-excerpt">{preview}</span>}

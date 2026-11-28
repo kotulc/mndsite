@@ -546,7 +546,11 @@ async function generate(config) {
   const readingFiles = readingPages.map(page => path.join(TARGET.pages, path.dirname(page.source), page.slug + '.mdx'))
   const sectionIndexes = readingFiles.length ? JSON.parse(execFileSync(
     process.execPath, [path.join(__dirname, 'index-reading-cards.mjs')],
-    { input: JSON.stringify(readingFiles), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+    {
+      // Nextra looks for pages/ in its working directory when the compiler loads.
+      cwd: path.dirname(TARGET.pages),
+      input: JSON.stringify(readingFiles), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+    },
   )) : []
   const sectionsByPage = new Map()
   for (const [index, page] of readingPages.entries()) {
