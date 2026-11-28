@@ -68,7 +68,7 @@ internal links and frontmatter recommendations. Related Links includes external 
 links and destinations configured in `related_links`.
 
 At ≥ xl, Nextra may own the section heading list when `sections` is listed in `display.toc`;
-`TocTitle`, `TocExtra`, and `TocHeading` in `theme.config.jsx` adapt to that split.
+The heading list comes first. `TocExtra` renders the description and remaining sections below it.
 
 ### SiteFooter
 

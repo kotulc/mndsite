@@ -25,7 +25,7 @@ function cardPath(card) {
   return path
 }
 
-export default function ReadingArticle({ children, summaries }) {
+export default function ReadingArticle({ children, summaries, openFirst }) {
   const cards = Children.toArray(children).filter(cardId)
   const ids = cards.flatMap(cardIds)
   const article = useRef(null)
@@ -37,7 +37,8 @@ export default function ReadingArticle({ children, summaries }) {
   const [current, setCurrent] = useState(first)
   const [open, setOpen] = useState(null)
   const [animatedCard, setAnimatedCard] = useState(null)
-  const allOpen = open?.length === ids.length
+  const expanded = open ?? (openFirst && first ? [first] : [])
+  const allOpen = expanded.length === ids.length
   const currentIndex = Math.max(0, cards.findIndex(card => cardId(card) === current))
   useReadingSectionHighlight(open, current)
 
@@ -58,7 +59,7 @@ export default function ReadingArticle({ children, summaries }) {
     pendingScroll.current = null
     const { anchor, top, focus } = pending
     if (focus) {
-      // Wait for the accordion layout and the mobile navigation to finish updating.
+      // Wait for the accordion layout before scrolling to the section.
       const frame = requestAnimationFrame(() => {
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         startNavigation()
@@ -76,6 +77,7 @@ export default function ReadingArticle({ children, summaries }) {
   useBrowserLayoutEffect(() => {
     if (!first) return
     const root = article.current
+    const defaultOpen = openFirst ? [first] : []
 
     function sectionFor(hash) {
       const target = document.getElementById(fragmentId(hash))
@@ -101,7 +103,8 @@ export default function ReadingArticle({ children, summaries }) {
         reveal(section)
       } else if (!hash) {
         setAnimatedCard(null)
-        setOpen([])
+        setCurrent(first)
+        setOpen(defaultOpen)
       }
     }
 
@@ -137,7 +140,7 @@ export default function ReadingArticle({ children, summaries }) {
     }
 
     syncFragment()
-    setOpen(previous => previous ?? [])
+    setOpen(previous => previous ?? defaultOpen)
     document.addEventListener('click', onLink, true)
     window.addEventListener('hashchange', syncFragment)
     window.addEventListener('popstate', syncFragment)
@@ -156,7 +159,7 @@ export default function ReadingArticle({ children, summaries }) {
       window.removeEventListener('wheel', finishNavigation)
       window.removeEventListener('touchmove', finishNavigation)
     }
-  }, [first, finishNavigation, startNavigation])
+  }, [first, openFirst, finishNavigation, startNavigation])
 
   function toggleSummary(event, path, isOpen) {
     event.preventDefault()
@@ -185,7 +188,7 @@ export default function ReadingArticle({ children, summaries }) {
     const id = cardId(content)
     const path = [...ancestors, id]
     const title = content.props['data-reading-title']
-    const isOpen = open?.includes(id) ?? false
+    const isOpen = expanded.includes(id)
     const preview = typeof summaries[id] === 'string' ? summaries[id] : ''
     const nested = ancestors.length > 0
     const body = cloneElement(content, {}, Children.map(content.props.children,

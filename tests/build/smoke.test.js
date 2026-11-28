@@ -113,6 +113,9 @@ test('exported Contents links resolve to the rendered headings', () => {
   const page = new DOMParser().parseFromString(html, 'text/html')
   const toc = page.querySelector('.nextra-toc')
   expect(toc).not.toBeNull()
+  expect(toc.querySelector('.panel-label').textContent).toBe('Page sections')
+  expect(toc.querySelector('.page-contents-summary .panel-label').textContent).toBe('Description')
+  expect(page.querySelector('.nextra-menu-desktop a[href^="#"]')).toBeNull()
   const links = toc.querySelectorAll('a[href^="#"]')
   expect(links.length).toBeGreaterThan(0)
   for (const link of links) expect(page.getElementById(link.hash.slice(1))).not.toBeNull()
@@ -155,6 +158,14 @@ test('reading cards keep article content, navigation, and search anchors in sync
     .toEqual(['Components', 'Deployment'])
   expect(entry.cards[1].text).toContain('npm run ingest')
   expect(typeof search['/features/overview']).toBe('string')
+})
+
+test('the first reading card starts open on a page without introductory content', () => {
+  const html = fs.readFileSync(path.join(OUT, 'getting-started/index.html'), 'utf8')
+  const page = new DOMParser().parseFromString(html, 'text/html')
+  const cards = [...page.querySelectorAll('.reading-card-list > details')]
+  expect(cards[0].querySelector('summary').textContent).toBe('Prerequisites')
+  expect(cards.filter(card => card.open)).toEqual([cards[0]])
 })
 
 test('site defaults fold H2 sections and the Components pilot also folds H3', () => {

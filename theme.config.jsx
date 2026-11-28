@@ -3,13 +3,12 @@ import { useRouter } from 'next/router'
 import Breadcrumbs from './components/Breadcrumbs'
 import PageHeader from './components/PageHeader'
 import TagList from './components/TagList'
-import PageContents, { TocTitle, TocExtra, TocHeading } from './components/PageContents'
+import PageContents, { TocExtra, TocHeading } from './components/PageContents'
 import { SiteFooterLayout } from './components/SiteFooter'
 import GitHubLink from './components/GitHubLink'
 import FeedLink, { FeedSubscription } from './components/FeedLink'
 import ThemeToggle from './components/ThemeToggle'
 import NavbarSearch from './components/SiteSearch'
-import SidebarTitle from './components/ReadingSections'
 import { group_chips, header_field_keys } from './components/facets'
 import { PageHeading } from './components/PageChrome'
 import siteConfig from './site.config'
@@ -113,7 +112,6 @@ export default {
   primarySaturation: siteConfig.theme.saturation,
   darkMode: false,   // the navbar toggle is ours; Nextra's sidebar copy is never used
   search: { component: NavbarSearch },
-  sidebar: { titleComponent: SidebarTitle },
   navbar: {
     extraContent: (
       <div className="navbar-icons">
@@ -154,10 +152,9 @@ export default {
   ),
   feedback: { content: null },
   editLink: { component: null },
-  // With `sections` listed, Nextra owns the heading list (and its scroll-spy) and the
-  // description rides in its title slot; otherwise PageContents renders the sidebar whole.
+  // Nextra renders the section list and scroll-spy above the page metadata.
   toc: TOC_HAS_SECTIONS
-    ? { title: <TocTitle />, extraContent: <TocExtra />, headingComponent: TocHeading }
+    ? { title: <span className="panel-label page-contents-heading">Page sections</span>, extraContent: <TocExtra />, headingComponent: TocHeading }
     : { component: () => <PageContents order={siteConfig.display.toc} /> },
   components: { h1: PageTitle },
 }

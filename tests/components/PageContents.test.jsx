@@ -140,7 +140,7 @@ test('test_page_contents_follows_the_supplied_order', () => {
   mock_page({ desc: 'Summary.' }, [{ name: 'Fields', id: 'fields', level: 2 }])
   render(<PageContents order={['sections']} />)
   expect(screen.queryByText('Summary.')).not.toBeInTheDocument()
-  expect(screen.getByText('On This Page')).toBeInTheDocument()
+  expect(screen.getByText('Page sections')).toBeInTheDocument()
 })
 
 test('test_page_contents_related_leaves_panel_open_on_click', () => {

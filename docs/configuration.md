@@ -217,6 +217,7 @@ reading_cards:
 
 Depth 2 folds each `##` section into a card. Depth 3 also folds `###` subsections inside
 their parent card. The page introduction and the Pages and Feed listings stay visible.
+If the page goes straight from its title to a section, its first card starts open.
 In page frontmatter, set `reading_cards_depth: 3` to try nested folding or
 `reading_cards: false` to show the whole article.
 
@@ -285,7 +286,7 @@ display:
 | `toc` | `description`, `sections`, `related` | `PageContents` in the right sidebar |
 | `navbar` | `browse`, `theme`, `feed`, `github` | `ThemeToggle`, `FeedLink`, `GitHubLink` |
 
-When `display.toc` includes `sections`, Nextra owns the heading list and scroll-spy in the sidebar; `PageContents` renders the description above Nextra's label and Related Pages, Related Links, and Recent Posts below. When `sections` is omitted, `PageContents` renders the whole sidebar list.
+When `display.toc` includes `sections`, **Page sections** is the first block in the right sidebar. Nextra handles heading links and scroll highlighting. The description and other sidebar sections follow. When `sections` is omitted, `PageContents` renders the rest of the sidebar.
 
 `theme` in `display.navbar` is the only theme toggle — Nextra's sidebar toggle is disabled.
 

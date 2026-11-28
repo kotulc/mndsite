@@ -1,9 +1,7 @@
 /**
  * The right sidebar's page metadata, recent posts, and site links.
  *
- * Above the xl breakpoint Nextra owns the sidebar's heading list and its scroll-spy, so
- * the sidebar slots are adapters: TocTitle puts the description above Nextra's "On This
- * Page" label, TocExtra renders whatever Nextra did not.
+ * Above the xl breakpoint Nextra renders the headings before the page metadata.
  */
 import Link from 'next/link'
 import { useSection, find_page } from './SectionContext'
@@ -79,7 +77,7 @@ function Description({ page }) {
 function Sections({ sections, on_navigate }) {
   return (
     <div className="page-contents-block">
-      <Label>On This Page</Label>
+      <Label>Page sections</Label>
       <ul className="page-contents-list">
         {sections.map((section, i) => {
           const id = section.id
@@ -148,28 +146,7 @@ export default function PageContents({ order, on_navigate }) {
 }
 
 
-const TOC_ORDER = siteConfig.display.toc
-const TOC_TAIL = TOC_ORDER.filter(item => item === 'related')
-const TOC_NO_HEADINGS = TOC_ORDER.filter(item => item !== 'sections')
-
-
-export function TocTitle() {
-  /** Sidebar heading slot: the page description above Nextra's "On This Page" label. */
-  const { page } = useSection()
-  const desc = TOC_ORDER.includes('description') && page && page.desc
-  // Spans, not the block markup above: Nextra wraps this slot in its own <p>
-  return (
-    <>
-      {desc && (
-        <>
-          <span className="panel-label">Description</span>
-          <span className="page-contents-desc">{desc}</span>
-        </>
-      )}
-      <span className="panel-label page-contents-heading">On This Page</span>
-    </>
-  )
-}
+const TOC_TAIL = siteConfig.display.toc.filter(item => item !== 'sections')
 
 
 export function TocHeading({ children }) {
@@ -180,8 +157,5 @@ export function TocHeading({ children }) {
 
 
 export function TocExtra() {
-  /** Sidebar tail slot: what Nextra does not render — everything, on a page with no
-   *  headings, since Nextra then drops its title slot (and with it the description). */
-  const { sections } = useSection()
-  return <PageContents order={sections.length ? TOC_TAIL : TOC_NO_HEADINGS} />
+  return <PageContents order={TOC_TAIL} />
 }
