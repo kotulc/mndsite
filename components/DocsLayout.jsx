@@ -44,7 +44,7 @@ export default function DocsLayout(props) {
   }, [props.pageOpts.filePath])
 
   return (
-    <SectionProvider headings={props.pageOpts.headings}>
+    <SectionProvider headings={props.pageOpts.headings} filePath={props.pageOpts.filePath}>
       <DocsTheme {...props} />
     </SectionProvider>
   )

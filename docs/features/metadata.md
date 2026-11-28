@@ -70,8 +70,10 @@ dimension upstream supplies.
 
 **`TagList`** — facet chips; each uses `chip-{facetName}` with hue from config.
 
-**`PageContents`** — Description, sections, Related, and Edit blocks in list order. Used in
-the right sidebar and the inline Contents panel.
+**`PageContents`** renders the description, section links, and related pages configured by `display.toc`,
+along with any Related Links and Recent Posts. Below 1280px, the **Page contents** button beside the
+title opens this content below the page header. Press Escape from within the panel to close it and
+return focus to the button.
 
 
 **`SiteFooter`** — copyright, build timestamp, credits.

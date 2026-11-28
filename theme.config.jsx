@@ -11,6 +11,7 @@ import ThemeToggle from './components/ThemeToggle'
 import NavbarSearch from './components/SiteSearch'
 import { group_chips, header_field_keys } from './components/facets'
 import { PageHeading } from './components/PageChrome'
+import { useSection } from './components/SectionContext'
 import siteConfig from './site.config'
 import siteMeta from './public/site-meta.json'
 
@@ -85,17 +86,30 @@ const THEME_CSS = [
 ].filter(Boolean).join('')
 
 
-function PageTitle({ children }) {
-  return (
+function PageTitle({ children, 'data-page-file': sourceFile }) {
+  const { filePath } = useSection()
+  const heading = <PageHeading>{children}</PageHeading>
+  const render_header = toggle => (
     <>
       <Breadcrumbs heading={children} />
       <div className="page-title-row">
-        <PageHeading>{children}</PageHeading>
+        {toggle ? <div className="page-title-heading">{heading}{toggle}</div> : heading}
         <FeedSubscription />
       </div>
       <PageMeta />
     </>
   )
+
+  if (!sourceFile || sourceFile !== filePath) return render_header()
+  return <PageContents order={siteConfig.display.toc} render_header={render_header} />
+}
+
+
+function PageContentsWithoutTitle({ 'data-page-file': sourceFile }) {
+  const { filePath } = useSection()
+  // An imported MDX fragment shares the page's components and context.
+  if (sourceFile !== filePath) return null
+  return <PageContents order={siteConfig.display.toc} render_header={toggle => toggle} />
 }
 
 
@@ -156,5 +170,8 @@ export default {
   toc: TOC_HAS_SECTIONS
     ? { title: <span className="panel-label page-contents-heading">Page sections</span>, extraContent: <TocExtra />, headingComponent: TocHeading }
     : { component: () => <PageContents order={siteConfig.display.toc} /> },
-  components: { h1: PageTitle },
+  components: {
+    h1: PageTitle,
+    'mnd-page-contents': PageContentsWithoutTitle,
+  },
 }

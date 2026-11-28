@@ -2,7 +2,7 @@ const withNextra = require('nextra')({
   theme: './components/DocsLayout.jsx',
   themeConfig: './theme.config.jsx',
   flexsearch: false,
-  mdxOptions: { rehypePlugins: [require('./scripts/reading-cards')] },
+  mdxOptions: { rehypePlugins: [require('./scripts/reading-cards'), require('./scripts/page-contents')] },
 })
 
 const basePath = process.env.NODE_ENV === 'production' ? (process.env.BASE_PATH || '') : ''

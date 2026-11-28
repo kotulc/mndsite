@@ -58,6 +58,40 @@ test('test_page_contents_returns_null_when_nothing_to_list', () => {
   expect(container).toBeEmptyDOMElement()
 })
 
+test('the page header renders without a contents toggle when there is nothing to expand', () => {
+  mock_page({})
+  render(<PageContents order={ORDER} render_header={toggle => <header>Title{toggle}</header>} />)
+  expect(screen.getByText('Title')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Page contents' })).not.toBeInTheDocument()
+})
+
+test('the contents toggle focuses the panel and Escape returns focus to the button', () => {
+  const heading = 'A section heading long enough to wrap in the panel'
+  const link = 'A related page title long enough to wrap in the panel'
+  mock_page({ desc: 'Summary.', related: [{ name: link, url: '/guide' }] },
+    [{ name: heading, id: 'fields', level: 2 }])
+
+  render(<PageContents order={ORDER} render_header={toggle => toggle} />)
+  const toggle = screen.getByRole('button', { name: 'Page contents' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.queryByRole('region', { name: 'Page contents' })).not.toBeInTheDocument()
+
+  fireEvent.click(toggle)
+  const panel = screen.getByRole('region', { name: 'Page contents' })
+  expect(toggle).toHaveAttribute('aria-controls', panel.id)
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(panel).toHaveFocus()
+  expect(screen.queryByRole('heading', { name: 'Page contents' })).not.toBeInTheDocument()
+  expect(panel).toHaveTextContent('Summary.')
+  expect(screen.getByRole('link', { name: heading })).toHaveAttribute('href', '#fields')
+  expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', '/guide')
+
+  fireEvent.keyDown(panel, { key: 'Escape' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(panel).not.toBeVisible()
+  expect(toggle).toHaveFocus()
+})
+
 test('test_page_contents_renders_labeled_description_first', () => {
   /** The description leads the list, under its own label, when supplied. */
   mock_page({ desc: 'A page about things.' }, [{ name: 'Fields', id: 'fields', level: 2 }])

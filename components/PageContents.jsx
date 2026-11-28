@@ -4,6 +4,7 @@
  * Above the xl breakpoint Nextra renders the headings before the page metadata.
  */
 import Link from 'next/link'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useSection, find_page } from './SectionContext'
 import siteConfig from '../site.config'
 import siteMeta from '../public/site-meta.json'
@@ -74,7 +75,7 @@ function Description({ page }) {
 }
 
 
-function Sections({ sections, on_navigate }) {
+function Sections({ sections, on_navigate, format_name }) {
   return (
     <div className="page-contents-block">
       <Label>Page sections</Label>
@@ -88,7 +89,7 @@ function Sections({ sections, on_navigate }) {
                 title={section.name}
                 onClick={on_navigate}
               >
-                {cap_name(section.name)}
+                {format_name(section.name)}
               </a>
             </li>
           )
@@ -99,7 +100,7 @@ function Sections({ sections, on_navigate }) {
 }
 
 
-function SidebarLinks({ label, links }) {
+function SidebarLinks({ label, links, format_name }) {
   return (
     <div className="page-contents-block">
       <Label>{label}</Label>
@@ -107,8 +108,8 @@ function SidebarLinks({ label, links }) {
         {links.map(({ href, name, external }) => (
           <div key={href} className="related-link">
             {external
-              ? <a href={href} title={name} target="_blank" rel="noopener noreferrer">{cap_name(name)}</a>
-              : <Link href={href} title={name}>{cap_name(name)}</Link>}
+              ? <a href={href} title={name} target="_blank" rel="noopener noreferrer">{format_name(name)}</a>
+              : <Link href={href} title={name}>{format_name(name)}</Link>}
           </div>
         ))}
       </div>
@@ -117,9 +118,44 @@ function SidebarLinks({ label, links }) {
 }
 
 
-export default function PageContents({ order, on_navigate }) {
+function ContentsToggle({ children, render_header }) {
+  const [open, set_open] = useState(false)
+  const id = useId()
+  const button = useRef(null)
+  const panel = useRef(null)
+
+  useEffect(() => {
+    if (open) panel.current.focus()
+  }, [open])
+
+  function close_on_escape(event) {
+    if (event.key !== 'Escape') return
+    event.stopPropagation()
+    set_open(false)
+    button.current.focus()
+  }
+
+  return (
+    <>
+      {render_header(
+        <button type="button" className="icon-link page-contents-toggle" ref={button}
+          aria-label="Page contents" aria-expanded={open} aria-controls={id} title="Page contents"
+          onClick={() => set_open(!open)}>
+          <span className="page-contents-icon" aria-hidden="true">i</span>
+        </button>
+      )}
+      <section id={id} className="page-contents-panel" ref={panel} tabIndex={-1}
+        aria-label="Page contents" hidden={!open} onKeyDown={close_on_escape}>
+        {children}
+      </section>
+    </>
+  )
+}
+
+
+export default function PageContents({ order, on_navigate, render_header }) {
   const { page, sections } = useSection()
-  if (!page) return null
+  if (!page) return render_header?.() ?? null
 
   const related = order.includes('related') ? related_items(page) : []
   const relatedPages = related.filter(item => !item.external)
@@ -128,20 +164,29 @@ export default function PageContents({ order, on_navigate }) {
     relatedLinks.set(link.href, { ...link, external: /^https?:\/\//i.test(link.href) })
   }
   const posts = siteMeta.recent_posts || []
+  const format_name = render_header ? name => name : cap_name
   const items = order.flatMap(item => {
     if (item === 'description' && page.desc) return <Description key={item} page={page} />
-    if (item === 'sections' && sections.length) return <Sections key={item} sections={sections} on_navigate={on_navigate} />
-    if (item === 'related' && relatedPages.length) return <SidebarLinks key={item} label="Related Pages" links={relatedPages} />
+    if (item === 'sections' && sections.length) return <Sections key={item} sections={sections} on_navigate={on_navigate} format_name={format_name} />
+    if (item === 'related' && relatedPages.length) return <SidebarLinks key={item} label="Related Pages" links={relatedPages} format_name={format_name} />
     return []
   })
-  if (!items.length && !relatedLinks.size && !posts.length) return null
+  if (!items.length && !relatedLinks.size && !posts.length) return render_header?.() ?? null
 
-  return (
+  const contents = (
     <div className="page-contents">
       {items}
-      {relatedLinks.size > 0 && <SidebarLinks label="Related Links" links={[...relatedLinks.values()]} />}
-      {posts.length > 0 && <SidebarLinks label="Recent Posts" links={posts} />}
+      {relatedLinks.size > 0 && <SidebarLinks label="Related Links" links={[...relatedLinks.values()]} format_name={format_name} />}
+      {posts.length > 0 && <SidebarLinks label="Recent Posts" links={posts} format_name={format_name} />}
     </div>
+  )
+
+  if (!render_header) return contents
+
+  return (
+    <ContentsToggle key={page.url} render_header={render_header}>
+      {contents}
+    </ContentsToggle>
   )
 }
 
