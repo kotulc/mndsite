@@ -100,159 +100,26 @@ and exits with the build's exit code.
 
 ## mndsite.yaml Reference
 
-Only `title` is required. Every other key has a **named default** rather than a blank:
-`none` turns a feature off, `auto` derives a value, `default` keeps the built-in behavior.
-Writing `""` reads the same as the default, so nothing in the file ever needs to be empty.
-
-The repo's own [mndsite.yaml](mndsite.yaml) is the worked example — every key set to a real
-value. Full schema with defaults:
+Save [the starter](site/assets/starter.yaml) as `mndsite.yaml` beside your content:
 
 ```yaml
-# Required
-title: My Site
-
-# Optional — site identity
-description: none            # SEO meta description added to every page
-repo_url: none               # shows a GitHub icon in the navbar when set
-# feed:                       # optional public feed and RSS selection
-#   path: /feed/
-#   include: [posts/]
-rss: false                   # opt in with { site_url: https://example.org/site/ }
-footer: default              # custom footer credits; `default` keeps the built-in
-
-# Optional — theme presets (see docs/configuration.md for all values)
-theme:
-  color: default             # accent palette: default, slate, blue, emerald, rose, ...
-  typeset: sans              # body font stack: sans, serif, humanist, geometric, mono
-  navbar: none               # navbar background: primary, background, or any CSS color
-  footer: none               # footer background: primary, background, or any CSS color
-
-# Optional — navigation
-nav_order: {}                # map of section slug → ordered list of page slugs
-
-# Optional — frontmatter keys mndsite reads (frontmatter is inert unless named here).
-# `none` disables a mapping; pages then fall back to their slug for the title.
-frontmatter:
-  title: title
-  description: [description, desc]
-  date: date
-  reading_time: reading_time
-  related: related
-
-  # Content dimensions — labels on articles and in Search
-  facets:
-    categories: { key: categories, label: Category, color: blue }   # blue, violet, amber, rose, green, teal, or 0-359
-    tags:       { key: tags,       label: Tags,     color: violet }
-
-# Optional — rendered elements, in display order; omit one to turn it off
-display:
-  crumbs: true                           # breadcrumb trail above the title
-  header: [date, reading_time, facets]   # metadata under the title; accepts facet names
-  toc: [description, sections, related]   # right sidebar (≥ xl)
-  navbar: [browse, theme, feed, github]          # navbar icons, left to right
-
-# Optional — consumer extensions
-components: none             # React components mirrored into components/custom/
-assets: none                 # static files mirrored into public/assets/
-
-# Paths — resolved relative to this file
-content: ./docs              # source markdown directory
-output: ./dist               # output directory for built site
+title: My Project
+content: ./docs
+output: ./dist
 ```
 
-### Browsing pages by label
+Only `title` is required. The source and output paths shown here are the defaults
+and resolve relative to the YAML file. mndmap can supply `content` and `nav_order`
+when it prepares the destination tree.
 
-The **Pages** feed lists all published pages when `homepage_feed` is enabled. Set `landing_page: /about/` to open About from the site root and show the Pages feed at `/browse/`. Use the navbar search to match titles, paths, descriptions, labels, and page text. Searches from articles and article chips open the site-wide results, which can also be narrowed by label. Query text and filters are shareable, for example `/browse/?q=deployment` or `/browse/?facet=status&tag=stable`.
+See the [configuration guide](docs/configuration.md) for all settings, including
+[Pages and Browse](docs/configuration.md#pages), [feeds and RSS](docs/configuration.md#updates-and-subscriptions),
+and [subpath deployments](docs/configuration.md#base_path-environment-variable).
+This repository's [mndsite.yaml](mndsite.yaml) is the worked example that builds
+the MndSite docs.
 
-Declare labels in `frontmatter.facets`. A facet can read several keys. The `tags` facet uses Trendly's spelling normalization. Other facets retain their authored labels. For example:
-
-```yaml
-frontmatter:
-  facets:
-    tags: { key: [tags, keywords], label: Tags }
-    topics: { key: topics, label: Topic, color: teal }
-    edition: { key: edition, label: Edition }
-```
-
-The sidebar follows the content directory. Existing configurations can remove `frontmatter.groups` and `display.sidebar`. An old `versioning.key` is accepted as an ordinary facet for authored values. Builds no longer infer editions from Git or package metadata or export tagged snapshots. To keep historical pages online, include them in the content tree.
-
-### Display and disabling features
-
-Every rendered element is listed in `display`, and omitting it is how you turn it off —
-there is no second switch. Zones and their elements:
-
-| Zone | Elements | Renders |
-|------|----------|---------|
-| `crumbs` | `true` / `false` | Breadcrumb trail above the title |
-| `header` | `date`, `reading_time`, `facets`, or any facet name | Date, reading time, facet chips |
-| `toc` | `description`, `sections`, `related` | Right sidebar at ≥ xl |
-| `contents` | same as `toc` | Inline Contents panel below the title (defaults to `toc`) |
-| `navbar` | `browse`, `theme`, `feed`, `github` | Navbar icons |
-
-`display.header` also accepts facet names directly:
-
-```yaml
-display:
-  header: [date, status, tags]   # status chips between the date and tag chips
-```
-
-Frontmatter stays on the emitted page for Nextra; the reader sees values only through
-`frontmatter` mappings into `site-meta.json` and the display zones above.
-
-### Config contract version
-
-The release version's `MAJOR.MINOR` **is** the config contract version — `0.3.x` releases
-all read the **0.3** contract. There is no `contract:` key in the file and no load-time
-rejection of retired keys; pre-1.0, an unknown top-level key is simply ignored.
-
-[CHANGELOG.md](CHANGELOG.md) is the migration record — it lists what each contract version
-added, changed, and removed, including the 0.1 → 0.2 key replacements.
-
-### RSS subscriptions
-
-Set the public site URL to enable a build-time RSS 2.0 feed.
-
-```yaml
-feed:
-  path: /updates/
-  include: [updates/, guides/release-notes.md]
-rss:
-  site_url: https://example.org/my-site/
-```
-
-MndSite writes `rss.xml` and adds RSS autodiscovery to the site. `feed.include` selects directories and individual Markdown files relative to `content`. Feed and RSS list the same dated pages, newest first, at their original URLs. The site tree follows the content directory and `nav_order`. Omit `feed.path` to link the navbar icon directly to RSS, or omit the `feed` block to include dated pages from across the site in RSS.
-
-List repository-relative Markdown paths under `drafts` in `mndsite.yaml` to keep those files out of generated pages, navigation, and feeds. Remove a path from the list to publish it again at the same URL. You can also keep draft files and draft-only assets outside the published content directory.
-
-```yaml
-drafts:
-  - docs/updates/working-note.md
-```
-
-Use the complete public site URL, including any GitHub Pages subpath. Keep the existing `BASE_PATH` setting for the build. Feed item IDs use the permanent post URL, so revisions at the same URL retain their IDs.
-
-### Post feed cards
-
-Set `feed.path` to the public route for post cards. This route can be separate from the directories in `feed.include`. Each card links to the full post and shows its frontmatter `description` or a generated excerpt.
-
-The card shows the post title, a media-type icon based on the first entry in `sources`, a source label, the publication date, and facet chips. Use `site` to set the source label.
-
-For a local preview, run `npm run watch -- --config <path>` and `npm run dev` in separate terminals. The watcher rebuilds the feed when the config or files in the content, assets, or components directories change.
-
-### BASE_PATH environment variable
-
-If your site is served from a subpath (e.g. `https://username.github.io/repo-name`),
-set the `BASE_PATH` environment variable at build time — do not add it to `mndsite.yaml`.
-
-```bash
-BASE_PATH=/repo-name node scripts/cli.js build --config mndsite.yaml
-# or via Docker:
-docker run --rm -e BASE_PATH=/repo-name -v $(pwd):/workspace ghcr.io/kotulc/mndsite build --config /workspace/mndsite.yaml
-```
-
-For GitHub Pages the deploy workflow reads `BASE_PATH` from a repository Actions variable
-(Settings → Secrets and variables → Actions → Variables). Local builds and previews need
-no base path — `npx serve dist` works as-is.
+For local preview with a custom config, run `npm run watch -- --config <path>`
+and `npm run dev` in separate terminals.
 
 
 ## Docker

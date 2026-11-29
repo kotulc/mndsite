@@ -71,7 +71,7 @@ mndsite does **not** extract keywords, run embeddings, flatten directories, scor
 
 ## Running ingest [#running-ingest]
 
-Directly (uses root `mndsite.yaml` or `site.config.js` defaults):
+Direct ingest uses the root `mndsite.yaml`. If it is absent, direct ingest can still use the generated `site.config.js` and `docs/`.
 
 ```bash
 npm run ingest              # default: docs/

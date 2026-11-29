@@ -21,44 +21,75 @@ status: stable
 
 # Configuration
 
-All site-level settings live in `mndsite.yaml`. In a mndmap workflow, mndmap emits this file at the destination root — it owns `content` and `nav_order` while preserving your theme, output, and deployment fields.
+Save `mndsite.yaml` alongside a publication-ready Markdown or MDX tree and point `content` at that tree. In a mndmap workflow, mndmap emits the YAML at the destination root and supplies `content` and `nav_order` while preserving your site settings.
 
-The CLI reads the YAML at build time and generates the internal `site.config.js` consumed by Next.js and Nextra.
+Build, ingest, and watch resolve YAML settings the same way. After ingest succeeds, they generate `site.config.js` for Next.js and Nextra.
 
-Only `title` is required. Every other key has a **named default** rather than a blank —
-`none` turns a feature off, `auto` derives a value, `default` keeps the built-in behavior.
-Writing `""` reads the same as the default, so no value in the file ever needs to be empty.
+Only `title` is required. Start with the [starter YAML](/assets/starter.yaml) and add settings as needed. The tables below show the defaults.
 
 ## Fields
+
+### Site identity
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `title` | string | *(required)* | Site name — shown in the logo, footer, and page titles |
-| `icon` | string | `none` | Site-relative image path for the navbar mark and browser favicon, such as `/assets/mnd.svg` |
 | `description` | string | `none` | SEO meta description added to every page's `<head>` |
+| `icon` | string | `none` | Site-relative image path for the navbar mark and browser favicon, such as `/assets/mnd.svg` |
 | `repo_url` | string | `none` | GitHub repo link shown as an icon in the header; `none` hides it |
+
+### Build input and output
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `content` | path | `./docs` | Markdown and MDX source directory, resolved relative to the YAML file |
+| `output` | path | `./dist` | Static export directory, resolved relative to the YAML file |
+| `drafts` | list | `[]` | Markdown or MDX files to omit from publication, relative to the YAML file's directory |
+
+### Navigation and discovery
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `nav_order` | object | `{}` | [Sibling order](#nav-ordering) per directory |
+| `landing_page` | string | `none` | Site path to open from `/`, such as `/about/` |
+| `homepage_feed` | boolean | `false` | Show all published pages as cards, ordered by the sidebar by default. Cards appear on the homepage or on Browse when `landing_page` is set. |
+
+### Updates and RSS
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
 | `feed.path` | string | unset | Public route for the Feed page and its navbar link |
 | `feed.include` | list | all dated content if `feed` is omitted | Files and directories to select, relative to `content`. Feed and RSS use the same selection. |
-| `homepage_feed` | boolean | `false` | Show published pages as cards, ordered by the sidebar by default. Cards appear on the homepage or at the Browse route when `landing_page` is set. |
-| `landing_page` | string | `none` | Site path to open from `/`, such as `/about/` |
 | `rss.site_url` | URL | unset | Absolute deployed site URL, including its base path. Enables RSS at `rss.xml` |
-| `drafts` | list | `[]` | Repository-relative Markdown paths to omit from publication |
-| `footer` | string | `default` | Custom footer credits text; `default` keeps "Powered by mndsite and Nextra" |
-| `support` | object or `false` | off | Optional support banner at the bottom of the viewport |
-| `related_links` | list | `[]` | Site-wide entries in the right sidebar's Related Links section |
+
+### Page metadata and display
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `frontmatter` | object | see [Frontmatter](#frontmatter) and [Facets](#facets) | Frontmatter keys and facet definitions |
+| `display.crumbs` | boolean | `true` | Breadcrumb trail above the page title |
+| `display.header` | list | `[date, reading_time, facets]` | Metadata under the title, including facet and frontmatter key names |
+| `display.toc` | list | `[description, sections, related]` | Right sidebar and responsive Page contents panel |
+| `display.navbar` | list | `[browse, feed, github, theme]` | Navbar icons, left to right |
+| `reading_cards` | object or `false` | per-page settings | Set a site-wide `max_depth` or disable [reading cards](#reading-cards) |
+
+### Appearance and site-wide links
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
 | `theme.default` | string | `"light"` | Theme for visitors without a saved selection |
 | `theme.color` | string | `"default"` | Named accent palette — see [Theme](#theme) below |
 | `theme.typeset` | string | `"sans"` | Named body font stack — see [Theme](#theme) below |
 | `theme.navbar` | string | `none` | Navbar background: `primary` (theme tint), `background` (match page), or any CSS color |
 | `theme.footer` | string | `none` | Footer background: `primary` (theme tint), `background` (match page), or any CSS color |
-| `nav_order` | object | `{}` | Explicit nav ordering per directory — see below |
-| `frontmatter` | object | see below | Frontmatter keys and facet definitions |
-| `display.crumbs` | bool | `true` | Breadcrumb trail above the page title |
-| `display.header` | list | `[date, reading_time, facets]` | Metadata under the title; also accepts facet and frontmatter key names |
-| `display.toc` | list | `[description, sections, related]` | Right sidebar |
-| `display.navbar` | list | `[browse, feed, github, theme]` | Navbar icons, left to right |
-| `content` | path | `./docs` | Source markdown directory (resolved relative to this file) |
-| `output` | path | `./dist` | Output directory for the built site (resolved relative to this file) |
+| `footer` | string | `default` | Custom footer credits text |
+| `support` | object or `false` | off | Optional [support banner](#support-banner) at the bottom of the viewport |
+| `related_links` | list | `[]` | Site-wide entries in the right sidebar's [Related Links](#related-links) section |
+
+### Optional extensions
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
 | `components` | path | `none` | Optional directory of consumer React components, mirrored into `components/custom/` each build |
 | `assets` | path | `none` | Optional directory of static files mirrored into `public/assets/` each build |
 
@@ -68,20 +99,24 @@ Writing `""` reads the same as the default, so no value in the file ever needs t
 title: My Site
 description: What my site is about
 repo_url: https://github.com/myuser/my-repo
+
+content: ./docs
+output: ./dist
+drafts:
+  - docs/updates/work-in-progress.md
+
+nav_order:
+  "": [getting-started, configuration]
+
 feed:
   path: /updates/
   include: [updates/, guides/release-notes.md]
 rss:
   site_url: https://myuser.github.io/my-repo/
-drafts:
-  - docs/updates/work-in-progress.md
+
 theme:
   color: emerald
   typeset: serif
-content: ./docs
-output: ./dist
-nav_order:
-  "": [getting-started, configuration]
 ```
 
 ## Contract version
@@ -145,9 +180,8 @@ theme:
 
 ## Frontmatter
 
-`frontmatter` maps mndsite's built-in renderer metadata onto the frontmatter keys that carry
-it. The nested `facets` block declares labels for Search and article chips. No key
-means anything unless `frontmatter` names it.
+`frontmatter` maps the renderer's metadata fields to keys in your Markdown. The
+nested `facets` block declares labels for Search and article chips. These are the default mappings:
 
 ```yaml
 frontmatter:
@@ -213,6 +247,25 @@ If your content already uses `/browse/`, the generated listing uses `/browse-pag
 
 The sidebar follows the content directory. Existing configurations can remove `frontmatter.groups` and `display.sidebar`. An old `versioning.key` is accepted as an ordinary facet for authored values. Builds no longer infer editions from Git or package metadata or export tagged snapshots. To keep historical pages online, include them in the content tree.
 
+## Updates and subscriptions
+
+Set `feed.path` to publish a Feed page and use `feed.include` to select Markdown files or
+directories relative to `content`. The Feed page and RSS list the same dated pages,
+newest first, at their original URLs. Cards show the frontmatter `description` or a
+generated excerpt, the date, and facet chips. The first `sources` entry can supply a
+media type, and `site` sets the source label.
+
+Set `rss.site_url` to the complete public site URL, including any deployment subpath,
+to generate `rss.xml` and add RSS autodiscovery. Omit `feed.path` to link the navbar
+icon directly to RSS. Omit the entire `feed` block to include dated pages from across
+the site in RSS. RSS item IDs use the permanent post URL, so editing a post at the
+same URL keeps its ID. The older `feed_url` and `expandable_feed` settings are accepted
+when `feed` is omitted.
+
+List unpublished files under `drafts` to leave them out of pages, navigation, and feeds.
+Remove an entry to publish the file at its usual URL. Draft paths start at the directory
+containing `mndsite.yaml`.
+
 ## Reading cards
 
 Set a site-wide default in `mndsite.yaml`:
@@ -276,7 +329,7 @@ the configured destinations in **Related Links**.
 The right sidebar shows up to three **Recent Posts** when the
 site has a Feed page or RSS feed with published posts.
 
-`display` lists which elements render in each zone, in order. Omitting an element turns it off — there is no second switch anywhere in the config. `crumbs` is the one boolean: the trail is all-or-nothing.
+Each `display` list selects elements for its zone. Omit an item from a configured list to hide it, or use `[]` to disable all listed elements. Omitted lists use their defaults. Set `crumbs: false` to hide breadcrumbs.
 
 ```yaml
 display:
@@ -364,3 +417,6 @@ node scripts/cli.js build --config mndsite.yaml \
   --content /path/to/mndmap/destination \
   --output /path/to/output
 ```
+
+Relative CLI paths resolve from the current working directory. Relative YAML paths
+resolve from the directory containing the config file.
