@@ -40,6 +40,7 @@ nav_order:
   specifications: [format]
 
 theme:
+  default: dark        # dark, light, modern, neo
   color: default       # default, slate, gray, blue, indigo, violet, rose, orange, ...
   typeset: sans        # sans, serif, humanist, geometric, mono
   navbar: background   # none, primary (theme tint), background (match page), or any CSS color

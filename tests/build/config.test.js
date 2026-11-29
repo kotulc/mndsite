@@ -25,7 +25,7 @@ describe('load_config — theme resolution', () => {
   test('test_theme_defaults_applied', () => {
     const cfg = load_config(write_yaml('title: t'))
     expect(cfg.theme).toEqual({
-      color: 'default', typeset: 'sans', navbar: '', footer: '',
+      default: 'light', color: 'default', typeset: 'sans', navbar: '', footer: '',
       hue: { light: 212, dark: 204 }, saturation: 100, font_stack: '',
     })
   })
@@ -45,6 +45,11 @@ describe('load_config — theme resolution', () => {
   test('test_theme_invalid_color_throws', () => {
     const p = write_yaml('title: t\ntheme:\n  color: fuchsia')
     expect(() => load_config(p)).toThrow(/unknown theme\.color 'fuchsia'.*default, slate/)
+  })
+
+  test('rejects a theme default outside the toggle cycle', () => {
+    const p = write_yaml('title: t\ntheme:\n  default: system')
+    expect(() => load_config(p)).toThrow(/unknown theme\.default 'system'.*dark, light, modern, neo/)
   })
 
   test('test_theme_invalid_typeset_throws', () => {
@@ -357,14 +362,14 @@ describe('support banner config', () => {
 
 describe('write_site_config — generated keys', () => {
   test('test_write_site_config_includes_theme_keys', () => {
-    const cfg = load_config(write_yaml('title: t\nicon: assets/mark.svg\ndescription: d\nfooter: f\ntheme:\n  color: emerald'))
+    const cfg = load_config(write_yaml('title: t\nicon: assets/mark.svg\ndescription: d\nfooter: f\ntheme:\n  default: modern\n  color: emerald'))
     write_site_config(cfg, tmp)
     const out = require(path.join(tmp, 'site.config.js'))
     expect(out.description).toBe('d')
     expect(out.icon).toBe('/assets/mark.svg')
     expect(out.footer).toBe('f')
     expect(out.theme).toEqual({
-      color: 'emerald', typeset: 'sans', navbar: '', footer: '',
+      default: 'modern', color: 'emerald', typeset: 'sans', navbar: '', footer: '',
       hue: 161, saturation: 94, font_stack: '',
     })
   })

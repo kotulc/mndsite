@@ -6,7 +6,7 @@
 const fs   = require('fs')
 const path = require('path')
 const yaml = require('js-yaml')
-const { resolve_theme } = require('./theme')
+const { DEFAULT_THEME, resolve_theme } = require('./theme')
 
 
 const DISPLAY_ELEMENTS = {
@@ -36,7 +36,7 @@ const DEFAULTS = {
   expandable_feed: false,
   homepage_feed:  false,
   footer:         'default',
-  theme:          { color: 'default', typeset: 'sans', navbar: 'none', footer: 'none' },
+  theme:          { default: DEFAULT_THEME, color: 'default', typeset: 'sans', navbar: 'none', footer: 'none' },
   display: {
     crumbs: true,
     header: ['date', 'reading_time', 'facets'],

@@ -25,7 +25,7 @@ test('published documentation links to the exported Feed page and current reposi
   const base = JSON.parse(home.getElementById('__NEXT_DATA__').textContent).assetPrefix || ''
   const logo = home.querySelector('nav .site-logo')
   expect(logo.textContent).toBe('MndSite')
-  expect(logo.querySelector('img').getAttribute('src')).toBe(base + '/assets/mnd.svg')
+  expect(logo.querySelector('img.site-logo-monochrome').getAttribute('src')).toBe(base + '/assets/mnd.svg')
   expect(home.querySelector('head link[rel="icon"]').getAttribute('href')).toBe(base + '/assets/mnd.svg')
   expect(fs.existsSync(path.join(OUT, 'assets/mnd.svg'))).toBe(true)
   const feed = home.querySelector('nav a[aria-label="Feed"]')

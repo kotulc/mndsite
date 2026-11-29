@@ -117,7 +117,8 @@ export default {
   logo: (
     <span className="site-logo">
       {siteConfig.icon && (
-        <img src={(process.env.NEXT_PUBLIC_BASE_PATH || '') + siteConfig.icon} width="28" height="28" alt="" />
+        <img className={siteConfig.icon === '/assets/mnd.svg' ? 'site-logo-monochrome' : undefined}
+          src={(process.env.NEXT_PUBLIC_BASE_PATH || '') + siteConfig.icon} width="28" height="28" alt="" />
       )}
       <span>{siteConfig.title}</span>
     </span>

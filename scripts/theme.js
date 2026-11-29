@@ -5,6 +5,10 @@
  */
 
 
+const DEFAULT_THEME = 'light'
+const THEME_MODES = ['dark', DEFAULT_THEME, 'modern', 'neo']
+
+
 // Palette name -> { hue, saturation }; hues follow Tailwind 600-level colors
 const COLOR_PRESETS = {
   default: { hue: { light: 212, dark: 204 }, saturation: 100 },
@@ -36,8 +40,11 @@ function resolve_theme(theme) {
   /** Validate a theme block and return resolved values for site.config.js.
    *  navbar/footer are background overrides the loader has already resolved:
    *  '' for the 'none' default, 'primary' for a theme tint, or any CSS color. */
-  const { color, typeset, navbar = '', footer = '' } = theme
+  const { default: mode = DEFAULT_THEME, color, typeset, navbar = '', footer = '' } = theme
 
+  if (!THEME_MODES.includes(mode)) {
+    throw new Error(`mndsite.yaml: unknown theme.default '${mode}' (valid: ${THEME_MODES.join(', ')})`)
+  }
   if (!(color in COLOR_PRESETS)) {
     throw new Error(`mndsite.yaml: unknown theme.color '${color}' (valid: ${Object.keys(COLOR_PRESETS).join(', ')})`)
   }
@@ -46,8 +53,8 @@ function resolve_theme(theme) {
   }
 
   const { hue, saturation } = COLOR_PRESETS[color]
-  return { color, typeset, navbar, footer, hue, saturation, font_stack: TYPESETS[typeset] }
+  return { default: mode, color, typeset, navbar, footer, hue, saturation, font_stack: TYPESETS[typeset] }
 }
 
 
-module.exports = { COLOR_PRESETS, TYPESETS, resolve_theme }
+module.exports = { DEFAULT_THEME, THEME_MODES, COLOR_PRESETS, TYPESETS, resolve_theme }

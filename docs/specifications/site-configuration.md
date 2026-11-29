@@ -26,7 +26,7 @@ At build time the CLI generates `site.config.js` from the YAML; both the ingest 
 | `footer` | string | `''` | Custom footer credits text |
 | `display` | object | see [Configuration](/configuration#display) | Which elements render, in which order |
 | `frontmatter` | object | see [Configuration](/configuration#facets) | Frontmatter keys read, dimensions chipped, optional indexes |
-| `theme` | object | see [Configuration](/configuration#theme) | Color palette, typeset, navbar/footer backgrounds |
+| `theme` | object | see [Configuration](/configuration#theme) | Starting theme, accent palette, typeset, and navbar/footer backgrounds |
 | `nav_order` | object | `{}` | Slug array to pin specific pages first; remaining pages sort alphabetically |
 | `content` / `output` | path | `./docs` / `./dist` | Source and output directories, resolved relative to the YAML file |
 | `components` / `assets` | path | `''` | Consumer component and static asset directories mirrored into the build |

@@ -45,6 +45,7 @@ Writing `""` reads the same as the default, so no value in the file ever needs t
 | `footer` | string | `default` | Custom footer credits text; `default` keeps "Powered by mndsite and Nextra" |
 | `support` | object or `false` | off | Optional support banner at the bottom of the viewport |
 | `related_links` | list | `[]` | Site-wide entries in the right sidebar's Related Links section |
+| `theme.default` | string | `"light"` | Theme for visitors without a saved selection |
 | `theme.color` | string | `"default"` | Named accent palette — see [Theme](#theme) below |
 | `theme.typeset` | string | `"sans"` | Named body font stack — see [Theme](#theme) below |
 | `theme.navbar` | string | `none` | Navbar background: `primary` (theme tint), `background` (match page), or any CSS color |
@@ -111,7 +112,7 @@ buttons in the standard Light and Dark modes. Available palettes:
 `default` · `slate` · `gray` · `blue` · `indigo` · `violet` · `rose` · `orange` ·
 `amber` · `emerald` · `teal` · `cyan`
 
-The navbar theme button cycles through **System**, **Light**, **Dark**, **Modern**, and **Neo** and remembers the selection in the browser. System follows the device setting. Modern uses mndflow's blue canvas and keeps the site's configured typeset. Neo uses mndflow's green retro palette and a monospace font.
+The navbar theme button cycles through **Dark**, **Light**, **Modern**, and **Neo**. Set `theme.default` to `dark`, `light`, `modern`, or `neo` to choose the starting theme. The browser remembers a visitor's selection and uses it on later loads. Modern uses mndflow's blue canvas and keeps the site's configured typeset. Neo uses mndflow's green retro palette and a monospace font.
 
 **`theme.typeset`** sets the body font from a curated system-font stack — zero network
 requests, no layout shift:
@@ -135,6 +136,7 @@ requests, no layout shift:
 
 ```yaml
 theme:
+  default: modern
   color: emerald
   navbar: background
   footer: background

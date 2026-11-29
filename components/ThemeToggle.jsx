@@ -1,9 +1,10 @@
 import { useTheme } from 'next-themes'
 import { useState, useEffect } from 'react'
+import siteConfig from '../site.config'
+import { DEFAULT_THEME, THEME_MODES } from '../scripts/theme'
 
 
-const CYCLE = ['system', 'light', 'dark', 'modern', 'neo']
-const LABELS = { system: 'System', light: 'Light', dark: 'Dark', neo: 'Neo', modern: 'Modern' }
+const LABELS = { light: 'Light', dark: 'Dark', neo: 'Neo', modern: 'Modern' }
 
 const ICONS = {
   light: (
@@ -36,12 +37,6 @@ const ICONS = {
       <path d="M20 16A8 8 0 0 1 8 4a9 9 0 1 0 12 12Z M18 3v6 M15 6h6" />
     </svg>
   ),
-  system: (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="8" />
-      <path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none" />
-    </svg>
-  ),
 }
 
 
@@ -52,8 +47,8 @@ export default function ThemeToggle() {
   useEffect(() => setMounted(true), [])
   if (!mounted) return null
 
-  const current = CYCLE.includes(theme) ? theme : 'system'
-  const next = CYCLE[(CYCLE.indexOf(current) + 1) % CYCLE.length]
+  const current = THEME_MODES.includes(theme) ? theme : (siteConfig.theme.default ?? DEFAULT_THEME)
+  const next = THEME_MODES[(THEME_MODES.indexOf(current) + 1) % THEME_MODES.length]
 
   return (
     <button

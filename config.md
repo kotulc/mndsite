@@ -39,6 +39,7 @@ footer: default                # footer credits; `default` keeps the built-in
 
 # ---- Theme (built) --------------------------------------------------------
 theme:
+  default: light               # dark, light, modern, neo
   color: default               # default, slate, blue, emerald, rose, ...
   typeset: sans                # sans, serif, humanist, geometric, mono
   navbar: none                 # none, primary, background, or any CSS color
