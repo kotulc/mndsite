@@ -162,7 +162,7 @@ output: ./dist               # output directory for built site
 
 ### Browsing pages by label
 
-The **Pages** homepage lists all published pages when `homepage_feed` is enabled. Use the navbar search to match titles, paths, descriptions, labels, and page text. Searches from articles and article chips open the site-wide results, which can also be narrowed by label. Query text and filters are shareable, for example `/browse/?q=deployment` or `/browse/?facet=status&tag=stable`.
+The **Pages** feed lists all published pages when `homepage_feed` is enabled. Set `landing_page: /about/` to open About from the site root and show the Pages feed at `/browse/`. Use the navbar search to match titles, paths, descriptions, labels, and page text. Searches from articles and article chips open the site-wide results, which can also be narrowed by label. Query text and filters are shareable, for example `/browse/?q=deployment` or `/browse/?facet=status&tag=stable`.
 
 Declare labels in `frontmatter.facets`. A facet can read several keys. The `tags` facet uses Trendly's spelling normalization. Other facets retain their authored labels. For example:
 

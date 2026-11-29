@@ -87,6 +87,11 @@ describe('load_config — default tokens', () => {
   })
 })
 
+test('normalizes the configured landing route and rejects off-site destinations', () => {
+  expect(load_config(write_yaml('title: t\nlanding_page: /guide/start/')).landing_page).toBe('/guide/start')
+  expect(() => load_config(write_yaml('title: t\nlanding_page: //example.com'))).toThrow(/landing_page.*site path/)
+})
+
 
 describe('load_config — frontmatter', () => {
   test('test_frontmatter_defaults_applied', () => {

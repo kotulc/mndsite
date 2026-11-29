@@ -30,6 +30,7 @@ Companion documents: `docs/updates/simplification.md` (pipeline split), `README.
 ```yaml
 # ---- Identity (built) -----------------------------------------------------
 title: My Site                 # required
+landing_page: none             # published route to open from /, such as /about/
 description: none              # SEO meta description on every page
 repo_url: none                 # GitHub icon; `none` hides it
 feed_url: none                 # section slug behind the navbar feed icon

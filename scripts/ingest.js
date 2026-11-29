@@ -192,9 +192,25 @@ function sort_entries(nodes, rel) {
 }
 
 
+function write_redirect_index(dest_dir, rel, name, url, landing = null) {
+  const import_path = '../'.repeat(rel ? rel.split('/').length + 1 : 1) + 'components/AutoRedirect'
+  const props = landing ? ` label={${JSON.stringify(name)}} browse={${JSON.stringify(landing.browse)}}` : ''
+
+  fs.writeFileSync(path.join(dest_dir, 'index.mdx'), [
+    '---',
+    `title: ${JSON.stringify(name)}`,
+    'auto_redirect: true',
+    '---',
+    '',
+    `import AutoRedirect from '${import_path}'`,
+    '',
+    `<AutoRedirect to="${url}"${props} />`,
+  ].join('\n') + '\n')
+}
+
+
 function auto_index(dest_dir, sorted, rel) {
-  /** Generate a redirect index.mdx to the first leaf page, so a directory that supplies no
-   *  landing page still resolves. AutoRedirect handles BASE_PATH. No-op when one exists. */
+  /** Generate a redirect to the first leaf page for directories without an index. */
   if (fs.existsSync(path.join(dest_dir, 'index.mdx'))) return null
 
   const first = sorted.find(n => n.type === 'page')
@@ -202,19 +218,7 @@ function auto_index(dest_dir, sorted, rel) {
   if (!first) return null
 
   const url = rel ? `/${rel}/${first.slug}/` : `/${first.slug}/`
-  const import_path = '../'.repeat(rel ? rel.split('/').length + 1 : 1) + 'components/AutoRedirect'
-
-  fs.writeFileSync(path.join(dest_dir, 'index.mdx'), [
-    '---',
-    `title: ${JSON.stringify(first.name)}`,
-    'auto_redirect: true',
-    '---',
-    '',
-    `import AutoRedirect from '${import_path}'`,
-    '',
-    `<AutoRedirect to="${url}" />`,
-  ].join('\n') + '\n')
-
+  write_redirect_index(dest_dir, rel, first.name, url)
   return first
 }
 
@@ -336,7 +340,9 @@ function ingest_dir(src_dir, dest_dir, rel, excluded) {
   const index = sorted.find(n => n.slug === 'index')
   const title = index?.name || slug_to_title(path.basename(src_dir))
   let generated_index
-  if (!rel && _config.homepage_feed) {
+  if (!rel && _config.landing_page) {
+    if (index) throw new Error("mndsite.yaml: 'landing_page' conflicts with an authored homepage (home.md or index.md)")
+  } else if (!rel && _config.homepage_feed) {
     const landing = path.join(dest_dir, 'index.mdx')
     if (!index) {
       fs.writeFileSync(landing, '---\ntitle: Pages\n---\n\n# Pages\n')
@@ -460,7 +466,7 @@ function remove_generated_browse_pages() {
 }
 
 function write_browse_page(config) {
-  if (config.homepage_feed) {
+  if (config.homepage_feed && !config.landing_page) {
     remove_generated_browse_pages()
     return '/'
   }
@@ -468,11 +474,24 @@ function write_browse_page(config) {
   while (fs.existsSync(path.join(TARGET.pages, slug)) || fs.existsSync(path.join(TARGET.pages, slug + '.mdx'))) {
     slug += '-pages'
   }
+  const name = config.homepage_feed ? 'PageFeed' : 'Browse'
+  const module = config.homepage_feed ? 'feed/PageFeed' : 'Browse'
   fs.writeFileSync(path.join(TARGET.pages, slug + '.mdx'),
-    "---\ntitle: Pages\n---\n\nimport Browse from '../components/Browse'\n\n# Pages\n\n<Browse />\n")
+    `---\ntitle: Pages\n---\n\nimport ${name} from '../components/${module}'\n\n# Pages\n\n<${name} />\n`)
   add_meta_entry(TARGET.pages, slug, { display: 'hidden', theme: { toc: false, pagination: false } })
   return '/' + slug
 }
+
+function write_landing_page(config, browse) {
+  if (!config.landing_page) return
+  const route = path.join(TARGET.pages, ...config.landing_page.slice(1).split('/'))
+  const file = [route + '.mdx', path.join(route, 'index.mdx')].find(candidate => fs.existsSync(candidate))
+  if (!file) throw new Error(`mndsite.yaml: 'landing_page' points to an unpublished route '${config.landing_page}'`)
+  const title = parse_fm(fs.readFileSync(file, 'utf8')).title || slug_to_title(path.basename(route))
+  write_redirect_index(TARGET.pages, '', title, config.landing_page + '/', { browse: config.homepage_feed ? browse : '' })
+  add_meta_entry(TARGET.pages, 'index', { display: 'hidden', theme: { toc: false, pagination: false } })
+}
+
 
 // Media assets can be large. Compare them a block at a time before notifying Next.
 function same_contents(source, dest, size) {
@@ -540,6 +559,7 @@ async function generate(config) {
   const entries = feed_entries(pages, config.feed)
   write_feed_page(config, pages, entries)
   const browse = write_browse_page(config)
+  write_landing_page(config, browse)
   pages.sort((a, b) => a.url.localeCompare(b.url))
   fs.mkdirSync(TARGET.public, { recursive: true })
   const readingPages = pages.filter(page => page.reading_cards)

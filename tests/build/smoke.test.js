@@ -8,8 +8,13 @@ test('test_build_out_dir_exists', () => {
   expect(fs.existsSync(OUT)).toBe(true)
 })
 
-test('test_build_index_page_exists', () => {
-  expect(fs.existsSync(path.join(OUT, 'index.html'))).toBe(true)
+test('the root landing page and logo link to About', () => {
+  const html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8')
+  const page = new DOMParser().parseFromString(html, 'text/html')
+  const base = JSON.parse(page.getElementById('__NEXT_DATA__').textContent).assetPrefix || ''
+  expect(page.querySelector('main a').getAttribute('href')).toBe(base + '/about/')
+  expect(page.querySelector('.site-logo').closest('a').getAttribute('href')).toBe(base + '/about/')
+  expect(page.querySelector('nav a[aria-label="Browse pages"]').getAttribute('href')).toBe(base + '/browse/')
 })
 
 test('test_build_images_copied', () => {
@@ -62,17 +67,17 @@ test('published documentation links to the exported Feed page and current reposi
   }
 })
 
-test('the homepage shows a card for every published page and retains the site tree', () => {
-  const html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8')
-  const home = new DOMParser().parseFromString(html, 'text/html')
+test('the Pages feed shows a card for every published page and retains the site tree', () => {
+  const html = fs.readFileSync(path.join(OUT, 'browse/index.html'), 'utf8')
+  const listing = new DOMParser().parseFromString(html, 'text/html')
   const meta = JSON.parse(fs.readFileSync(path.join(OUT, 'site-meta.json'), 'utf8'))
-  const cards = [...home.querySelectorAll('.page-feed .mnd-feed-entry')]
+  const cards = [...listing.querySelectorAll('.page-feed .mnd-feed-entry')]
   const titles = cards.map(card => card.querySelector('.mnd-feed-title').textContent)
-  const sidebar = home.querySelector('.nextra-sidebar-container')
-  const base = JSON.parse(home.getElementById('__NEXT_DATA__').textContent).assetPrefix || ''
+  const sidebar = listing.querySelector('.nextra-sidebar-container')
+  const base = JSON.parse(listing.getElementById('__NEXT_DATA__').textContent).assetPrefix || ''
 
-  expect(home.querySelector('main h1').textContent).toBe('Pages')
-  expect(home.title).toBe('Pages')
+  expect(listing.querySelector('main h1').textContent).toBe('Pages')
+  expect(listing.title).toBe('Pages')
   expect([...titles].sort()).toEqual(meta.pages.map(page => page.name).sort())
   const pagesByRoute = new Map(meta.pages.map(page => [page.url, page]))
   expect(titles).toEqual(meta.reading_order.map(url => pagesByRoute.get(url).name))
@@ -83,13 +88,13 @@ test('the homepage shows a card for every published page and retains the site tr
       return page.desc || page.excerpt || ''
     })
   )
-  const controls = home.querySelector('.page-feed .feed-controls')
-  expect(home.querySelectorAll('input[type="search"]')).toHaveLength(1)
-  expect(home.querySelector('nav input[aria-label="Search pages"]').form.getAttribute('action')).toBe(base + '/')
+  const controls = listing.querySelector('.page-feed .feed-controls')
+  expect(listing.querySelectorAll('input[type="search"]')).toHaveLength(1)
+  expect(listing.querySelector('nav input[aria-label="Search pages"]').form.getAttribute('action')).toBe(base + '/browse/')
   expect(controls.querySelector('select[aria-label="Filter pages by label"] optgroup')).not.toBeNull()
   expect([...controls.querySelector('select[aria-label="Sort pages"]').options].map(option => option.text))
     .toEqual(['Reading order', 'Newest first', 'Oldest first'])
-  expect(home.querySelector('.published-feed')).toBeNull()
+  expect(listing.querySelector('.published-feed')).toBeNull()
   expect([...sidebar.querySelectorAll('a')].slice(0, 3).map(link => link.textContent))
     .toEqual(['About', 'Getting Started', 'Configuration'])
   expect(sidebar.querySelector('a[href$="/about/"]')).not.toBeNull()
@@ -110,14 +115,9 @@ test('article search and labels link to the published page results', () => {
   expect(listing.querySelectorAll('input[type="search"]')).toHaveLength(1)
   expect(listing.querySelector('.nextra-nav-container input[type="search"]')).not.toBeNull()
   expect(listing.querySelector('.nextra-sidebar-container a[href$="/about/"]')).not.toBeNull()
-  if (meta.browse === '/') {
-    expect(listing.querySelector('.page-feed')).not.toBeNull()
-    expect(listing.querySelectorAll('.page-feed a.mnd-feed-entry')).toHaveLength(meta.pages.length)
-  } else {
-    const rows = [...listing.querySelectorAll('main .browse-result > a')]
-    expect(rows).toHaveLength(meta.pages.length)
-    expect(rows.some(row => row.textContent === 'Future Plans')).toBe(false)
-  }
+  const cards = [...listing.querySelectorAll('.page-feed a.mnd-feed-entry')]
+  expect(cards).toHaveLength(meta.pages.length)
+  expect(cards.some(card => card.querySelector('.mnd-feed-title').textContent === 'Future Plans')).toBe(false)
 })
 
 test('exported Contents links resolve to the rendered headings', () => {

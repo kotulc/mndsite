@@ -35,6 +35,7 @@ const DEFAULTS = {
   rss:            false,
   expandable_feed: false,
   homepage_feed:  false,
+  landing_page:   'none',
   footer:         'default',
   theme:          { default: DEFAULT_THEME, color: 'default', typeset: 'sans', navbar: 'none', footer: 'none' },
   display: {
@@ -66,6 +67,18 @@ function unset(value) {
 
 function optional(value) {
   return unset(value) ? '' : String(value).trim()
+}
+
+
+function resolve_landing_page(raw) {
+  const route = optional(raw)
+  if (!route || route === '/') return ''
+  const normalized = route.replace(/\/$/, '')
+  if (typeof raw !== 'string' || !/^\/(?:[\p{L}\p{N}_.~-]+\/)*[\p{L}\p{N}_.~-]+$/u.test(normalized) ||
+      normalized.split('/').some(part => part === '.' || part === '..')) {
+    throw new Error("mndsite.yaml: 'landing_page' must be a site path such as /about/")
+  }
+  return normalized
 }
 
 
@@ -316,6 +329,7 @@ function load_config(yaml_path) {
   }
   const icon = optional(cfg.icon)
   cfg.icon = icon ? '/' + icon.replace(/^\/+/, '') : ''
+  cfg.landing_page = resolve_landing_page(cfg.landing_page)
   cfg.rss = resolve_rss(raw.rss)
   cfg.support = resolve_support(raw.support)
   cfg.related_links = resolve_related_links(raw.related_links)
@@ -373,7 +387,7 @@ function load_config(yaml_path) {
 function write_site_config(config, dest_dir) {
   const dir  = dest_dir || path.join(__dirname, '..')
   const keys = [
-    'title', 'icon', 'repo_url', 'feed', 'homepage_feed', 'rss', 'description', 'footer', 'support',
+    'title', 'icon', 'repo_url', 'feed', 'homepage_feed', 'landing_page', 'rss', 'description', 'footer', 'support',
     'theme', 'nav_order', 'frontmatter',
     'display', 'related_links',
     ...(config.reading_cards != null ? ['reading_cards'] : []),

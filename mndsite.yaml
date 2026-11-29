@@ -11,6 +11,7 @@ feed:
   path: /updates/
   include: [updates/]
 homepage_feed: true
+landing_page: /about/
 reading_cards:
   max_depth: 2
 rss:
@@ -72,4 +73,4 @@ display:
   crumbs: true
   header: [date, reading_time, facets]
   toc: [description, sections, related]
-  navbar: [feed, github, theme]
+  navbar: [browse, feed, github, theme]

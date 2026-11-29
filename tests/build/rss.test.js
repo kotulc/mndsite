@@ -61,6 +61,26 @@ describe('static RSS feed', () => {
     expect([...rss.querySelectorAll('item > title')].map(title => title.textContent)).toEqual(['New post'])
   })
 
+  test('the Pages feed uses a free browse route when a landing page is configured', async () => {
+    post('posts/guide.md', 'Guide')
+    post('posts/browse.md', 'Authored Browse')
+    const config = configure('landing_page: /guide/\nhomepage_feed: true\n')
+    await run(config)
+    expect(fs.readFileSync(path.join(root, 'pages/browse.mdx'), 'utf8')).toContain('Authored Browse')
+    expect(fs.readFileSync(path.join(root, 'pages/browse-pages.mdx'), 'utf8')).toContain('<PageFeed />')
+    const index = fs.readFileSync(path.join(root, 'pages/index.mdx'), 'utf8')
+    expect(index).toContain('<AutoRedirect to="/guide/"')
+    expect(index).toContain('browse={"/browse-pages"}')
+  })
+
+  test('rejects a missing landing page and protects authored root content', async () => {
+    const config = configure('landing_page: /guide/\n')
+    await expect(run(config)).rejects.toThrow(/landing_page.*unpublished route/)
+    post('posts/index.md', 'Authored homepage')
+    post('posts/guide.md', 'Guide')
+    await expect(run(config)).rejects.toThrow(/landing_page.*authored homepage/)
+  })
+
   test('a separate feed route selects directories and exact files for both outputs', async () => {
     post('posts/updates/new.md', 'Selected update', '2026-10-10', 'An authored post description.')
     post('posts/updates/notes.md', 'Undated note')

@@ -114,6 +114,7 @@ function PageContentsWithoutTitle({ 'data-page-file': sourceFile }) {
 
 
 export default {
+  logoLink: siteConfig.landing_page || true,
   logo: (
     <span className="site-logo">
       {siteConfig.icon && (
@@ -154,7 +155,7 @@ export default {
     const { pathname } = useRouter()
     const meta = use_page_meta()
     return {
-      titleTemplate: pathname === '/' && siteConfig.homepage_feed ? '%s' : `%s – ${siteConfig.title}`,
+      titleTemplate: pathname === siteMeta.browse && siteConfig.homepage_feed ? '%s' : `%s – ${siteConfig.title}`,
       description: meta.desc || siteConfig.description || undefined,
     }
   },
