@@ -1,8 +1,13 @@
 # mndsite configuration surface
 
+This snapshot records how the original renderer design grouped pages and labeled
+editions. For settings you can use today, start with the
+[configuration guide](docs/configuration.md).
+
 ## Historical configuration design
 
-This document records the earlier sidebar and edition design. Use [the configuration reference](docs/configuration.md) and [the site configuration](mndsite.yaml) for current browse and tagging behavior.
+The [worked example](mndsite.yaml) builds the published docs, and the
+[changelog](CHANGELOG.md) records compatibility changes.
 
 ## Status
 

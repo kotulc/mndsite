@@ -7,10 +7,24 @@ tags: [publishing, rss]
 
 # Publishing with Trendly
 
-Open the site repository in Trendly and edit a Markdown post in your editor or agent workspace. Give the post a date and a description, then check its card in **Site feed**. Save your publication choices and commit the content and configuration to the branch your publishing workflow builds.
+Use Trendly to preview posts and decide which drafts to publish. MndSite builds
+the public site and subscription feeds from those saved choices. This walkthrough
+takes you from the repository preview to subscribing to the deployed feed.
 
-During the build, mndsite uses the same configuration to generate the public post, its entry on the Feed page, its RSS item, and its JSON Feed item. To follow future updates, open Feed using the RSS icon in the navbar and copy the **Subscribe via RSS** link into **Subscriptions** in Trendly or another feed reader.
+Open the content repository in Trendly and work on the Markdown in your editor
+or agent workspace. Give the post a valid publication date, then check its card
+in **Site feed**. Save the publication choices and commit the content and config
+to the branch your publishing workflow builds.
 
-When you open the repository in Trendly while signed in, Trendly publishes the site's `feed.json` to its index so other readers can search and subscribe to it. The subscriptions in your `feeds.yaml` become the site's recommended feeds through the `feeds.opml` blogroll.
+MndSite selects posts using `feed.include` and skips `drafts`. The build can
+render a public Feed page at `feed.path` and export `rss.xml` and `feed.json`
+when `rss.site_url` is set. From the deployed site, copy **Subscribe via RSS** or
+the `feed.json` URL into Trendly's **Subscriptions**.
 
-See [Configuration](/configuration) for the feed selection, deployed URL, and draft settings.
+With the Trendly service and a signed-in account, opening a repository can add
+its site feed to the Trendly index. The repository's `feeds.yaml` stores
+recommended external feeds. MndSite exports them as a `feeds.opml` blogroll
+when subscription publishing is enabled.
+
+See [Updates and subscriptions](/configuration#updates-and-subscriptions) for the
+publication settings and required public URL.

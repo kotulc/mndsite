@@ -9,7 +9,7 @@ status: deprecated
 
 # Archive: Implementation Plan
 
-> **Historical document.** This archive describes earlier plans and experiments, including local semantic tagging, `flatten` directory feeds, and per-page continuation feeds — all removed from mndsite. For the current mndmap/mndsite split and workflow, see [About](/about), [Content Pipeline](/features/content-pipeline), and the [Simplification Plan](/updates/simplification).
+> **Historical document.** This implementation plan records the early renderer and experiments. Its commands, keys, and proposed phases describe that period. Start with [Renderer Architecture](/specifications/specification) and [Configuration](/configuration) for the current contracts.
 
 Goal: go from a blank repo to a fully functional static site that renders the `examples/frww`
 content with preview and publish capabilities. Intelligence features (search, theming, logo)

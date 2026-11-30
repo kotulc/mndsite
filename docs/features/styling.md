@@ -6,7 +6,6 @@ tags:
   - css
   - theming
   - nextra
-components: 2
 related:
   - title: Features Overview
     url: /features
@@ -14,21 +13,22 @@ related:
     url: /features/metadata
   - title: Configuration
     url: /configuration
-version: 0.2
+version: 0.3
 status: stable
 ---
 
 # Styling
 
-Custom styles are written in plain CSS. No Tailwind configuration is needed —
-Nextra uses Tailwind internally with its own prefix, so adding Tailwind to the
-project would create conflicts.
+Choose a built-in theme for site-wide colors and typography. For deeper changes,
+this guide shows where MndSite’s CSS lives and how to style page chrome, cards,
+and facet chips. Nextra supplies the surrounding docs layout.
 
 ## Where styles live
 
 | File | Purpose |
 |------|---------|
-| `styles/global.css` | All custom CSS for this project |
+| `styles/global.css` | Theme variables, site chrome, sidebar, and reading cards |
+| `components/feed/feed.css` | Shared card and feed styles |
 | `_app.jsx` | Root-level Next.js app wrapper; imports `global.css` |
 | `pages/_app.jsx` | Auto-copied from `_app.jsx` by `ingest.js` on each run |
 
@@ -39,8 +39,8 @@ across ingest runs. Do not edit `pages/_app.jsx` directly.
 ## Site CSS variables
 
 `styles/global.css` defines a set of `--site-*` design tokens at the top of the
-file. They adapt to light/dark mode automatically, and the primary shades derive
-from the `theme.color` palette configured in `mndsite.yaml`:
+file. They adapt to Dark, Light, Modern, and Neo. Light and Dark use the configured
+`theme.color` palette. Modern and Neo provide their own primary colors.
 
 ```css
 /* Gray scale */
@@ -51,22 +51,20 @@ from the `theme.color` palette configured in `mndsite.yaml`:
 --site-gray-600   /* body text */
 --site-gray-900   /* headings */
 
-/* Primary accent — follows theme.color */
+/* Primary accent */
 --site-primary-100  /* light accent background */
 --site-primary-600  /* link color */
 --site-primary-700  /* link hover */
 ```
 
-Use these variables in `global.css` instead of hardcoding colors so that light
-mode, dark mode, and the configured palette all work automatically:
+Use these variables in component styles so colors adapt to the active theme.
 
 ```css
-/* Good — adapts to theme */
 .my-element { color: var(--site-gray-600); }
-
-/* Avoid — breaks dark mode and ignores theme.color */
-.my-element { color: #4b5563; }
 ```
+
+The reading-card hint blends the feed accent with the muted feed text color.
+
 
 ## Nextra's internal Tailwind
 
@@ -76,8 +74,8 @@ be added to your own components. To override Nextra element styles, target the
 semantic class names Nextra exposes instead:
 
 ```css
-/* Nextra's search input */
-.nextra-search input { border-radius: 0.5rem; }
+/* MndSite's navbar search input */
+.nextra-nav-container input[type="search"] { border-radius: 0.5rem; }
 
 /* Nextra's sidebar */
 .nextra-sidebar { font-size: 0.875rem; }
@@ -103,11 +101,12 @@ The custom h1 (`PageTitle` in `theme.config.jsx`) wraps the page chrome:
 
 ```
 Nextra layout
+├── Navbar (title, search, and configured actions)
 ├── Left nav (Nextra)
 ├── main
-│   ├── Breadcrumbs + feed subscription   (display.crumbs, rss)
-│   ├── h1 + PageMeta                     (display.header)
-│   └── page MDX body
+│   ├── Breadcrumbs and title row         (with inline Contents on narrow screens)
+│   ├── Page metadata                     (display.header)
+│   └── MDX body                          (with optional reading cards)
 └── Right TOC column (Nextra, ≥ xl)
     ├── Page sections                        (Nextra heading list when sections are enabled)
     └── PageContents                        (Description, Related Pages, Related Links, Recent Posts)

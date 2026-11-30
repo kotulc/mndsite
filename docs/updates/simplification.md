@@ -5,14 +5,19 @@ status: deprecated
 
 # mndsite renderer simplification plan
 
+This archived proposal explains how mndsite became the static rendering stage of
+the Markdown publishing pipeline. It records which responsibilities moved upstream
+and how the prepared content tree became the handoff between tools.
+
 ## Status and authority
 
-This is the implementation plan for simplifying mndsite into the rendering and
-static-build stage of the mndmap publishing pipeline.
+This archived implementation plan records the split between content preparation
+and static rendering. The [Content Pipeline](/features/content-pipeline),
+[Renderer Architecture](/specifications/specification), and
+[Configuration](/configuration) describe the current handoff and settings.
 
-`docs/archive.md` retains prior plans and history. Where older documentation
-describes automatic local tagging or content enrichment inside mndsite, this
-plan is authoritative.
+The examples and milestones below reflect the design at the time. See the
+[Archive](/archive) for earlier proposals.
 
 ## Product contract
 
