@@ -33,7 +33,7 @@ function canAlignSection(anchor) {
   return top <= root.scrollHeight - root.clientHeight + 1
 }
 
-export default function ReadingArticle({ children, summaries, openFirst }) {
+export default function ReadingArticle({ children, summaries }) {
   const cards = Children.toArray(children).filter(cardId)
   const ids = cards.flatMap(cardIds)
   const article = useRef(null)
@@ -45,8 +45,10 @@ export default function ReadingArticle({ children, summaries, openFirst }) {
   const [current, setCurrent] = useState(first)
   const [open, setOpen] = useState(null)
   const [animatedCard, setAnimatedCard] = useState(null)
-  const expanded = open ?? (openFirst && first ? [first] : [])
+  const expanded = open ?? (first ? [first] : [])
   const allOpen = expanded.length === ids.length
+  const lastOpenIndex = ids.indexOf(expanded.at(-1))
+  const nextCard = lastOpenIndex < 0 ? undefined : ids[lastOpenIndex + 1]
   const currentIndex = Math.max(0, cards.findIndex(card => cardId(card) === current))
   useReadingSectionHighlight(open, current)
 
@@ -109,7 +111,7 @@ export default function ReadingArticle({ children, summaries, openFirst }) {
   useBrowserLayoutEffect(() => {
     if (!first) return
     const root = article.current
-    const defaultOpen = openFirst ? [first] : []
+    const defaultOpen = [first]
 
     function sectionFor(hash) {
       const target = document.getElementById(fragmentId(hash))
@@ -189,7 +191,7 @@ export default function ReadingArticle({ children, summaries, openFirst }) {
       window.removeEventListener('wheel', finishNavigation)
       window.removeEventListener('touchmove', finishNavigation)
     }
-  }, [first, openFirst, finishNavigation, startNavigation])
+  }, [first, finishNavigation, startNavigation])
 
   function toggleSummary(event, path, isOpen) {
     event.preventDefault()
@@ -223,7 +225,10 @@ export default function ReadingArticle({ children, summaries, openFirst }) {
       data-reading-card={id} data-animate={animatedCard === id ? '' : undefined} open={isOpen}>
       <summary id={id} className="mnd-feed-summary" tabIndex={0} onClick={event => toggleSummary(event, path, isOpen)}>
         <span className="mnd-feed-info">
-          <span className="mnd-feed-title">{title}</span>
+          <span className="reading-card-title">
+            <span className="mnd-feed-title">{title}</span>
+            {id === nextCard && <span className="reading-continue">[Continue reading]</span>}
+          </span>
           {!isOpen && preview && <span className="mnd-feed-search-excerpt">{preview}</span>}
         </span>
         <span className="mnd-feed-chevron" aria-hidden="true" />

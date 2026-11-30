@@ -60,7 +60,7 @@ Only `title` is required. Start with the [starter YAML](/assets/starter.yaml) an
 |-------|------|---------|-------------|
 | `feed.path` | string | unset | Public route for the Feed page and its navbar link |
 | `feed.include` | list | all dated content if `feed` is omitted | Files and directories to select, relative to `content`. Feed and RSS use the same selection. |
-| `rss.site_url` | URL | unset | Absolute deployed site URL, including its base path. Enables RSS at `rss.xml` |
+| `rss.site_url` | URL | unset | Absolute deployed site URL, including its base path. Enables `rss.xml`, `feed.json`, and the `feeds.opml` blogroll |
 
 ### Page metadata and display
 
@@ -262,6 +262,23 @@ the site in RSS. RSS item IDs use the permanent post URL, so editing a post at t
 same URL keeps its ID. The older `feed_url` and `expandable_feed` settings are accepted
 when `feed` is omitted.
 
+The same setting writes `feed.json`, a [JSON Feed 1.1](https://jsonfeed.org/version/1.1)
+with the same items and IDs. Each item also carries the post body as `content_text`, its
+tags, the first cited source as `external_url`, and audio or video sources as attachments.
+Feed readers such as Trendly use it to index and link posts.
+
+To publish recommended feeds, save a `feeds.yaml` beside `mndsite.yaml`:
+
+```yaml
+feeds:
+  - name: Friend's notes
+    url: https://friend.example/feed.xml
+```
+
+mndsite writes the list as an OPML blogroll at `feeds.opml` and links it from both feeds
+(`source:blogroll` in RSS, `_source.blogroll` in JSON Feed). Removing the file removes the
+blogroll on the next build.
+
 List unpublished files under `drafts` to leave them out of pages, navigation, and feeds.
 Remove an entry to publish the file at its usual URL. Draft paths start at the directory
 containing `mndsite.yaml`.
@@ -277,7 +294,7 @@ reading_cards:
 
 Depth 2 folds each `##` section into a card. Depth 3 also folds `###` subsections inside
 their parent card. The page introduction and the Pages and Feed listings stay visible.
-If the page goes straight from its title to a section, its first card starts open.
+The first section card starts open on every page with reading cards.
 In page frontmatter, set `reading_cards_depth: 3` to try nested folding or
 `reading_cards: false` to show the whole article.
 
