@@ -114,10 +114,12 @@ function PageContentsWithoutTitle({ 'data-page-file': sourceFile }) {
 
 
 export default {
+  logoLink: siteConfig.landing_page || true,
   logo: (
     <span className="site-logo">
       {siteConfig.icon && (
-        <img src={(process.env.NEXT_PUBLIC_BASE_PATH || '') + siteConfig.icon} width="28" height="28" alt="" />
+        <img className={siteConfig.icon === '/assets/mnd.svg' ? 'site-logo-monochrome' : undefined}
+          src={(process.env.NEXT_PUBLIC_BASE_PATH || '') + siteConfig.icon} width="28" height="28" alt="" />
       )}
       <span>{siteConfig.title}</span>
     </span>
@@ -153,7 +155,7 @@ export default {
     const { pathname } = useRouter()
     const meta = use_page_meta()
     return {
-      titleTemplate: pathname === '/' && siteConfig.homepage_feed ? '%s' : `%s – ${siteConfig.title}`,
+      titleTemplate: pathname === siteMeta.browse && siteConfig.homepage_feed ? '%s' : `%s – ${siteConfig.title}`,
       description: meta.desc || siteConfig.description || undefined,
     }
   },

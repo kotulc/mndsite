@@ -17,10 +17,8 @@ function entry(slug, opts = {}) {
 }
 
 const TEST_REL  = 'test-dir'
-const siteConfig = require('../../site.config')
 const ARRAY_REL  = '__test-array__'
-beforeAll(() => { siteConfig.nav_order[ARRAY_REL] = ['pinned-b', 'pinned-a'] })
-afterAll(() => { delete siteConfig.nav_order[ARRAY_REL] })
+const NAV_ORDER = { [ARRAY_REL]: ['pinned-b', 'pinned-a'] }
 
 
 describe('sort_entries — alphabetical (default)', () => {
@@ -43,7 +41,7 @@ describe('sort_entries — array nav_order', () => {
       entry('pinned-a'),
       entry('unlisted-a'),
       entry('pinned-b'),
-    ], ARRAY_REL)
+    ], ARRAY_REL, NAV_ORDER)
     expect(result.map(e => e.slug)).toEqual(['pinned-b', 'pinned-a', 'unlisted-a', 'unlisted-z'])
   })
 
@@ -52,7 +50,7 @@ describe('sort_entries — array nav_order', () => {
       entry('pinned-b'),
       entry('newer'),
       entry('older'),
-    ], ARRAY_REL)
+    ], ARRAY_REL, NAV_ORDER)
     const keys = result.map(e => e.slug)
     expect(keys[0]).toBe('pinned-b')
     expect(keys.slice(1)).toEqual(['newer', 'older'])
@@ -116,7 +114,7 @@ describe('pages output ordering', () => {
   })
 
   test('test_pages_features_meta_follows_nav_order', () => {
-    const expected = siteConfig.nav_order['features']
+    const expected = load_config(ROOT_CFG).nav_order.features
     const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), 'features', '_meta.json'), 'utf8'))
     const keys = Object.keys(meta).filter(k => k !== 'index')
     expect(keys.slice(0, expected.length)).toEqual(expected)
@@ -132,19 +130,19 @@ describe('pages output ordering', () => {
     expect(nav.updates).toBe('Updates')
   })
 
-  test('the homepage feed stays out of the site tree and About is listed once', () => {
+  test('generated landing and browse routes stay out of the site tree', () => {
     const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), '_meta.json'), 'utf8'))
-    expect(fs.readFileSync(path.join(pages_dir(), 'index.mdx'), 'utf8')).toContain('<PageFeed />')
     expect(meta.index).toEqual({ display: 'hidden', theme: { toc: false, pagination: false } })
+    expect(meta.browse).toEqual(meta.index)
     expect(Object.values(meta).filter(title => title === 'About')).toHaveLength(1)
     expect(fs.readFileSync(path.join(pages_dir(), 'features', 'index.mdx'), 'utf8')).toContain('<AutoRedirect')
   })
 
-  test('homepage_feed uses the root Pages index as the browse route', () => {
+  test('the configured landing opens About and the Pages feed moves to Browse', () => {
     const site = JSON.parse(fs.readFileSync(path.join(root, 'public/site-meta.json'), 'utf8'))
-    expect(site.browse).toBe('/')
-    expect(fs.existsSync(path.join(pages_dir(), 'browse.mdx'))).toBe(false)
-    expect(fs.readFileSync(path.join(pages_dir(), 'index.mdx'), 'utf8')).not.toContain('<AutoRedirect')
+    expect(site.browse).toBe('/browse')
+    expect(fs.readFileSync(path.join(pages_dir(), 'browse.mdx'), 'utf8')).toContain('<PageFeed />')
+    expect(fs.readFileSync(path.join(pages_dir(), 'index.mdx'), 'utf8')).toContain('<AutoRedirect to="/about/"')
   })
 
   test('homepage reading order follows root, nested, and Updates navigation', () => {
@@ -169,7 +167,7 @@ test('reading card indexing uses rendered heading IDs and honors page overrides'
   fs.writeFileSync(path.join(content, 'plain.md'), '---\nreading_cards: false\n---\n\n# Plain\n\n## Stays visible\n')
   fs.writeFileSync(path.join(content, 'default.md'), '# Default\n\n## Card\n\n### Inline\n\nInline prose.\n')
   fs.writeFileSync(path.join(content, 'summary.md'), '---\nreading_cards:\n  card: A short preview\n---\n\n# Summary\n\n## Card\n')
-  const config = { ...load_config(ROOT_CFG), content, root: destination, feed: null, homepage_feed: false }
+  const config = { ...load_config(ROOT_CFG), content, root: destination, feed: null, homepage_feed: false, landing_page: '' }
   // Start without a live pages/ directory, as on the deployment runner.
   execFileSync(process.execPath, [
     '-e', "require(process.argv[1]).run(JSON.parse(require('node:fs').readFileSync(0, 'utf8')))",

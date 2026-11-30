@@ -14,11 +14,11 @@ export function useSiteSearch() {
 export function SiteSearchProvider({ children }) {
   const router = useRouter()
   const { pathname } = router
-  const onHome = siteConfig.homepage_feed && pathname === '/'
+  const onPages = siteConfig.homepage_feed && pathname === siteMeta.browse
   const onFeed = pathname === feedPath
-  const searchPath = onHome || onFeed ? pathname : siteMeta.browse
+  const searchPath = onFeed ? pathname : siteMeta.browse
   const onListing = pathname === searchPath
-  const label = onHome ? 'Search pages' : onFeed ? 'Search feed' : 'Search site'
+  const label = onPages ? 'Search pages' : onFeed ? 'Search feed' : 'Search site'
   const urlText = onListing ? single(router.query.q) : ''
   const [draft, setDraft] = useState(null)
   const navbarInput = useRef(null)

@@ -25,7 +25,7 @@ describe('load_config — theme resolution', () => {
   test('test_theme_defaults_applied', () => {
     const cfg = load_config(write_yaml('title: t'))
     expect(cfg.theme).toEqual({
-      color: 'default', typeset: 'sans', navbar: '', footer: '',
+      default: 'light', color: 'default', typeset: 'sans', navbar: '', footer: '',
       hue: { light: 212, dark: 204 }, saturation: 100, font_stack: '',
     })
   })
@@ -45,6 +45,11 @@ describe('load_config — theme resolution', () => {
   test('test_theme_invalid_color_throws', () => {
     const p = write_yaml('title: t\ntheme:\n  color: fuchsia')
     expect(() => load_config(p)).toThrow(/unknown theme\.color 'fuchsia'.*default, slate/)
+  })
+
+  test('rejects a theme default outside the toggle cycle', () => {
+    const p = write_yaml('title: t\ntheme:\n  default: system')
+    expect(() => load_config(p)).toThrow(/unknown theme\.default 'system'.*dark, light, modern, neo/)
   })
 
   test('test_theme_invalid_typeset_throws', () => {
@@ -80,6 +85,39 @@ describe('load_config — default tokens', () => {
     expect(cfg.footer).toBe('Made here')
     expect(cfg.feed_url).toBe('updates')
   })
+})
+
+test('normalizes the configured landing route and rejects off-site destinations', () => {
+  expect(load_config(write_yaml('title: t\nlanding_page: /guide/start/')).landing_page).toBe('/guide/start')
+  expect(() => load_config(write_yaml('title: t\nlanding_page: //example.com'))).toThrow(/landing_page.*site path/)
+})
+
+test('resolves YAML paths from the config directory and CLI overrides from the working directory', () => {
+  const config_path = write_yaml('title: t\ncontent: notes\noutput: export\nassets: media\ndrafts: [notes/draft.md]')
+  expect(load_config(config_path)).toMatchObject({
+    content: path.join(tmp, 'notes'),
+    output: path.join(tmp, 'export'),
+  })
+  expect(load_config(config_path, { content: './other-docs', output: './other-export' })).toMatchObject({
+    dir: tmp,
+    content: path.resolve('other-docs'),
+    output: path.resolve('other-export'),
+    assets: path.join(tmp, 'media'),
+    drafts: ['notes/draft.md'],
+  })
+})
+
+test('keeps legacy feed selection and only enables legacy cards when requested', () => {
+  const legacy = 'title: t\nfeed_url: /updates/\n'
+  const feed = { path: '/updates', include: ['updates/'] }
+  expect(load_config(write_yaml(legacy)).feed).toEqual({ ...feed, cards: false })
+  expect(load_config(write_yaml(legacy + 'expandable_feed: true')).feed).toEqual({ ...feed, cards: true })
+})
+
+test('uses the feed block when both current and legacy settings are present', () => {
+  const config_path = write_yaml('title: t\nfeed_url: old\nexpandable_feed: false\n' +
+    'feed:\n  path: /news/\n  include: [updates/, guide.md]\n')
+  expect(load_config(config_path).feed).toEqual({ path: '/news', include: ['updates/', 'guide.md'], cards: true })
 })
 
 
@@ -357,14 +395,14 @@ describe('support banner config', () => {
 
 describe('write_site_config — generated keys', () => {
   test('test_write_site_config_includes_theme_keys', () => {
-    const cfg = load_config(write_yaml('title: t\nicon: assets/mark.svg\ndescription: d\nfooter: f\ntheme:\n  color: emerald'))
+    const cfg = load_config(write_yaml('title: t\nicon: assets/mark.svg\ndescription: d\nfooter: f\ntheme:\n  default: modern\n  color: emerald'))
     write_site_config(cfg, tmp)
     const out = require(path.join(tmp, 'site.config.js'))
     expect(out.description).toBe('d')
     expect(out.icon).toBe('/assets/mark.svg')
     expect(out.footer).toBe('f')
     expect(out.theme).toEqual({
-      color: 'emerald', typeset: 'sans', navbar: '', footer: '',
+      default: 'modern', color: 'emerald', typeset: 'sans', navbar: '', footer: '',
       hue: 161, saturation: 94, font_stack: '',
     })
   })

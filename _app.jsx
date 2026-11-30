@@ -10,14 +10,15 @@ import { SiteSearchProvider } from '../components/SiteSearch'
 import siteMeta from '../public/site-meta.json'
 import { useEffect } from 'react'
 import siteConfig from '../site.config'
+import { DEFAULT_THEME, THEME_MODES } from '../scripts/theme'
 
-const THEMES = ['light', 'dark', 'neo', 'modern']
-const THEME_COLORS = { neo: '#080d0a', modern: '#131e28' }
+const defaultTheme = siteConfig.theme.default ?? DEFAULT_THEME
+const THEME_COLORS = { light: '#fff', dark: '#111', neo: '#080d0a', modern: '#131e28' }
 
 function ThemeColor() {
   const { resolvedTheme } = useTheme()
-  const color = Object.hasOwn(THEME_COLORS, resolvedTheme) && THEME_COLORS[resolvedTheme]
-  return color ? <Head><meta name="theme-color" content={color} /></Head> : null
+  const mode = THEME_MODES.includes(resolvedTheme) ? resolvedTheme : defaultTheme
+  return <Head><meta name="theme-color" content={THEME_COLORS[mode]} /></Head>
 }
 
 
@@ -43,7 +44,8 @@ export default function App({ Component, pageProps }) {
             href={new URL('rss.xml', siteConfig.rss.site_url).href} />
         </Head>
       )}
-      <ThemeProvider attribute="data-theme" themes={THEMES} enableColorScheme={false} disableTransitionOnChange>
+      <ThemeProvider attribute="data-theme" themes={THEME_MODES} defaultTheme={defaultTheme}
+        enableSystem={false} enableColorScheme={false} disableTransitionOnChange>
         <SiteSearchProvider>
           <Component {...pageProps} />
         </SiteSearchProvider>

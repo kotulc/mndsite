@@ -19,6 +19,7 @@ const os = require('os')
 const { randomUUID } = require('crypto')
 const { execFileSync } = require('child_process')
 const yaml = require('js-yaml')
+const { DEFAULT_CONFIG_PATH, load_config, write_site_config } = require('./config')
 const { strip_dir } = require('./fix-exif')
 const meta = require('./meta')
 const { plain_text } = require('./text')
@@ -47,10 +48,6 @@ function build_targets(root) {
 
 let TARGET = build_targets(ROOT)
 let _warnings = []
-
-let _config = null
-function get_config() { return _config || require('../site.config') }
-
 
 function set_target_root(root) {
   /** Redirect the generated targets; tests point them at a temp tree. */
@@ -96,11 +93,11 @@ function check_refs(body, url) {
 }
 
 
-function fallback_title(src_entry, rel, slug, base) {
+function fallback_title(src_entry, rel, slug, base, site_title) {
   /** Title when frontmatter supplies none: the filename stem, or for a directory landing
    *  page the directory it titles — the site title at the content root. Never the H1. */
   if (slug !== 'index') return slug_to_title(base)
-  if (!rel) return get_config().title || slug_to_title(base)
+  if (!rel) return site_title || slug_to_title(base)
   return slug_to_title(path.basename(path.dirname(src_entry)))
 }
 
@@ -172,12 +169,12 @@ function norm_path(p) {
 }
 
 
-function sort_entries(nodes, rel) {
+function sort_entries(nodes, rel, nav_order = {}) {
   /** Sort directory children: nav_order pins listed slugs first, rest alphabetical. */
   const idx  = nodes.filter(n => n.slug === 'index')
   const rest = nodes.filter(n => n.slug !== 'index')
   const nav_map = Object.fromEntries(
-    Object.entries(get_config().nav_order || {}).map(([k, v]) => [norm_path(k), v])
+    Object.entries(nav_order).map(([k, v]) => [norm_path(k), v])
   )
   const nav = nav_map[rel]
 
@@ -192,9 +189,25 @@ function sort_entries(nodes, rel) {
 }
 
 
+function write_redirect_index(dest_dir, rel, name, url, landing = null) {
+  const import_path = '../'.repeat(rel ? rel.split('/').length + 1 : 1) + 'components/AutoRedirect'
+  const props = landing ? ` label={${JSON.stringify(name)}} browse={${JSON.stringify(landing.browse)}}` : ''
+
+  fs.writeFileSync(path.join(dest_dir, 'index.mdx'), [
+    '---',
+    `title: ${JSON.stringify(name)}`,
+    'auto_redirect: true',
+    '---',
+    '',
+    `import AutoRedirect from '${import_path}'`,
+    '',
+    `<AutoRedirect to="${url}"${props} />`,
+  ].join('\n') + '\n')
+}
+
+
 function auto_index(dest_dir, sorted, rel) {
-  /** Generate a redirect index.mdx to the first leaf page, so a directory that supplies no
-   *  landing page still resolves. AutoRedirect handles BASE_PATH. No-op when one exists. */
+  /** Generate a redirect to the first leaf page for directories without an index. */
   if (fs.existsSync(path.join(dest_dir, 'index.mdx'))) return null
 
   const first = sorted.find(n => n.type === 'page')
@@ -202,19 +215,7 @@ function auto_index(dest_dir, sorted, rel) {
   if (!first) return null
 
   const url = rel ? `/${rel}/${first.slug}/` : `/${first.slug}/`
-  const import_path = '../'.repeat(rel ? rel.split('/').length + 1 : 1) + 'components/AutoRedirect'
-
-  fs.writeFileSync(path.join(dest_dir, 'index.mdx'), [
-    '---',
-    `title: ${JSON.stringify(first.name)}`,
-    'auto_redirect: true',
-    '---',
-    '',
-    `import AutoRedirect from '${import_path}'`,
-    '',
-    `<AutoRedirect to="${url}" />`,
-  ].join('\n') + '\n')
-
+  write_redirect_index(dest_dir, rel, first.name, url)
   return first
 }
 
@@ -261,15 +262,14 @@ function copy_content_assets(src_dir) {
 }
 
 
-function ingest_page(src_entry, dest_dir, rel, slug, base, img_url) {
+function ingest_page(src_entry, dest_dir, rel, slug, base, img_url, config) {
   const raw = fs.readFileSync(src_entry, 'utf8').replace(/\r\n?/g, '\n')
   const fm  = parse_fm(raw)
 
-  const config = get_config()
   const frontmatter = config.frontmatter || {}
   // A null mapping disables the field, so no frontmatter key names the title at all.
   const key   = 'title' in frontmatter ? frontmatter.title : 'title'
-  const title = (key && meta.field_value(fm, key)) || fallback_title(src_entry, rel, slug, base)
+  const title = (key && meta.field_value(fm, key)) || fallback_title(src_entry, rel, slug, base, config.title)
 
   const dest = path.join(dest_dir, `${slug}.mdx`)
   const body = prepare_body(raw, img_url)
@@ -295,7 +295,7 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, img_url) {
 }
 
 
-function ingest_dir(src_dir, dest_dir, rel, excluded) {
+function ingest_dir(src_dir, dest_dir, rel, excluded, config) {
   fs.mkdirSync(dest_dir, { recursive: true })
   const img_url = copy_images(src_dir, rel)
   const nav_nodes = []
@@ -310,7 +310,7 @@ function ingest_dir(src_dir, dest_dir, rel, excluded) {
 
     if (stat.isDirectory()) {
       const sub_rel = rel ? `${rel}/${entry}` : entry
-      const sub = ingest_dir(src_entry, path.join(dest_dir, entry), sub_rel, excluded)
+      const sub = ingest_dir(src_entry, path.join(dest_dir, entry), sub_rel, excluded, config)
       pages.push(...sub.pages)
       nav_nodes.push({ slug: entry, name: sub.title, type: 'folder' })
       reading_paths.set(entry, sub.reading_order)
@@ -323,7 +323,7 @@ function ingest_dir(src_dir, dest_dir, rel, excluded) {
 
     const base = path.basename(entry, is_mdx ? '.mdx' : '.md')
     const slug = (base === 'home' || base === 'index') ? 'index' : base
-    const page = ingest_page(src_entry, dest_dir, rel, slug, base, img_url)
+    const page = ingest_page(src_entry, dest_dir, rel, slug, base, img_url, config)
     pages.push(page)
     reading_paths.set(slug, [page.url])
     nav_nodes.push({
@@ -332,11 +332,13 @@ function ingest_dir(src_dir, dest_dir, rel, excluded) {
     })
   }
 
-  const sorted    = sort_entries(nav_nodes, rel)
+  const sorted    = sort_entries(nav_nodes, rel, config.nav_order || {})
   const index = sorted.find(n => n.slug === 'index')
   const title = index?.name || slug_to_title(path.basename(src_dir))
   let generated_index
-  if (!rel && _config.homepage_feed) {
+  if (!rel && config.landing_page) {
+    if (index) throw new Error("mndsite.yaml: 'landing_page' conflicts with an authored homepage (home.md or index.md)")
+  } else if (!rel && config.homepage_feed) {
     const landing = path.join(dest_dir, 'index.mdx')
     if (!index) {
       fs.writeFileSync(landing, '---\ntitle: Pages\n---\n\n# Pages\n')
@@ -460,7 +462,7 @@ function remove_generated_browse_pages() {
 }
 
 function write_browse_page(config) {
-  if (config.homepage_feed) {
+  if (config.homepage_feed && !config.landing_page) {
     remove_generated_browse_pages()
     return '/'
   }
@@ -468,11 +470,24 @@ function write_browse_page(config) {
   while (fs.existsSync(path.join(TARGET.pages, slug)) || fs.existsSync(path.join(TARGET.pages, slug + '.mdx'))) {
     slug += '-pages'
   }
+  const name = config.homepage_feed ? 'PageFeed' : 'Browse'
+  const module = config.homepage_feed ? 'feed/PageFeed' : 'Browse'
   fs.writeFileSync(path.join(TARGET.pages, slug + '.mdx'),
-    "---\ntitle: Pages\n---\n\nimport Browse from '../components/Browse'\n\n# Pages\n\n<Browse />\n")
+    `---\ntitle: Pages\n---\n\nimport ${name} from '../components/${module}'\n\n# Pages\n\n<${name} />\n`)
   add_meta_entry(TARGET.pages, slug, { display: 'hidden', theme: { toc: false, pagination: false } })
   return '/' + slug
 }
+
+function write_landing_page(config, browse) {
+  if (!config.landing_page) return
+  const route = path.join(TARGET.pages, ...config.landing_page.slice(1).split('/'))
+  const file = [route + '.mdx', path.join(route, 'index.mdx')].find(candidate => fs.existsSync(candidate))
+  if (!file) throw new Error(`mndsite.yaml: 'landing_page' points to an unpublished route '${config.landing_page}'`)
+  const title = parse_fm(fs.readFileSync(file, 'utf8')).title || slug_to_title(path.basename(route))
+  write_redirect_index(TARGET.pages, '', title, config.landing_page + '/', { browse: config.homepage_feed ? browse : '' })
+  add_meta_entry(TARGET.pages, 'index', { display: 'hidden', theme: { toc: false, pagination: false } })
+}
+
 
 // Media assets can be large. Compare them a block at a time before notifying Next.
 function same_contents(source, dest, size) {
@@ -536,10 +551,11 @@ async function generate(config) {
 
   const workspace = config.dir || ROOT
   const excluded = new Set(['drafts', ...(config.drafts || [])].map(file => path.resolve(workspace, file)))
-  const { pages, reading_order } = ingest_dir(src, TARGET.pages, '', excluded)
+  const { pages, reading_order } = ingest_dir(src, TARGET.pages, '', excluded, config)
   const entries = feed_entries(pages, config.feed)
   write_feed_page(config, pages, entries)
   const browse = write_browse_page(config)
+  write_landing_page(config, browse)
   pages.sort((a, b) => a.url.localeCompare(b.url))
   fs.mkdirSync(TARGET.public, { recursive: true })
   const readingPages = pages.filter(page => page.reading_cards)
@@ -603,7 +619,6 @@ async function run(config) {
   const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'mndsite-stage-'))
   const live = build_targets(config.root || ROOT)
   TARGET = build_targets(staging)
-  _config = config
   _warnings = []
   try {
     await generate(config)
@@ -618,7 +633,6 @@ async function run(config) {
     sync_output(TARGET.pages, live.pages)
   } finally {
     TARGET = build_targets(ROOT)
-    _config = null
     fs.rmSync(staging, { recursive: true, force: true })
   }
 }
@@ -630,15 +644,20 @@ module.exports = {
 }
 
 
-if (require.main === module) {
-  const yaml_path = path.join(ROOT, 'mndsite.yaml')
-  const has_yaml = fs.existsSync(yaml_path)
-  const cfg = has_yaml
-    ? require('./config').load_config(yaml_path)
-    : { ...require('../site.config'), content: path.join(ROOT, 'docs') }
-  if (process.argv[2]) cfg.content = path.resolve(process.argv[2])
-  // Regenerate site.config.js too, or `display` edits stay invisible until a full build
-  if (has_yaml) require('./config').write_site_config(cfg)
+async function ingest_local(content) {
+  if (!fs.existsSync(DEFAULT_CONFIG_PATH)) {
+    // Preserve direct ingest for local checkouts without a root YAML file.
+    const config = require('../site.config')
+    await run({ ...config, content: content ? path.resolve(content) : path.join(ROOT, 'docs') })
+    return
+  }
 
-  run(cfg).catch(err => { console.error(err.message); process.exit(1) })
+  const config = load_config(DEFAULT_CONFIG_PATH, { content })
+  await run(config)
+  write_site_config(config)
+}
+
+
+if (require.main === module) {
+  ingest_local(process.argv[2]).catch(err => { console.error(err.message); process.exit(1) })
 }

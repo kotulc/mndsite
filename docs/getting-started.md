@@ -59,28 +59,13 @@ npm install
 
 **2. Configure the site**
 
-Create an `mndsite.yaml` in your project root (or copy the included one):
+Save the [starter YAML](/assets/starter.yaml) as `mndsite.yaml` beside your content
+and edit the site title.
 
 ```yaml
 title: My Site
-repo_url: https://github.com/username/repo-name
 content: ./docs
 output: ./dist
-nav_order:
-  "": [about, getting-started]
-frontmatter:
-  title: title
-  description: [description, desc]
-  date: date
-  facets:
-    categories: { key: categories, label: Category, color: blue }
-    tags:       { key: tags,       label: Tags,     color: violet }
-  groups:
-    Topics: [categories, tags]
-display:
-  sidebar: [pages, Topics]
-  header: [date, reading_time, facets]
-  toc: [description, sections, related]
 ```
 
 If deploying to a subpath (e.g. GitHub Pages project repo), set `BASE_PATH=/repo-name`

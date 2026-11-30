@@ -258,6 +258,10 @@ html[data-chrome-footer="background"] footer {
 
 .site-logo img { flex: none; }
 
+/* Color the bundled mark from the page even when Safari chooses a different SVG fill. */
+.site-logo-monochrome { filter: brightness(0); }
+.dark .site-logo-monochrome { filter: brightness(0) invert(1); }
+
 /* Navbar icons group — wraps theme/feed/github icons */
 .navbar-icons { display: flex; align-items: center; gap: 0.5rem; }
 
