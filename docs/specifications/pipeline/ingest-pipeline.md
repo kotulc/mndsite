@@ -8,7 +8,7 @@ status: stable
 
 # Ingest Pipeline
 
-The ingest pipeline (`scripts/ingest.js`) mirrors a publication-ready source directory of Markdown/MDX into the Next.js `pages/` tree, copies assets, and writes renderer metadata to `public/site-meta.json`.
+The ingest pipeline (`scripts/ingest.js`) mirrors a publication-ready source directory of Markdown/MDX into the generated `pages/` tree, copies assets, and writes renderer metadata to `public/site-meta.json`.
 
 The supplied tree defines organization and route intent. Authors and upstream tools prepare content and metadata. Ingest adapts it for the static renderer.
 
@@ -41,9 +41,9 @@ The supplied tree defines organization and route intent. Authors and upstream to
 - `test_site_meta_page_fields` — page record shape from frontmatter (REQ-7)
 - `test_pages_preserve_frontmatter` — output MDX retains supplied frontmatter (REQ-10)
 
-`tests/build/mndmap-fixture.test.js` — ingests the fixture into a temp root
+The prepared-content fixture exercises these additional cases.
 
-- `preserves nested folder structure` — route tree matches mndmap destination (REQ-2)
+- `preserves nested folder structure` — route tree matches the supplied content (REQ-2)
 - `copies _assets to public/_assets` — asset handoff (REQ-5)
 - `preserves supplied frontmatter on emitted pages` — unknown fields survive (REQ-10)
 - `emits no extension links` — upstream supplies final routes (REQ-12)

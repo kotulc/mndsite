@@ -119,7 +119,7 @@ and sidebar views are declared and validated but not yet rendered.
   ignored its mapping and always read `title`.
 
 - **The emitted frontmatter `title` now tracks the resolved title.** Remapping
-  `fields.title` used to change the nav label while Nextra kept deriving `<title>` and the
+  `fields.title` used to change the nav label while the renderer kept deriving `<title>` and the
   search index from the original `title` key, so the two disagreed.
 
 ### Removed
@@ -132,7 +132,7 @@ and sidebar views are declared and validated but not yet rendered.
 
 | 0.1 | 0.2 |
 |---|---|
-| `meta`, `flatten` | Move upstream to mndmap or frontmatter |
+| `meta`, `flatten` | Set the content layout and frontmatter directly |
 | `toc: false` | Drop `sections` from `display.toc` |
 | `reading_time: false` | Drop `reading_time` from `display.header` |
 | `theme_toggle: false` | Drop `theme` from `display.navbar` |
@@ -143,5 +143,5 @@ and sidebar views are declared and validated but not yet rendered.
 
 ## 0.1.0
 
-Initial renderer: YAML config, ingest pipeline, Docker image, GitHub Pages workflow.
+Initial renderer: YAML config, ingest pipeline, container image, static deployment workflow.
 Never tagged.

@@ -5,7 +5,6 @@ categories:
   - roadmap
 tags:
   - planning
-  - mndmap
 related:
   - title: Features
     url: /features
@@ -41,6 +40,6 @@ explicitly. [Configuration](/configuration)
 ## Integration
 
 Keep the content handoff an ordinary Markdown or MDX tree with portable assets.
-Use mndmap for prepared diagrams and Trendly for the editorial and subscription
-experience. Keep the MndSite export usable as a build step for any static host.
+Keep diagrams, posts, and metadata portable within the source tree. The export
+should remain usable as a build step for any static host.
 [Content Pipeline](/features/content-pipeline)

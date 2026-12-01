@@ -16,7 +16,7 @@ while preserving the source tree and heading links. The
 - Portable Markdown and MDX rendering with a folder-based navigation tree.
 - Site-wide discovery, reading cards, and shareable search and label filters.
 - Dated post cards, RSS, JSON Feed, and optional OPML recommendations.
-- Reproducible static export through the CLI, Docker, and CI.
+- Reproducible static export through the CLI, containers, and CI.
 
 ## Long-term reading experience
 

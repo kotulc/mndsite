@@ -52,6 +52,4 @@ Describe the feature and its inputs and outputs.
 
 ## Pipeline context
 
-The renderer takes a publication-ready content tree. The cross-project fixture in
-`tests/fixtures/mndmap-destination/` covers a compatible upstream handoff.
-The same ingest contract applies to standalone content.
+The renderer takes a publication-ready content tree. Build fixtures cover the same ingest contract for nested pages, assets, and metadata.

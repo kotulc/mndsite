@@ -4,7 +4,7 @@ categories:
   - reference
 tags:
   - yaml-config
-  - github-pages
+  - deployment
   - env-vars
 readability: 78
 related:
@@ -25,11 +25,9 @@ navigate, search, and subscribe to the site. This reference covers defaults, opt
 features, and build-time overrides.
 
 Save `mndsite.yaml` beside a publication-ready Markdown or MDX tree and point `content`
-at that tree. For an upstream build such as mndmap's prepared directory, set
-`content` to that directory or pass `--content` at build time. A compatible upstream
-workflow can also supply its own `mndsite.yaml` with `content` and `nav_order`.
+at that tree. Use `--content` at build time to select a different prepared directory.
 
-Build, ingest, and watch resolve YAML settings the same way. After ingest succeeds, they generate `site.config.js` for Next.js and Nextra.
+Build, ingest, and watch resolve YAML settings the same way. After ingest succeeds, they generate `site.config.js` for the renderer.
 
 Only `title` is required. Start with the [starter YAML](/assets/starter.yaml) and add settings as needed. The tables below show the defaults.
 
@@ -42,7 +40,7 @@ Only `title` is required. Start with the [starter YAML](/assets/starter.yaml) an
 | `title` | string | *(required)* | Site name used in the navbar and page titles |
 | `description` | string | `none` | Site description and fallback for page SEO metadata |
 | `icon` | string | `none` | Site-relative image path for the navbar mark and browser favicon, such as `/assets/mnd.svg` |
-| `repo_url` | string | `none` | GitHub repo link shown as an icon in the header; `none` hides it |
+| `repo_url` | string | `none` | Repository link in the navbar. Use `none` to hide it. |
 
 ### Build input and output
 
@@ -96,7 +94,7 @@ Only `title` is required. Start with the [starter YAML](/assets/starter.yaml) an
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `components` | path | `none` | Optional directory of consumer React components, mirrored into `components/custom/` each build |
+| `components` | path | `none` | Optional directory of custom components, mirrored into `components/custom/` each build |
 | `assets` | path | `none` | Optional directory of static files mirrored into `public/assets/` each build |
 
 ## Example
@@ -104,7 +102,7 @@ Only `title` is required. Start with the [starter YAML](/assets/starter.yaml) an
 ```yaml
 title: My Site
 description: What my site is about
-repo_url: https://github.com/myuser/my-repo
+repo_url: https://code.example.org/my-repo
 
 content: ./docs
 output: ./dist
@@ -118,7 +116,7 @@ feed:
   path: /updates/
   include: [updates/, guides/release-notes.md]
 rss:
-  site_url: https://myuser.github.io/my-repo/
+  site_url: https://example.org/my-repo/
 
 theme:
   color: emerald
@@ -148,14 +146,14 @@ buttons in the standard Light and Dark modes. Available palettes:
 `default` · `slate` · `gray` · `blue` · `indigo` · `violet` · `rose` · `orange` ·
 `amber` · `emerald` · `teal` · `cyan`
 
-The navbar theme button cycles through **Dark**, **Light**, **Modern**, and **Neo**. Set `theme.default` to `dark`, `light`, `modern`, or `neo` to choose the starting theme. The browser remembers a visitor's selection and uses it on later loads. Modern uses mndflow's blue canvas and keeps the site's configured typeset. Neo uses mndflow's green retro palette and a monospace font.
+The navbar theme button cycles through **Dark**, **Light**, **Modern**, and **Neo**. Set `theme.default` to `dark`, `light`, `modern`, or `neo` to choose the starting theme. The browser remembers a visitor's selection and uses it on later loads. Modern uses a blue canvas and keeps the site's configured typeset. Neo uses a green retro palette and a monospace font.
 
 **`theme.typeset`** sets the body font from a curated system-font stack — zero network
 requests.
 
 | Typeset | Style |
 |---------|-------|
-| `sans` | System UI sans (Nextra default) |
+| `sans` | System UI sans |
 | `serif` | Charter / Sitka / Cambria / Georgia |
 | `humanist` | Seravek / Ubuntu / Calibri |
 | `geometric` | Avenir / Montserrat / Corbel |
@@ -165,7 +163,7 @@ requests.
 
 | Value | Effect |
 |-------|--------|
-| `none` | Nextra defaults (navbar white/dark; footer light gray / dark neutral) |
+| `none` | Built-in backgrounds (navbar white/dark; footer light gray / dark neutral) |
 | `primary` | Soft tint from `theme.color` |
 | `background` | Match the page background in the selected mode |
 | CSS color | Applied as-is in every mode, e.g. `"#f8fafc"` |
@@ -243,7 +241,7 @@ reading card directly. Include `browse` in `display.navbar` for a direct link to
 Queries and filters are shareable, for example `/browse/?q=deployment` or
 `/browse/?facet=status&tag=stable`.
 
-Declare labels in `frontmatter.facets`. A facet can read several keys. The `tags` facet uses Trendly's spelling normalization. Other facets retain their authored labels. For example:
+Declare labels in `frontmatter.facets`. A facet can read several keys. The `tags` facet normalizes case and punctuation. Other facets retain their authored labels. For example:
 
 ```yaml
 frontmatter:
@@ -379,11 +377,11 @@ display:
 | `toc` | `description`, `sections`, `related` | `PageContents` in the right sidebar |
 | `navbar` | `browse`, `theme`, `feed`, `github` | `ThemeToggle`, `FeedLink`, `GitHubLink` |
 
-When `display.toc` includes `sections`, **Page sections** is the first block in the right sidebar. Nextra handles heading links and scroll highlighting. The description and other sidebar sections follow. When `sections` is omitted, `PageContents` renders the rest of the sidebar.
+When `display.toc` includes `sections`, **Page sections** is the first block in the right sidebar. The renderer handles heading links and scroll highlighting. The description and other sidebar sections follow. When `sections` is omitted, `PageContents` renders the rest of the sidebar.
 
 Below 1280px, the **Page contents** icon beside the title opens a panel under the page header whenever there is sidebar content to show. It uses the same `display.toc` list and includes Related Links and Recent Posts when available.
 
-`theme` in `display.navbar` is the only theme toggle — Nextra's sidebar toggle is disabled.
+Include `theme` in `display.navbar` to show the theme control.
 
 `header` also accepts any facet name. Listing a facet there places its chips at that position — so `header: [date, status, tags]` shows status chips between the date and tag chips. The generic `facets` element expands to every declared facet not already named.
 
@@ -406,7 +404,7 @@ See the [Metadata Contract](/specifications/metadata) spec for the full schema.
 
 Use `nav_order` to pin sibling order at any directory level. Slugs not listed sort alphabetically after the pinned entries.
 
-In a mndmap workflow, mndmap generates `nav_order` from physical organization and sibling positions; mndsite honors it without applying a second policy.
+Use content-relative directory keys to order siblings at any level.
 
 ```yaml
 nav_order:
@@ -419,20 +417,18 @@ paths, such as `features` or `features/advanced`.
 
 ## BASE_PATH environment variable
 
-If your site is served from a subpath (e.g. `username.github.io/repo-name`), pass
-`BASE_PATH` as an environment variable at build time — do not put it in `mndsite.yaml`:
+If your site is served at a subpath such as `https://example.org/project/`, set
+`BASE_PATH` in the build environment.
 
 ```bash
-BASE_PATH=/repo-name node scripts/cli.js build --config mndsite.yaml
-# or via Docker:
-docker run --rm -e BASE_PATH=/repo-name -v $(pwd):/workspace ghcr.io/kotulc/mndsite ...
+BASE_PATH=/project node scripts/cli.js build --config mndsite.yaml
 ```
 
-For GitHub Pages, the deploy workflow reads `BASE_PATH` from a repository Actions variable
+The included deployment workflow reads `BASE_PATH` from a repository Actions variable
 (Settings → Secrets and variables → Actions → Variables → `BASE_PATH`).
-Local builds and previews need no base path — `npx serve dist` works as-is.
+Leave `BASE_PATH` unset for a root-hosted local preview. [Deployment](/features/deployment#local-build)
 
-## GitHub Actions variables
+## Deployment workflow variables
 
 The deployment workflow reads these optional repository variables.
 Set them under **Settings → Secrets and variables → Actions → Variables**.
@@ -448,7 +444,7 @@ The `--content` and `--output` flags override the corresponding YAML fields at r
 
 ```bash
 node scripts/cli.js build --config mndsite.yaml \
-  --content /path/to/mndmap/destination \
+  --content /path/to/prepared-content \
   --output /path/to/output
 ```
 

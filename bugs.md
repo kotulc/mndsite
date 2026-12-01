@@ -16,6 +16,6 @@ the code and tests.
 | 8 | Fixed | Generated index titles are safely quoted. |
 | 9 | Known limitation | EXIF cleanup for legacy image directories scans the directory's immediate JPEG entries. |
 | 10 | Replaced | Generated post cards use `post-feed.json` and the current Feed configuration. |
-| 11 | Fixed | `next-themes` is a direct dependency. |
+| 11 | Fixed | The theme package is declared directly in the build manifest. |
 
 See the [published configuration guide](docs/configuration.md) for current settings.

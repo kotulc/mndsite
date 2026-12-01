@@ -30,10 +30,10 @@ The date, category, and tag chips are supplied in frontmatter. Reading time also
 
 ## How it works
 
-In a diagram workflow, **mndmap** prepares the Markdown tree and **mndsite** mirrors it into a static site.
+MndSite builds a static site from your Markdown tree and site configuration.
 
 ```text
-Markdown → optional mndmap preparation → mndsite → static export
+Markdown and assets + mndsite.yaml → MndSite → static export
 ```
 
 For standalone use, write markdown with frontmatter, run one build command, and get a fully built static site. The [content pipeline](/features/content-pipeline) handles mirroring, asset copying, navigation generation, and static export.
@@ -51,4 +51,4 @@ The image above (`images/example.svg`) is stored next to this file at
 
 - Read the [Getting Started](/getting-started) guide
 - Browse the [Features](/features) section
-- Point mndsite at your own mndmap destination or markdown tree
+- Point mndsite at your own Markdown tree

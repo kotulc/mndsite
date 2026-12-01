@@ -50,7 +50,7 @@ test('published documentation links to the exported Feed page and current reposi
   expect([...updates.querySelectorAll('.nextra-sidebar-container button')].some(button => button.textContent.trim() === 'Updates'))
     .toBe(true)
   expect([...updates.querySelectorAll('.nextra-sidebar-container a[href*="/updates/"]')].map(a => a.textContent))
-    .toEqual(['Publishing with Trendly', 'Simplification', 'Welcome'])
+    .toEqual(['Publishing Updates', 'Simplification', 'Welcome'])
   expect(rss.textContent).toBe('Subscribe via RSS')
   expect(rss.getAttribute('href')).toBe('https://kotulc.github.io/mndsite/rss.xml')
   expect(fs.existsSync(path.join(OUT, 'rss.xml'))).toBe(true)
@@ -148,10 +148,13 @@ test('the article sidebar shows related pages and recent posts, with support bef
     { text: 'MndSite on GitHub', href: 'https://github.com/kotulc/mndsite' },
   ]))
   expect([...blocks[2].querySelectorAll('a')].map(link => link.title))
-    .toEqual(['Publishing with Trendly', 'Welcome'])
+    .toEqual(['Publishing Updates', 'Welcome'])
   const banner = page.querySelector('.support-banner')
   expect(banner.querySelector('a').getAttribute('href')).toBe('https://example.com/support')
   expect(banner.nextElementSibling.tagName).toBe('FOOTER')
+  const footerIcon = banner.nextElementSibling.querySelector('img.site-footer-icon.site-logo-monochrome')
+  const base = JSON.parse(page.getElementById('__NEXT_DATA__').textContent).assetPrefix || ''
+  expect(footerIcon.getAttribute('src')).toBe(base + '/assets/mnd.svg')
 })
 
 test('reading cards keep article content, navigation, and search anchors in sync', () => {

@@ -20,13 +20,13 @@ status: stable
 # Getting Started
 
 Build and preview the example site, then use the same command for your own
-Markdown or MDX. This guide covers local development, optional diagram preparation
-with mndmap, and the frontmatter that controls page titles, labels, and publication.
+Markdown or MDX. This guide covers local development and the frontmatter that
+controls page titles, labels, and publication.
 
 ## Prerequisites
 
-- For a local build, use Node.js 18.17 or later and npm.
-- For a container build, use Docker and follow [Deployment](/features/deployment#docker).
+- For a local build, check that `node --version` reports 18.17 or later and `npm --version` runs successfully.
+- For a container build, see [Deployment](/features/deployment#container-build).
 
 ## Standalone workflow (mndsite only)
 
@@ -50,21 +50,6 @@ Paths in YAML are relative to that config. Serve the export with `npm run previe
 when the output is the checkout's `dist/`, or point a static file server at the
 configured output. For a hosted subpath, see [deployment settings](/features/deployment#host-the-export).
 
-## Recommended workflow (mndmap + mndsite)
-
-Use this workflow when the content contains diagram fences you want mndmap to draw.
-With both tools available, run the first command in the content workspace and the second
-from the MndSite checkout. The example assumes absolute paths outside the checkout.
-
-```bash
-mndmap build /path/to/docs --out /path/to/prepared
-node scripts/cli.js build --config /path/to/mndsite.yaml --content /path/to/prepared
-```
-
-mndmap writes the prepared Markdown and diagram assets. Keep your own `mndsite.yaml`
-for the renderer, or supply a compatible config from your upstream workflow if it
-provides one. Use the same output and site presentation settings either way.
-[Content Pipeline](/features/content-pipeline)
 
 ## Local development workflow
 

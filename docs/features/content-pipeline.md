@@ -4,7 +4,6 @@ categories:
   - features
 tags:
   - ingest
-  - mndmap
   - routing
 readability: 72
 steps: 7
@@ -18,39 +17,36 @@ related:
 version: 0.3
 status: stable
 reading_cards:
-  pipeline-workflow: Follow a hand-prepared or mndmap-generated tree through MndSite's static export.
+  pipeline-workflow: Follow a Markdown tree through MndSite's static export.
   running-ingest: Run ingest against the default docs directory or build from a project config.
   what-ingest-does: See how ingest mirrors pages, copies assets, and generates navigation and metadata.
   source-layout-rules: Lay out Markdown and assets so the generated routes follow your directory tree.
-  cross-project-contract: See how the mndmap fixture verifies the handoff between the two projects.
+  cross-project-contract: See how the build tests verify the content contract.
 ---
 
 # Content Pipeline
 
-MndSite mirrors a publication-ready Markdown or MDX tree into Next.js pages, collects
-metadata for the renderer, and produces static files. The content tree can come from
-your own workspace or from an upstream build.
+MndSite mirrors a publication-ready Markdown or MDX tree into the generated pages, collects
+metadata for the renderer, and produces static files. The folder structure and supplied frontmatter define the published site.
 
 ## Pipeline workflow [#pipeline-workflow]
 
 ```text
-Markdown / MDX → mndmap (optional) → prepared content directory
-prepared content + mndsite.yaml → ingest → Next.js static export
+Markdown / MDX and assets + mndsite.yaml → ingest → static export
 ```
 
-### mndmap owns
+### Content preparation
 
-The current mndmap workflow copies a content tree, draws diagram fences, and writes
-diagram pages and related resources under `_assets/mndmap/` by default. It can also
-check diagram references before publishing. Supply the prepared directory to
-MndSite as `content` or use `--content` when building. [Getting Started](/getting-started#recommended-workflow-mndmap--mndsite)
+Organize files in the order and folders you want to publish. Supply frontmatter
+and point internal links at their final routes. Put shared assets under
+`_assets/` at the content root. [Getting Started](/getting-started)
 
 ### mndsite owns
 
 MndSite adapts Markdown to MDX, preserves the supplied folder structure, and derives
 navigation from the tree and `nav_order`. It presents author-supplied frontmatter,
 builds a text search index, and writes optional feeds from published content.
-Organization, semantic enrichment, and link intent belong in the source or upstream workflow.
+Page organization, labels, and link destinations come from the supplied content.
 
 ## Running ingest [#running-ingest]
 
@@ -63,7 +59,7 @@ npm run ingest -- path/to/prepared
 ```
 
 The CLI loads an explicit config and runs ingest before the production export. Use
-the same entry point for local builds, Docker, or CI.
+the same entry point for local builds, containers, or CI.
 
 ```bash
 node scripts/cli.js build --config mndsite.yaml
@@ -84,11 +80,8 @@ node scripts/cli.js build --config mndsite.yaml
 - Paths listed under `drafts` are excluded from published pages and indexes. Keep draft-only assets outside published asset directories because asset trees are copied independently.
 - Reading cards retain compiled heading anchors. Supply short previews in the page's `reading_cards` map when useful. [Reading cards](/configuration#reading-cards)
 
-## Cross-project contract [#cross-project-contract]
+## Prepared content contract [#cross-project-contract]
 
-The handoff is an ordinary Markdown or MDX directory with optional `_assets/` and
-a compatible renderer config, which can also live outside the content tree. The
-fixture in `tests/fixtures/mndmap-destination/` supplies a sample config with
-`content` and `nav_order`. The fixture tests verify route preservation, asset
-copying, and metadata from supplied frontmatter; they do not require a second
-project at build time.
+The input is an ordinary Markdown or MDX directory with optional `_assets/` and
+a site config. Build tests verify nested route preservation, asset copying,
+navigation order, and metadata from supplied frontmatter.

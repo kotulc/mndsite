@@ -4,7 +4,6 @@ categories:
   - development
 tags:
   - components
-  - react
   - customization
 reading_cards_depth: 3
 related:
@@ -21,7 +20,7 @@ status: stable
 # Components
 
 Learn which components render page titles, navigation, search, feeds, and reading
-cards. This guide also shows how to import your own React components from MDX.
+cards. This guide also shows how to import your own components from MDX.
 Built-in components live under `components/` and use settings from `mndsite.yaml`.
 
 
@@ -75,8 +74,7 @@ Renders the description and headings configured by `display.toc`, followed by **
 internal links and frontmatter recommendations. Related Links includes external article
 links and destinations configured in `related_links`.
 
-At ≥ xl, Nextra may own the section heading list when `sections` is listed in `display.toc`;
-the heading list comes first. `TocExtra` renders the description and remaining sections below it.
+On wide screens, the heading list comes first when `sections` is listed in `display.toc`. `TocExtra` renders the description and remaining sections below it.
 On narrow screens, the **Page contents** button opens the same content in an inline panel.
 
 ### SiteFooter
@@ -87,13 +85,13 @@ replace the credits. The `support` block adds a linked banner above the footer.
 ### GitHubLink / ThemeToggle / FeedLink
 
 Navbar icons rendered when their token appears in `display.navbar`. Each returns null when
-its prerequisite is missing (`repo_url` for GitHub, a Feed path or RSS URL for feed). The feed icon opens Feed when a public path is configured or links directly to
+its prerequisite is missing (`repo_url` for the repository link, a Feed path or RSS URL for the feed icon). The feed icon opens Feed when a public path is configured or links directly to
 RSS otherwise. The navbar theme control cycles through Dark, Light, Modern, and Neo.
 
 
 ## Consumer components
 
-Point `components:` in `mndsite.yaml` at a directory of your React components.
+Point `components:` in `mndsite.yaml` at a directory of your components.
 Each build mirrors them into `components/custom/` where MDX pages can import them:
 
 ```yaml

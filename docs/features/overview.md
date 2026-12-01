@@ -29,4 +29,4 @@ page chrome, discovery, and publishing outputs.
 - [Styling](/features/styling) covers built-in themes, CSS variables, and layout.
 - [Pages and Browse](/configuration#pages) explains full-text search, label filters, and reading-order cards.
 - [Updates and subscriptions](/configuration#updates-and-subscriptions) covers the post feed, drafts, RSS, JSON Feed, and OPML.
-- [Deployment](/features/deployment) covers local export, Docker, CI, and static hosting.
+- [Deployment](/features/deployment) covers local export, containers, CI, and static hosting.

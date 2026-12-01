@@ -17,39 +17,47 @@ status: stable
 
 # About mndsite
 
-A portable static site renderer for publication-ready Markdown and MDX. Give mndsite
-a content directory and `mndsite.yaml`, and publish the resulting files on a static host.
+A portable static site renderer for publication-ready Markdown and MDX. Give MndSite
+a content directory and `mndsite.yaml`. It mirrors the published pages, copies assets,
+and builds navigation, search, and optional feeds into a static export.
 
-![Hand-prepared content or mndmap output goes into mndsite with mndsite.yaml. Mndsite exports static pages, assets, search, and optional feeds.](images/pipeline.svg)
+![Build pipeline. Resolve site settings, ingest Markdown and assets, index pages, prepare optional feeds, and export the static site.](images/pipeline.svg)
 
 
 ## Purpose
 
 Keep pages, frontmatter, and assets together in an ordinary content tree. Mndsite
-uses Next.js and Nextra to mirror that tree into a navigable website with page
-metadata, search, and optional subscriptions. The CLI and Docker image produce the
+mirrors that tree into a navigable website with page
+metadata, search, and optional subscriptions. The CLI and container image produce the
 same static export, with `dist/` as the default output directory.
 
 
-## Publishing with Trendly
+## Publishing updates
 
-Open the content repository in Trendly to preview posts and choose which drafts to
-publish. Editors and agents work on the same Markdown files. The next mndsite build
-uses those files and the saved publication settings to create the public
-[Feed](/updates), RSS, and JSON Feed. See [Publishing with Trendly](/updates/publishing-with-trendly).
+Write dated posts alongside the rest of your content. Choose what to include in
+the public [Feed](/updates), RSS, and JSON Feed through the same site config.
+[Updates and subscriptions](/configuration#updates-and-subscriptions)
 
-## Pipeline split
+## Deployment flow [#pipeline-split]
 
-- **Prepare** the folder structure, links, and frontmatter in the source tree or upstream. Use mndmap when you want diagram fences rendered into the Markdown tree before export.
-- **Render** the prepared tree with mndsite. It preserves page routes and uses supplied frontmatter and `nav_order` to build navigation, page metadata, and discovery.
-- **Deploy** the static output through your own hosting or CI workflow. The repository includes a GitHub Pages example. See [Deployment](/features/deployment).
+Choose where the site will be served before running the production build. If it will
+live at a subpath, set `BASE_PATH` during the build. For subscriptions, set
+`rss.site_url` to the full public site URL, including any subpath.
+
+![Deployment pipeline. Choose the public URL, run the production build, upload the output directory, and serve pages, assets, and feeds.](images/deployment.svg)
+
+Upload the complete output directory, `dist/` by default. Your static host serves
+the exported pages and assets. Feed readers fetch the subscription files from the
+same site. [Deployment guide](/features/deployment)
 
 
 ## How It Works
 
 Set `content` in `mndsite.yaml`, then run `node scripts/cli.js build --config mndsite.yaml`
-from the renderer checkout. The [Getting Started guide](/getting-started) covers
-local builds, preview, and the optional mndmap step.
+from the renderer checkout. Ingest uses the source tree and `nav_order` for navigation,
+and reads frontmatter for titles, descriptions, labels, and publication dates.
+The export also includes a text index so readers can find matching headings and open
+their reading cards. [Content Pipeline](/features/content-pipeline) · [Getting Started](/getting-started)
 
 
 ## Features

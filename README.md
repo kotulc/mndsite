@@ -1,13 +1,13 @@
 # MndSite
 
 MndSite turns publication-ready Markdown and MDX into a portable static website.
-Use your own content tree or run [mndmap](https://github.com/kotulc/mndmap) first to
-render diagrams. MndSite preserves the prepared routes and builds navigation, page
-metadata, search, and optional feeds. Your CI or static host publishes the export.
+Point it at your content tree to build navigation, page metadata, search, and
+optional feeds. Publish the export using your own hosting workflow.
 
 ## Getting Started
 
-From the MndSite checkout, use Node.js 18.17 or later and npm.
+Run these commands from the MndSite checkout. Use `node --version` to check for
+version 18.17 or later.
 
 ```bash
 npm ci
@@ -55,20 +55,15 @@ for feed selection and drafts, and [CHANGELOG.md](CHANGELOG.md) for migrations.
 
 ## Local development
 
-Run `npm run ingest` before starting `npm run dev` so Next.js has generated pages and metadata.
+Run `npm run ingest` before starting `npm run dev` to generate pages and metadata.
 In a separate terminal, run `npm run watch` to keep them current. For another site config, use
 `npm run watch -- --config <path>`. The watch command also performs an initial ingest.
 
-Use the CLI for a fresh export. `npm run build` runs Next.js against the generated pages.
+Use the CLI for a fresh export. `npm run build` exports the generated pages.
 Run `npm test` after building the standard docs export because the smoke tests read `dist/`.
 
-## Publishing with Trendly
 
-[Trendly](https://github.com/kotulc/trendly) opens the same repository to preview posts,
-manage which drafts are public, and read subscriptions. Editors and agents edit the Markdown.
-MndSite reads the saved files to build pages and feeds. See [Publishing with Trendly](docs/updates/publishing-with-trendly.md).
-
-## Docker
+## Container build
 
 Run from the directory containing your config and content.
 
@@ -81,15 +76,15 @@ In PowerShell, put the command on one line or use a backtick for continuation.
 Use `docker build -t mndsite .` in the renderer checkout to build the image locally.
 Keep the configured output under the mounted workspace so the export is available on the host.
 
-## Publishing to GitHub Pages
+## Publishing the site
 
 The included workflow builds the docs on pushes to `main` and on manual runs.
-It uploads `dist/` to GitHub Pages and also publishes a `latest` container image.
+It uploads `dist/` to the configured static host and also publishes a `latest` container image.
 For a project subpath, set the build environment variable `BASE_PATH` to that path,
 such as `/mndsite`. Include the same subpath in `rss.site_url` if publishing feeds.
 The [deployment guide](docs/features/deployment.md) covers setup and CI examples.
 
-## Publishing the Docker image
+## Publishing the container image
 
 The separate tag workflow publishes both the `v*` tag and `latest` to GHCR for
 the repository. See [Container publishing](docs/features/deployment.md#publishing-the-image).

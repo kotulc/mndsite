@@ -20,7 +20,7 @@ compatible YAML file and `nav_order`. [Configuration reference](/configuration#f
 
 1. A title-only YAML resolves to the documented defaults, with `./docs` input and `./dist` output.
 2. Relative YAML paths resolve beside the config file. Relative CLI overrides resolve from the working directory.
-3. Ingest consumes the resolved config. The entry points generate `site.config.js` for Next.js and Nextra after successful ingest.
+3. Ingest consumes the resolved config. The entry points generate `site.config.js` for the renderer after successful ingest.
 4. The sidebar respects the declared `nav_order`. Generated URLs respect the production `BASE_PATH`.
 5. `feed` takes precedence over legacy feed settings. Feed permalinks use the absolute `rss.site_url`.
 

@@ -5,7 +5,6 @@ categories:
 tags:
   - css
   - theming
-  - nextra
 related:
   - title: Features Overview
     url: /features
@@ -21,7 +20,7 @@ status: stable
 
 Choose a built-in theme for site-wide colors and typography. For deeper changes,
 this guide shows where MndSite’s CSS lives and how to style page chrome, cards,
-and facet chips. Nextra supplies the surrounding docs layout.
+and facet chips.
 
 ## Where styles live
 
@@ -29,7 +28,7 @@ and facet chips. Nextra supplies the surrounding docs layout.
 |------|---------|
 | `styles/global.css` | Theme variables, site chrome, sidebar, and reading cards |
 | `components/feed/feed.css` | Shared card and feed styles |
-| `_app.jsx` | Root-level Next.js app wrapper; imports `global.css` |
+| `_app.jsx` | Root-level app wrapper; imports `global.css` |
 | `pages/_app.jsx` | Auto-copied from `_app.jsx` by `ingest.js` on each run |
 
 `_app.jsx` at the project root is the canonical source. The ingest pipeline
@@ -66,58 +65,45 @@ Use these variables in component styles so colors adapt to the active theme.
 The reading-card hint blends the feed accent with the muted feed text color.
 
 
-## Nextra's internal Tailwind
+## Styling existing elements
 
-Nextra bundles Tailwind and applies it with an `nx-` prefix on its own elements
-(e.g. `nx-text-gray-500`, `nx-flex`). These are Nextra-internal and should not
-be added to your own components. To override Nextra element styles, target the
-semantic class names Nextra exposes instead:
+Use selectors for the part of the layout you want to change. For example:
 
 ```css
-/* MndSite's navbar search input */
-.nextra-nav-container input[type="search"] { border-radius: 0.5rem; }
-
-/* Nextra's sidebar */
-.nextra-sidebar { font-size: 0.875rem; }
-
-/* Nextra's content wrapper */
-.nextra-content { max-width: 52rem; }
+.reading-card-title { gap: .5rem; }
+.site-footer { text-align: center; }
 ```
 
-Inspect the rendered HTML with browser DevTools to find the correct selector.
-Prefer scoped overrides over broad element resets to avoid breaking Nextra's
-built-in styles.
+Inspect the rendered page to find the element and prefer scoped rules.
 
 ## Adding custom styles
 
 1. Open `styles/global.css` and add your CSS at the end.
 2. Use `--site-*` variables for any color that should adapt to dark mode.
-3. Restart the dev server (`npm run dev`) if a newly added class does not apply —
-   Next.js hot-reloads JS but occasionally misses CSS-only changes.
+3. Restart the dev server (`npm run dev`) if a newly added class does not apply.
 
 ## Page layout structure
 
 The custom h1 (`PageTitle` in `theme.config.jsx`) wraps the page chrome:
 
 ```
-Nextra layout
+Site layout
 ├── Navbar (title, search, and configured actions)
-├── Left nav (Nextra)
+├── Left navigation
 ├── main
 │   ├── Breadcrumbs and title row         (with inline Contents on narrow screens)
 │   ├── Page metadata                     (display.header)
 │   └── MDX body                          (with optional reading cards)
-└── Right TOC column (Nextra, ≥ xl)
-    ├── Page sections                        (Nextra heading list when sections are enabled)
+└── Right TOC column (wide screens)
+    ├── Page sections                        (Heading list when sections are enabled)
     └── PageContents                        (Description, Related Pages, Related Links, Recent Posts)
 ```
 
 When `sections` is omitted from `display.toc`, `PageContents` renders the entire sidebar.
-When it is listed, Nextra renders the heading list and scroll-spy before `PageContents`.
+When it is listed, the heading list and scroll highlighting appear before `PageContents`.
 
 The `.page-contents-*`, `.contents-*`, `.page-crumbs`, and `.panel-label` classes in
-`global.css` style these regions. Nextra pins the right column sticky with its own
-scrollbar — that default is preserved.
+`global.css` style these regions. The right column stays pinned and has its own scrollbar.
 
 ## Chips
 

@@ -3,9 +3,8 @@ title: Deployment
 categories:
   - features
 tags:
-  - github-actions
-  - github-pages
-  - docker
+  - static-hosting
+  - containers
 readability: 80
 reading_cards_depth: 3
 related:
@@ -19,8 +18,8 @@ status: stable
 
 # Deployment
 
-Build a static export locally or in Docker, then publish it with your hosting
-workflow. This guide covers GitHub Pages, deployment subpaths, and the public
+Build a static export locally or in a container, then publish it with your hosting
+workflow. This guide covers the included workflow, deployment subpaths, and the public
 URLs used by feeds. The output defaults to `dist/` beside the YAML config.
 
 ## Host the export
@@ -37,26 +36,16 @@ Leave `BASE_PATH` unset for an export hosted at the domain root.
 
 ## Full pipeline in CI
 
-When using mndmap, install it in your content workflow, prepare the content, and
-pass that directory to the renderer. This example assumes `mndsite.yaml` is at the
-workspace root.
+Run the build after the content tree and site config are available:
 
-```yaml
-- name: Prepare diagrams
-  run: mndmap build docs --out prepared
-
-- name: Build static site
-  run: |
-    docker run --rm \
-      -v "${{ github.workspace }}:/workspace" \
-      ghcr.io/kotulc/mndsite:latest \
-      build --config /workspace/mndsite.yaml --content /workspace/prepared
+```bash
+node scripts/cli.js build --config mndsite.yaml
 ```
 
-For a standalone Markdown tree, run only the build step with your YAML `content`
-setting. Publish the resulting files in the next CI step.
+Publish the configured output directory in the next CI step. Use `--content`
+if your workspace uses a separate prepared directory.
 
-## GitHub Pages
+## Included deployment workflow
 
 The included [workflow](https://github.com/kotulc/mndsite/blob/main/.github/workflows/deploy.yml)
 runs on pushes to `main` and can also be run manually. It installs dependencies,
@@ -66,7 +55,7 @@ runs the CLI, verifies the standard docs export with smoke tests, and uploads
 
 ### One-time setup
 
-1. In the repository's Pages settings, choose **GitHub Actions** as the source.
+1. Enable workflow-based deployment in the repository’s static hosting settings.
 2. For a project site served under the repository slug, set the Actions
    variable `BASE_PATH` to that subpath, for example `/mndsite`.
 3. Push to `main` or run the workflow manually and check the result in **Actions**.
@@ -81,7 +70,7 @@ runs the CLI, verifies the standard docs export with smoke tests, and uploads
 The included workflow uploads `./dist`. Update the artifact path in your workflow
 if you change where the renderer writes the export.
 
-## Docker
+## Container build
 
 From the workspace containing the config and content, run:
 
