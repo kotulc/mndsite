@@ -4,10 +4,9 @@ categories:
   - reference
 tags:
   - yaml-config
-  - github-pages
+  - deployment
   - env-vars
 readability: 78
-fields: 14
 related:
   - title: Getting Started
     url: /getting-started
@@ -21,9 +20,14 @@ status: stable
 
 # Configuration
 
-Save `mndsite.yaml` alongside a publication-ready Markdown or MDX tree and point `content` at that tree. In a mndmap workflow, mndmap emits the YAML at the destination root and supplies `content` and `nav_order` while preserving your site settings.
+Use `mndsite.yaml` to select the content you want to publish and control how readers
+navigate, search, and subscribe to the site. This reference covers defaults, optional
+features, and build-time overrides.
 
-Build, ingest, and watch resolve YAML settings the same way. After ingest succeeds, they generate `site.config.js` for Next.js and Nextra.
+Save `mndsite.yaml` beside a publication-ready Markdown or MDX tree and point `content`
+at that tree. Use `--content` at build time to select a different prepared directory.
+
+Build, ingest, and watch resolve YAML settings the same way. After ingest succeeds, they generate `site.config.js` for the renderer.
 
 Only `title` is required. Start with the [starter YAML](/assets/starter.yaml) and add settings as needed. The tables below show the defaults.
 
@@ -33,10 +37,10 @@ Only `title` is required. Start with the [starter YAML](/assets/starter.yaml) an
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `title` | string | *(required)* | Site name — shown in the logo, footer, and page titles |
-| `description` | string | `none` | SEO meta description added to every page's `<head>` |
+| `title` | string | *(required)* | Site name used in the navbar and page titles |
+| `description` | string | `none` | Site description and fallback for page SEO metadata |
 | `icon` | string | `none` | Site-relative image path for the navbar mark and browser favicon, such as `/assets/mnd.svg` |
-| `repo_url` | string | `none` | GitHub repo link shown as an icon in the header; `none` hides it |
+| `repo_url` | string | `none` | Repository link in the navbar. Use `none` to hide it. |
 
 ### Build input and output
 
@@ -54,13 +58,13 @@ Only `title` is required. Start with the [starter YAML](/assets/starter.yaml) an
 | `landing_page` | string | `none` | Site path to open from `/`, such as `/about/` |
 | `homepage_feed` | boolean | `false` | Show all published pages as cards, ordered by the sidebar by default. Cards appear on the homepage or on Browse when `landing_page` is set. |
 
-### Updates and RSS
+### Updates and feeds
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `feed.path` | string | unset | Public route for the Feed page and its navbar link |
-| `feed.include` | list | all dated content if `feed` is omitted | Files and directories to select, relative to `content`. Feed and RSS use the same selection. |
-| `rss.site_url` | URL | unset | Absolute deployed site URL, including its base path. Enables RSS at `rss.xml` |
+| `feed.include` | list | all dated content if `feed` is omitted | Files and directories to select, relative to `content`. Feed, RSS, and JSON Feed use the same selection. |
+| `rss.site_url` | URL | unset | Absolute deployed site URL, including any subpath. Enables RSS, JSON Feed, and the optional OPML blogroll. |
 
 ### Page metadata and display
 
@@ -90,7 +94,7 @@ Only `title` is required. Start with the [starter YAML](/assets/starter.yaml) an
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `components` | path | `none` | Optional directory of consumer React components, mirrored into `components/custom/` each build |
+| `components` | path | `none` | Optional directory of custom components, mirrored into `components/custom/` each build |
 | `assets` | path | `none` | Optional directory of static files mirrored into `public/assets/` each build |
 
 ## Example
@@ -98,7 +102,7 @@ Only `title` is required. Start with the [starter YAML](/assets/starter.yaml) an
 ```yaml
 title: My Site
 description: What my site is about
-repo_url: https://github.com/myuser/my-repo
+repo_url: https://code.example.org/my-repo
 
 content: ./docs
 output: ./dist
@@ -112,7 +116,7 @@ feed:
   path: /updates/
   include: [updates/, guides/release-notes.md]
 rss:
-  site_url: https://myuser.github.io/my-repo/
+  site_url: https://example.org/my-repo/
 
 theme:
   color: emerald
@@ -125,22 +129,16 @@ import Since from '../components/custom/Since'
 
 <Since v="0.3" />
 
-The release version's `MAJOR.MINOR` **is** the config contract version — `0.3.x` releases all
-read the **0.3** contract. There is no `contract:` key in the file, and pre-1.0 an unknown
-top-level key is ignored rather than rejected.
-
-`CHANGELOG.md` is the migration record: what each contract version added, changed, and
-removed, including the 0.1 keys (`meta`, `flatten`, `toc`, `reading_time`, `theme_toggle`,
-`limits`, `display.title_row`, `display.info`) and the 0.2 keys (`collections`,
-`sidebar.views`, `facets.*.ui`). The 0.2 → 0.3 renames are the exception to "unknown keys
-are ignored": `fields`, top-level `facets`, and top-level `groups` are rejected at load
-time with the key to use instead.
-
-mndsite configuration is limited to rendering, content paths, navigation order, theme, and deployment.
+The release's `MAJOR.MINOR` identifies the config contract. This guide describes the
+current tree, including features listed in the changelog under **Unreleased**.
+The loader ignores unknown top-level keys and gives migration errors for certain
+older keys, including `fields`, top-level `facets`, and top-level `groups`.
+See the [configuration specification](/specifications/site-configuration) for
+compatibility rules.
 
 ## Theme
 
-The `theme` block styles the whole site from two named presets — no CSS required.
+The `theme` block sets the starting mode, palette, typeface, and navbar and footer backgrounds.
 
 **`theme.color`** sets the accent palette used for links, active nav items, chips, and
 buttons in the standard Light and Dark modes. Available palettes:
@@ -148,14 +146,14 @@ buttons in the standard Light and Dark modes. Available palettes:
 `default` · `slate` · `gray` · `blue` · `indigo` · `violet` · `rose` · `orange` ·
 `amber` · `emerald` · `teal` · `cyan`
 
-The navbar theme button cycles through **Dark**, **Light**, **Modern**, and **Neo**. Set `theme.default` to `dark`, `light`, `modern`, or `neo` to choose the starting theme. The browser remembers a visitor's selection and uses it on later loads. Modern uses mndflow's blue canvas and keeps the site's configured typeset. Neo uses mndflow's green retro palette and a monospace font.
+The navbar theme button cycles through **Dark**, **Light**, **Modern**, and **Neo**. Set `theme.default` to `dark`, `light`, `modern`, or `neo` to choose the starting theme. The browser remembers a visitor's selection and uses it on later loads. Modern uses a blue canvas and keeps the site's configured typeset. Neo uses a green retro palette and a monospace font.
 
 **`theme.typeset`** sets the body font from a curated system-font stack — zero network
-requests, no layout shift:
+requests.
 
 | Typeset | Style |
 |---------|-------|
-| `sans` | System UI sans (Nextra default) |
+| `sans` | System UI sans |
 | `serif` | Charter / Sitka / Cambria / Georgia |
 | `humanist` | Seravek / Ubuntu / Calibri |
 | `geometric` | Avenir / Montserrat / Corbel |
@@ -165,7 +163,7 @@ requests, no layout shift:
 
 | Value | Effect |
 |-------|--------|
-| `none` | Nextra defaults (navbar white/dark; footer light gray / dark neutral) |
+| `none` | Built-in backgrounds (navbar white/dark; footer light gray / dark neutral) |
 | `primary` | Soft tint from `theme.color` |
 | `background` | Match the page background in the selected mode |
 | CSS color | Applied as-is in every mode, e.g. `"#f8fafc"` |
@@ -203,15 +201,15 @@ and navigation label agree.
 
 ## Facets
 
-`frontmatter.facets` declares every content dimension mndsite renders. `key` is required;
-`label`, `color`, and `sort` are optional.
+`frontmatter.facets` declares the dimensions used for chips and filters. Each facet
+specification has a `key` and can set its label and color.
 
 ```yaml
 frontmatter:
   facets:
     categories: { key: categories, label: Category, color: blue }
-    tags:       { key: tags,       label: Tags,     color: violet }
-    status:     { key: status,     label: Status,   color: amber, sort: alpha }
+    tags:       { key: tags,       label: Tag,      color: violet }
+    status:     { key: status,     label: Status,   color: amber }
 ```
 
 | Key | Default | Purpose |
@@ -229,11 +227,21 @@ facet's key simply has no value for it, and keeps its route either way.
 
 ## Pages
 
-Set `landing_page: /about/` to open a published page from the site root. Use `landing_page` for sites without an authored root `home.md` or `index.md` (including their MDX equivalents).
+Set `landing_page: /about/` to redirect the site root to a published route. Use it
+when the content tree has no authored `home` or `index` file at its root.
 
-When `homepage_feed` is enabled, **Pages** lists all published pages. It appears on `/` by default and moves to `/browse/` when a landing page is configured. Each card links to the page and shows its frontmatter description or a generated excerpt. Use the navbar search to match titles, paths, descriptions, labels, and page text. Searches from articles and article chips open site-wide results. Sites can also link directly to the results by including `browse` in `display.navbar`. Query text and filters are shareable, for example `/browse/?q=deployment` or `/browse/?facet=status&tag=stable`.
+**Pages** shows published content in a compact list by default, usually at `/browse/`.
+Enable `homepage_feed` to show cards in sidebar reading order, with optional date
+sorting. The cards appear on `/` or move to Browse when `landing_page` is configured.
+Each card opens its page and shows the description or an excerpt.
 
-Declare labels in `frontmatter.facets`. A facet can read several keys. The `tags` facet uses Trendly's spelling normalization. Other facets retain their authored labels. For example:
+Use navbar search or an article label to open site-wide results. Search uses titles,
+paths, descriptions, labels, headings, and page text. Results can open a matching
+reading card directly. Include `browse` in `display.navbar` for a direct link to Pages.
+Queries and filters are shareable, for example `/browse/?q=deployment` or
+`/browse/?facet=status&tag=stable`.
+
+Declare labels in `frontmatter.facets`. A facet can read several keys. The `tags` facet normalizes case and punctuation. Other facets retain their authored labels. For example:
 
 ```yaml
 frontmatter:
@@ -249,22 +257,43 @@ The sidebar follows the content directory. Existing configurations can remove `f
 
 ## Updates and subscriptions
 
-Set `feed.path` to publish a Feed page and use `feed.include` to select Markdown files or
-directories relative to `content`. The Feed page and RSS list the same dated pages,
-newest first, at their original URLs. Cards show the frontmatter `description` or a
-generated excerpt, the date, and facet chips. The first `sources` entry can supply a
-media type, and `site` sets the source label.
+Set `feed.path` to publish a Feed page. Set `feed.include` to a list of Markdown or
+MDX files and directories relative to `content`. Use `./` to select the whole tree or
+`[]` to select nothing. An authored page at `feed.path` can introduce the cards.
+Feed and subscriptions share the same valid dated pages, newest first. Cards show
+the description or an excerpt, date, and facet chips. The first `sources` entry can
+supply the media type, and `site` sets the source label. [Feed selection](/specifications/pipeline/dir-feed)
 
 Set `rss.site_url` to the complete public site URL, including any deployment subpath,
-to generate `rss.xml` and add RSS autodiscovery. Omit `feed.path` to link the navbar
-icon directly to RSS. Omit the entire `feed` block to include dated pages from across
-the site in RSS. RSS item IDs use the permanent post URL, so editing a post at the
-same URL keeps its ID. The older `feed_url` and `expandable_feed` settings are accepted
-when `feed` is omitted.
+to generate `rss.xml` and `feed.json` and add autodiscovery for both. Omit
+`feed.path` to make the navbar feed icon link straight to RSS. Omit the entire
+`feed` block to select dated pages from across the site. Item IDs use the permanent
+post URL. Older `feed_url` and `expandable_feed` settings are accepted when `feed` is omitted.
 
-List unpublished files under `drafts` to leave them out of pages, navigation, and feeds.
-Remove an entry to publish the file at its usual URL. Draft paths start at the directory
-containing `mndsite.yaml`.
+JSON Feed also carries the post body as `content_text`, tags, the first eligible
+cited source as `external_url`, and supported direct audio or video files as
+attachments. [JSON Feed 1.1](https://jsonfeed.org/version/1.1)
+
+To publish recommended feeds, save a `feeds.yaml` beside `mndsite.yaml`.
+
+```yaml
+feeds:
+  - name: Friend's notes
+    url: https://friend.example/feed.xml
+```
+
+With `rss.site_url` enabled, valid absolute HTTP(S) entries become an OPML
+blogroll at `feeds.opml`. A missing name defaults to the hostname. RSS links
+to it through `source:blogroll` and JSON Feed through `_source.blogroll`. The
+watcher rebuilds when `feeds.yaml` changes. Removing the list removes the blogroll
+on the next build.
+
+List unpublished files under `drafts` to omit them from pages, navigation, search,
+and feeds. Paths start at the directory containing `mndsite.yaml`. A `drafts/`
+directory beside that file is skipped if it is within the content tree. Keep
+draft-only media outside published asset directories. The `status` facet is a
+display label.
+
 
 ## Reading cards
 
@@ -277,7 +306,9 @@ reading_cards:
 
 Depth 2 folds each `##` section into a card. Depth 3 also folds `###` subsections inside
 their parent card. The page introduction and the Pages and Feed listings stay visible.
-If the page goes straight from its title to a section, its first card starts open.
+The first section card starts open on every page with reading cards. The next card
+in reading order carries a muted **[Continue reading]** hint. Use **Expand sections**
+or **Collapse sections** to change all cards at once.
 In page frontmatter, set `reading_cards_depth: 3` to try nested folding or
 `reading_cards: false` to show the whole article.
 
@@ -346,11 +377,11 @@ display:
 | `toc` | `description`, `sections`, `related` | `PageContents` in the right sidebar |
 | `navbar` | `browse`, `theme`, `feed`, `github` | `ThemeToggle`, `FeedLink`, `GitHubLink` |
 
-When `display.toc` includes `sections`, **Page sections** is the first block in the right sidebar. Nextra handles heading links and scroll highlighting. The description and other sidebar sections follow. When `sections` is omitted, `PageContents` renders the rest of the sidebar.
+When `display.toc` includes `sections`, **Page sections** is the first block in the right sidebar. The renderer handles heading links and scroll highlighting. The description and other sidebar sections follow. When `sections` is omitted, `PageContents` renders the rest of the sidebar.
 
 Below 1280px, the **Page contents** icon beside the title opens a panel under the page header whenever there is sidebar content to show. It uses the same `display.toc` list and includes Related Links and Recent Posts when available.
 
-`theme` in `display.navbar` is the only theme toggle — Nextra's sidebar toggle is disabled.
+Include `theme` in `display.navbar` to show the theme control.
 
 `header` also accepts any facet name. Listing a facet there places its chips at that position — so `header: [date, status, tags]` shows status chips between the date and tag chips. The generic `facets` element expands to every declared facet not already named.
 
@@ -373,7 +404,7 @@ See the [Metadata Contract](/specifications/metadata) spec for the full schema.
 
 Use `nav_order` to pin sibling order at any directory level. Slugs not listed sort alphabetically after the pinned entries.
 
-In a mndmap workflow, mndmap generates `nav_order` from physical organization and sibling positions; mndsite honors it without applying a second policy.
+Use content-relative directory keys to order siblings at any level.
 
 ```yaml
 nav_order:
@@ -381,31 +412,30 @@ nav_order:
   features: [content-pipeline, metadata, deployment]
 ```
 
-The key `""` refers to the source root. Other keys are subdirectory slugs.
+The key `""` refers to the content root. Other keys are content-relative directory
+paths, such as `features` or `features/advanced`.
 
 ## BASE_PATH environment variable
 
-If your site is served from a subpath (e.g. `username.github.io/repo-name`), pass
-`BASE_PATH` as an environment variable at build time — do not put it in `mndsite.yaml`:
+If your site is served at a subpath such as `https://example.org/project/`, set
+`BASE_PATH` in the build environment.
 
 ```bash
-BASE_PATH=/repo-name node scripts/cli.js build --config mndsite.yaml
-# or via Docker:
-docker run --rm -e BASE_PATH=/repo-name -v $(pwd):/workspace ghcr.io/kotulc/mndsite ...
+BASE_PATH=/project node scripts/cli.js build --config mndsite.yaml
 ```
 
-For GitHub Pages, the deploy workflow reads `BASE_PATH` from a repository Actions variable
+The included deployment workflow reads `BASE_PATH` from a repository Actions variable
 (Settings → Secrets and variables → Actions → Variables → `BASE_PATH`).
-Local builds and previews need no base path — `npx serve dist` works as-is.
+Leave `BASE_PATH` unset for a root-hosted local preview. [Deployment](/features/deployment#local-build)
 
-## GitHub Actions variables
+## Deployment workflow variables
 
 The deployment workflow reads these optional repository variables.
 Set them under **Settings → Secrets and variables → Actions → Variables**.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `CONTENT_SOURCE` | `docs` | Path to content directory, relative to repo root |
+| `CONTENT_SOURCE` | YAML `content` | Override the content directory with a path relative to the repo root |
 | `BASE_PATH` | _(empty)_ | Subpath prefix for project pages repos (e.g. `/mndsite`) |
 
 ## CLI overrides
@@ -414,7 +444,7 @@ The `--content` and `--output` flags override the corresponding YAML fields at r
 
 ```bash
 node scripts/cli.js build --config mndsite.yaml \
-  --content /path/to/mndmap/destination \
+  --content /path/to/prepared-content \
   --output /path/to/output
 ```
 

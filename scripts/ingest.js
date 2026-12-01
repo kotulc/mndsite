@@ -24,7 +24,7 @@ const { strip_dir } = require('./fix-exif')
 const meta = require('./meta')
 const { plain_text } = require('./text')
 const { readingDepth, readingMarkup } = require('./reading-cards')
-const { feed_entries, write_rss } = require('./rss')
+const { feed_entries, write_rss, SUBSCRIPTION_FILES } = require('./rss')
 
 
 const ROOT = path.join(__dirname, '..')
@@ -431,8 +431,8 @@ function write_feed_page(config, pages, entries) {
   }
 }
 
-async function write_post_feed(config, entries) {
-  if (!config.feed?.cards) return
+// Card data for each feed entry, shared by the post feed and the JSON Feed.
+async function post_cards(config, entries) {
   const { card_meta } = await import('../components/feed/card-meta.mjs')
   const cards = entries.map(({ page }) => {
     const raw = fs.readFileSync(path.join(config.content, page.source), 'utf8')
@@ -446,6 +446,11 @@ async function write_post_feed(config, entries) {
       href: page.url, sources, ...card_meta(frontmatter, config.frontmatter?.facets),
     }
   })
+  return cards
+}
+
+function write_post_feed(config, cards) {
+  if (!config.feed?.cards) return
   fs.writeFileSync(path.join(TARGET.public, 'post-feed.json'), JSON.stringify(cards) + '\n')
 
 }
@@ -591,8 +596,9 @@ async function generate(config) {
     return [page.url, cards ? { text, cards } : text]
   }))
   fs.writeFileSync(path.join(TARGET.public, 'search-index.json'), JSON.stringify(search) + '\n')
-  await write_post_feed(config, entries)
-  write_rss(TARGET.public, entries, config)
+  const cards = await post_cards(config, entries)
+  write_post_feed(config, cards)
+  write_rss(TARGET.public, entries, config, cards)
   console.log(`  Wrote site metadata (${pages.length} pages) to public/site-meta.json`)
 
   for (const name of ['_app.jsx', '_document.jsx']) {
@@ -628,7 +634,9 @@ async function run(config) {
     for (const name of ['assets', 'post-feed.json', 'search-index.json']) {
       sync_output(path.join(TARGET.public, name), path.join(live.public, name))
     }
-    if (config.rss) sync_output(path.join(TARGET.public, 'rss.xml'), path.join(live.public, 'rss.xml'))
+    if (config.rss) for (const name of SUBSCRIPTION_FILES) {
+      sync_output(path.join(TARGET.public, name), path.join(live.public, name))
+    }
     else write_rss(live.public, [], config)
     sync_output(TARGET.pages, live.pages)
   } finally {

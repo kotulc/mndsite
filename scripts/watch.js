@@ -31,7 +31,7 @@ async function rebuild() {
     if (JSON.stringify(directories) !== watched_paths) {
       for (const watcher of watchers) watcher.close()
       const config_watch = fs.watch(path.dirname(config_path), (_, filename) => {
-        if (!filename || filename === path.basename(config_path)) schedule()
+        if (!filename || [path.basename(config_path), 'feeds.yaml'].includes(filename)) schedule()
       })
       watchers = [config_watch]
       for (const directory of directories) {

@@ -14,7 +14,7 @@ drafts:
   - docs/updates/plans.md
   - docs/updates/roadmap.md
 
-# Navigation and discovery. mndmap can generate content and nav_order.
+# Navigation and discovery. Author nav_order here or supply it in upstream YAML.
 nav_order:
   "": [about, getting-started, configuration]
   features: [overview, components]
