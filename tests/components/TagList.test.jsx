@@ -1,6 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import TagList from '../../components/TagList'
 
+jest.mock('../../site.config', () => ({
+  frontmatter: { facets: {
+    categories: { key: ['categories'], label: 'Topic' },
+    tags: { key: ['tags'], label: 'Tags' },
+  } },
+}))
+
 
 test('test_tag_list_renders_facet_chips', () => {
   /** Renders chips from the flat { term, group } list, group = facet name. */

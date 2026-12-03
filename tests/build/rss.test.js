@@ -12,7 +12,6 @@ describe('static RSS feed', () => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'mndsite-rss-'))
     config_path = path.join(root, 'mndsite.yaml')
     fs.mkdirSync(path.join(root, 'posts', 'updates'), { recursive: true })
-    fs.mkdirSync(path.join(root, 'drafts'))
   })
 
   afterEach(() => {
@@ -20,18 +19,21 @@ describe('static RSS feed', () => {
   })
 
   function configure(rss = 'rss:\n  site_url: https://example.org/project\n') {
-    fs.writeFileSync(config_path, 'title: Updates & notes\ncontent: posts\nfeed_url: updates\n' + rss)
+    const feed = rss.includes('feed:\n') ? '' : 'feed:\n  path: /updates/\n  include: [updates/]\n'
+    fs.writeFileSync(config_path, 'title: Updates & notes\ncontent: posts\n' + feed + rss)
     return { ...load_config(config_path), root }
   }
 
-  function post(file, title, date, description) {
-    fs.writeFileSync(path.join(root, file), `---\ntitle: "${title}"\n${date ? `date: ${date}\n` : ''}${description ? `description: "${description}"\n` : ''}---\n\nFirst paragraph.\n`)
+  function post(file, title, date, description, status) {
+    const fields = [`title: "${title}"`, date && `date: ${date}`, description && `description: "${description}"`,
+      status && `status: ${status}`].filter(Boolean)
+    fs.writeFileSync(path.join(root, file), `---\n${fields.join('\n')}\n---\n\nFirst paragraph.\n`)
   }
 
   test('preserves an authored Browse page and links the generated list at a free route', async () => {
     fs.writeFileSync(path.join(root, 'posts/browse.md'),
       '---\ntitle: Authored Browse\n---\n\nFirst paragraph.\n\n## Details\n\nCase-sensitive identifier.\n')
-    post('drafts/hidden.md', 'Hidden keyword')
+    post('posts/hidden.md', 'Hidden keyword', null, null, 'draft')
     await run(configure())
     const metadata = JSON.parse(fs.readFileSync(path.join(root, 'public/site-meta.json'), 'utf8'))
     const index = JSON.parse(fs.readFileSync(path.join(root, 'public/search-index.json'), 'utf8'))
@@ -43,34 +45,11 @@ describe('static RSS feed', () => {
     expect(index['/browse']).toContain('Case-sensitive identifier')
   })
 
-  test('the homepage feed preserves an authored introduction and stays separate from RSS', async () => {
-    post('posts/index.md', 'Site introduction')
-    post('posts/updates/index.md', 'Updates introduction')
+  test('the landing page can open the generated Feed route', async () => {
     post('posts/updates/new.md', 'New post', '2026-10-10')
-    post('posts/guide.md', 'Dated guide', '2026-10-12')
-    const config = configure('homepage_feed: true\nexpandable_feed: true\nrss:\n  site_url: https://example.org/project/\n')
-    await run(config)
-
-    const home = fs.readFileSync(path.join(root, 'pages/index.mdx'), 'utf8')
-    expect(home.indexOf('First paragraph.')).toBeLessThan(home.indexOf('<PageFeed />'))
-    expect(home).toContain('<PageFeed />')
-    expect(home).not.toContain('<AutoRedirect')
-    const { reading_order } = JSON.parse(fs.readFileSync(path.join(root, 'public/site-meta.json'), 'utf8'))
-    expect(reading_order).toEqual(['/', '/guide', '/updates', '/updates/new'])
-    const rss = new DOMParser().parseFromString(fs.readFileSync(path.join(root, 'public/rss.xml'), 'utf8'), 'text/xml')
-    expect([...rss.querySelectorAll('item > title')].map(title => title.textContent)).toEqual(['New post'])
-  })
-
-  test('the Pages feed uses a free browse route when a landing page is configured', async () => {
-    post('posts/guide.md', 'Guide')
-    post('posts/browse.md', 'Authored Browse')
-    const config = configure('landing_page: /guide/\nhomepage_feed: true\n')
-    await run(config)
-    expect(fs.readFileSync(path.join(root, 'pages/browse.mdx'), 'utf8')).toContain('Authored Browse')
-    expect(fs.readFileSync(path.join(root, 'pages/browse-pages.mdx'), 'utf8')).toContain('<PageFeed />')
-    const index = fs.readFileSync(path.join(root, 'pages/index.mdx'), 'utf8')
-    expect(index).toContain('<AutoRedirect to="/guide/"')
-    expect(index).toContain('browse={"/browse-pages"}')
+    await run(configure('landing_page: /updates/\n'))
+    expect(fs.readFileSync(path.join(root, 'pages/index.mdx'), 'utf8')).toContain('<AutoRedirect to="/updates/"')
+    expect(fs.readFileSync(path.join(root, 'pages/updates/index.mdx'), 'utf8')).toContain('<PublishedFeed />')
   })
 
   test('rejects a missing landing page and protects authored root content', async () => {
@@ -84,13 +63,13 @@ describe('static RSS feed', () => {
   test('a separate feed route selects directories and exact files for both outputs', async () => {
     post('posts/updates/new.md', 'Selected update', '2026-10-10', 'An authored post description.')
     post('posts/updates/notes.md', 'Undated note')
-    post('posts/updates/draft.md', 'Draft update', '2026-10-14')
+    post('posts/updates/draft.md', 'Draft update', '2026-10-14', null, 'draft')
     post('posts/guide.md', 'Selected guide', '2026-10-12')
     post('posts/reference.md', 'Reference', '2026-10-13')
     fs.mkdirSync(path.join(root, 'posts/updates-archive'))
     post('posts/updates-archive/old.md', 'Archive', '2026-10-11')
     await run(configure('feed:\n  path: /news/feed/\n  include: [updates/, guide.md]\n' +
-      'drafts: [posts/updates/draft.md]\nrss:\n  site_url: https://example.org/project/\n'))
+      'rss:\n  site_url: https://example.org/project/\n'))
 
     const read = file => fs.readFileSync(path.join(root, file), 'utf8')
     expect(read('pages/news/feed.mdx')).toContain("import PublishedFeed from '../../components/feed/PublishedFeed'")
@@ -115,7 +94,7 @@ describe('static RSS feed', () => {
     post('posts/updates/index.md', 'Updates index', '2026-10-12')
     post('posts/updates/undated.md', 'Undated')
     post('posts/other.md', 'Outside section', '2026-10-13')
-    post('drafts/secret.md', 'Private draft', '2026-10-14')
+    post('posts/updates/secret.md', 'Private draft', '2026-10-14', null, 'draft')
     const target = path.join(root, 'public', 'rss.xml')
     const config = configure()
     await run(config)
@@ -143,20 +122,19 @@ describe('static RSS feed', () => {
 
     await run(configure('rss: false\n'))
     expect(fs.existsSync(target)).toBe(false)
-    expect(JSON.parse(fs.readFileSync(path.join(root, 'public/site-meta.json'), 'utf8')).recent_posts).toBeUndefined()
   })
 
   test('rejects a relative public site URL', () => {
     expect(() => configure('rss:\n  site_url: /project/\n')).toThrow('rss.site_url')
   })
 
-  test('omits configured draft paths from public pages and RSS and restores their URLs when republished', async () => {
-    post('posts/updates/new.md', 'Draft update', '2026-10-10')
+  test('omits draft status pages from public output and restores their URLs when republished', async () => {
+    post('posts/updates/new.md', 'Draft update', '2026-10-10', null, 'draft')
     post('posts/updates/old.md', 'Other update', '2026-09-08')
     const rss = 'rss:\n  site_url: https://example.org/project/\n'
     const read = name => fs.readFileSync(path.join(root, 'public', name), 'utf8')
     const page = path.join(root, 'pages', 'updates', 'new.mdx')
-    await run(configure(rss + 'drafts:\n  - posts/updates/new.md\n'))
+    await run(configure(rss))
     expect(fs.existsSync(path.join(root, 'posts', 'updates', 'new.md'))).toBe(true)
     expect(fs.existsSync(page)).toBe(false)
     for (const file of ['rss.xml', 'site-meta.json']) {
@@ -164,29 +142,20 @@ describe('static RSS feed', () => {
       expect(read(file)).not.toContain('Draft update')
     }
 
-    await run(configure(rss + 'drafts: []\n'))
+    post('posts/updates/new.md', 'Draft update', '2026-10-10')
+    await run(configure(rss))
     expect(fs.existsSync(page)).toBe(true)
     expect(read('rss.xml')).toContain('<guid isPermaLink="true">https://example.org/project/updates/new/</guid>')
   })
 
-  test('a non-expandable RSS section with no index gets a readable landing page', async () => {
-    post('posts/updates/public.md', 'Public update', '2026-10-10')
-    post('posts/updates/draft.md', 'Draft update', '2026-10-11')
-    await run(configure('rss:\n  site_url: https://example.org/\ndrafts: [posts/updates/draft.md]\n'))
-    const landing = fs.readFileSync(path.join(root, 'pages', 'updates', 'index.mdx'), 'utf8')
-    expect(landing).toContain('# Updates')
-    expect(landing).toContain('/updates/public')
-    expect(landing).not.toMatch(/AutoRedirect|PublishedFeed|Draft update/)
-  })
-
   test('uses the RSS selection in the section index and preserves an authored introduction', async () => {
     post('posts/updates/new.md', 'Published update', '2026-10-10')
-    post('drafts/secret.md', 'Private draft', '2026-10-14')
+    post('posts/updates/secret.md', 'Private draft', '2026-10-14', null, 'Draft')
     const source = path.join(root, 'posts', 'updates', 'new.md')
     fs.writeFileSync(source, fs.readFileSync(source, 'utf8').replace(
       '\n---\n', '\nsite: Field Notes\nstatus: Published\ntags: [design]\ncover:\n  url: ../_assets/cover.jpg\n  alt: Trail map\nformat: Essay\n---\n'
     ))
-    const config = configure('expandable_feed: true\nrss:\n  site_url: https://example.org/project/\n' +
+    const config = configure('rss:\n  site_url: https://example.org/project/\n' +
       'frontmatter:\n  facets:\n    format:\n      key: format\n      label: Format\n      color: teal\n')
     const output = path.join(root, 'pages', 'updates', 'index.mdx')
     await run(config)

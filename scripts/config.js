@@ -21,7 +21,7 @@ const FACET_COLORS = { blue: 210, violet: 265, amber: 35, rose: 340, green: 150,
 const COLOR_ORDER = Object.keys(FACET_COLORS)
 const FACET_SORTS = ['alpha', 'date']
 
-const UNSET_TOKENS = new Set(['', 'none', 'auto', 'default'])
+const UNSET_TOKENS = new Set(['', 'none', 'default'])
 
 const FACET_DEFAULTS = {
   categories: { key: ['categories'], label: 'Category', color: 'blue' },
@@ -33,10 +33,7 @@ const DEFAULTS = {
   icon:           'none',
   description:    'none',
   repo_url:       'none',
-  feed_url:       'none',
   rss:            false,
-  expandable_feed: false,
-  homepage_feed:  false,
   landing_page:   'none',
   footer:         'default',
   theme:          { default: DEFAULT_THEME, color: 'default', typeset: 'sans', navbar: 'none', footer: 'none' },
@@ -98,22 +95,8 @@ function resolve_rss(raw) {
   }
 }
 
-function resolve_feed(raw, section, expandable) {
-  if (raw == null) {
-    // Older configs express a single-section feed with these two settings.
-    if (typeof expandable !== 'boolean') {
-      throw new Error("mndsite.yaml: 'expandable_feed' must be true or false")
-    }
-    if (expandable && !/^\/?[\w-]+(?:\/[\w-]+)*\/?$/.test(section)) {
-      throw new Error("mndsite.yaml: 'expandable_feed' requires a 'feed_url' section")
-    }
-    if (!section) return null
-    const directory = section.replace(/^\/+|\/+$/g, '')
-    if (directory && !/^[\w-]+(?:\/[\w-]+)*$/.test(directory)) {
-      throw new Error("mndsite.yaml: 'feed_url' must be a site section")
-    }
-    return { path: '/' + directory, include: [directory ? directory + '/' : './'], cards: expandable }
-  }
+function resolve_feed(raw) {
+  if (raw == null) return null
   if (typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.include)) {
     throw new Error("mndsite.yaml: 'feed.include' must be a list of content-relative paths")
   }
@@ -130,7 +113,7 @@ function resolve_feed(raw, section, expandable) {
     }
     return entry.endsWith('/') || !/\.mdx?$/i.test(relative) ? relative + '/' : relative
   })
-  return { path: route ? '/' + route : '', include: [...new Set(include)], cards: !!route }
+  return { path: route ? '/' + route : '', include: [...new Set(include)] }
 }
 
 
@@ -209,26 +192,15 @@ function normalize_key_list(key, path_label) {
 
 function resolve_facet(name, spec, index) {
   const cfg = { ...spec }
-  if (cfg.field != null && cfg.field !== '') {
-    throw new Error(`mndsite.yaml: frontmatter.facets.${name}.field was renamed to 'key'`)
-  }
   cfg.key = normalize_key_list(cfg.key, `frontmatter.facets.${name}`)
   cfg.label = cfg.label || label_for(name)
-  cfg.sort  = cfg.sort === 'semver' ? 'alpha' : cfg.sort || 'alpha'
+  cfg.sort  = cfg.sort || 'alpha'
   cfg.hue   = resolve_hue(`frontmatter.facets.${name}`, cfg.color, index)
 
   if (!FACET_SORTS.includes(cfg.sort)) {
     throw new Error(
       `mndsite.yaml: unknown frontmatter.facets.${name}.sort '${cfg.sort}' — use ${FACET_SORTS.join(', ')}`
     )
-  }
-  for (const legacy of ['index', 'inherit', 'history', 'default', 'group_by', 'values', 'field']) {
-    if (legacy === 'field') continue
-    if (cfg[legacy] != null && cfg[legacy] !== '') {
-      throw new Error(
-        `mndsite.yaml: frontmatter.facets.${name}.${legacy} is not supported`
-      )
-    }
   }
   return cfg
 }
@@ -250,24 +222,8 @@ function header_field_keys(facets) {
 }
 
 
-function resolve_crumbs(value) {
-  if (value == null) return DEFAULTS.display.crumbs
-  if (typeof value === 'boolean') return value
-  if (Array.isArray(value)) {
-    throw new Error(`mndsite.yaml: display.crumbs must be true or false — lists are no longer supported`)
-  }
-  return as_bool('display.crumbs', value, DEFAULTS.display.crumbs)
-}
-
-
 function resolve_display(raw, facets) {
   const raw_display = { ...raw }
-  delete raw_display.sidebar
-  if (raw_display.contents != null) {
-    throw new Error(
-      "mndsite.yaml: display.contents is no longer supported — configure the right sidebar with display.toc only"
-    )
-  }
   for (const list of Object.keys(raw_display)) {
     if (list === 'crumbs') continue
     if (!DISPLAY_ELEMENTS[list]) {
@@ -278,9 +234,7 @@ function resolve_display(raw, facets) {
   }
 
   const cfg = { ...DEFAULTS.display, ...raw_display }
-  cfg.crumbs = resolve_crumbs(raw_display.crumbs)
-  if (!Array.isArray(cfg.toc)) throw new Error(`mndsite.yaml: display.toc must be a list`)
-  cfg.toc = cfg.toc.filter(item => item !== 'edit')
+  cfg.crumbs = as_bool('display.crumbs', raw_display.crumbs, DEFAULTS.display.crumbs)
 
   const field_keys = header_field_keys(facets)
 
@@ -306,7 +260,6 @@ function resolve_frontmatter(raw) {
   const facets = resolve_facets({ ...FACET_DEFAULTS, ...(raw_fm.facets || {}) })
   const cfg = { ...DEFAULTS.frontmatter, ...raw_fm }
   delete cfg.facets
-  delete cfg.groups
 
   const mappings = Object.fromEntries(Object.entries(cfg).map(([name, key]) =>
     [name, Array.isArray(key) ? key : (unset(key) ? null : String(key))]
@@ -323,17 +276,8 @@ function load_config(yaml_path, { content, output } = {}) {
   const cfg  = { ...DEFAULTS, ...raw }
 
   if (!cfg.title) throw new Error(`mndsite.yaml: 'title' is required`)
-  if (raw && raw.fields != null) {
-    throw new Error(`mndsite.yaml: 'fields' was renamed to 'frontmatter'`)
-  }
-  if (raw && raw.facets != null) {
-    throw new Error(`mndsite.yaml: top-level 'facets' belongs under frontmatter.facets`)
-  }
-  if (raw && raw.groups != null) {
-    throw new Error(`mndsite.yaml: 'groups' was retired; use frontmatter.facets`)
-  }
 
-  for (const key of ['description', 'repo_url', 'feed_url', 'footer', 'components', 'assets']) {
+  for (const key of ['description', 'repo_url', 'footer', 'components', 'assets']) {
     cfg[key] = optional(cfg[key])
   }
   const icon = optional(cfg.icon)
@@ -342,16 +286,7 @@ function load_config(yaml_path, { content, output } = {}) {
   cfg.rss = resolve_rss(raw.rss)
   cfg.support = resolve_support(raw.support)
   cfg.related_links = resolve_related_links(raw.related_links)
-  delete cfg.edit
-  cfg.drafts = raw.drafts ?? []
-  if (!Array.isArray(cfg.drafts) || cfg.drafts.some(file => typeof file !== 'string' || /[\\:\0]/.test(file) ||
-    file.split('/').some(part => !part || part === '.' || part === '..') || !/\.mdx?$/i.test(file))) {
-    throw new Error("mndsite.yaml: 'drafts' must be a list of repository-relative Markdown paths")
-  }
-  cfg.feed = resolve_feed(raw.feed, cfg.feed_url, cfg.expandable_feed)
-  if (cfg.homepage_feed !== true && cfg.homepage_feed !== false) {
-    throw new Error("mndsite.yaml: 'homepage_feed' must be true or false")
-  }
+  cfg.feed = resolve_feed(raw.feed)
   const readingCards = raw.reading_cards
   if (readingCards != null && readingCards !== false &&
     (typeof readingCards !== 'object' || ![2, 3].includes(readingCards.max_depth))) {
@@ -363,19 +298,8 @@ function load_config(yaml_path, { content, output } = {}) {
   theme.footer = optional(theme.footer)
 
   cfg.theme       = resolve_theme(theme)
-  // Older sites can keep displaying explicitly authored edition labels as a normal facet.
-  const fm = { ...raw.frontmatter, facets: { ...raw.frontmatter?.facets } }
-  if (raw.versioning && typeof raw.versioning === 'object') {
-    const { label, color } = raw.versioning
-    const key = optional(raw.versioning.key) || 'version'
-    if (!Object.hasOwn(fm.facets, key)) fm.facets[key] = { key, label: label || label_for(key), color }
-  }
-  delete cfg.versioning
-  cfg.frontmatter = resolve_frontmatter(fm)
+  cfg.frontmatter = resolve_frontmatter(raw.frontmatter)
   cfg.display = resolve_display(raw.display, cfg.frontmatter.facets)
-  if (raw.display?.navbar && raw.display.sidebar && !cfg.display.navbar.includes('browse')) {
-    cfg.display.navbar = ['browse', ...cfg.display.navbar]
-  }
   cfg.dir         = dir
 
   cfg.content = path.resolve(dir, cfg.content)
@@ -392,7 +316,7 @@ function load_config(yaml_path, { content, output } = {}) {
 function write_site_config(config, dest_dir) {
   const dir  = dest_dir || path.join(__dirname, '..')
   const keys = [
-    'title', 'icon', 'repo_url', 'feed', 'homepage_feed', 'landing_page', 'rss', 'description', 'footer', 'support',
+    'title', 'icon', 'repo_url', 'feed', 'landing_page', 'rss', 'description', 'footer', 'support',
     'theme', 'nav_order', 'frontmatter',
     'display', 'related_links',
     ...(config.reading_cards != null ? ['reading_cards'] : []),
@@ -410,5 +334,4 @@ function write_site_config(config, dest_dir) {
 
 module.exports = {
   load_config, write_site_config, unset, DEFAULT_CONFIG_PATH, DEFAULTS, FACET_COLORS, FACET_DEFAULTS,
-  header_field_keys,
 }

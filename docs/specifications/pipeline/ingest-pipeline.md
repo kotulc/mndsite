@@ -2,7 +2,6 @@
 title: Ingest Pipeline
 categories:
   - spec
-version: 0.3
 status: stable
 ---
 
@@ -19,14 +18,13 @@ The supplied tree defines organization and route intent. Authors and upstream to
 3. REQ-3: Sort order: `nav_order[dir]` slug array pins listed slugs first in declared order; remaining pages sort alphabetically by slug
 4. REQ-4: The `index` slug is always placed first in a directory listing
 5. REQ-5: Content-root `_assets/` is copied to `public/_assets/` with path rewriting for static export
-6. REQ-6: Legacy `images/` subtrees are copied to `public/images/<rel>/` with markdown path rewriting
-7. REQ-7: `public/site-meta.json` carries a flat page list, the Pages route, and optional reading-order and recent-post fields
+7. REQ-7: `public/site-meta.json` carries a flat page list, the Pages route, and optional recent-post fields
 8. REQ-8: `extract_content()` strips frontmatter, imports, and leading H1 for utilities; imports inside code fences are preserved
 9. REQ-9: Inline SVG blocks are preserved with MDX-safe brace escaping
 10. REQ-10: The emitted page keeps supplied frontmatter and takes the resolved title when it differs. The renderer derives `site-meta.json` separately.
 11. REQ-11: `_assets/` SVG images render through an `<img>` whose source resolves `BASE_PATH` at build time
 12. REQ-12: Ingest warns on Markdown extension links and `_assets/` module imports.
-13. REQ-13: Draft paths are omitted from pages and discovery. Ingest produces text search data from published pages and optional feeds from the configured selection.
+13. REQ-13: Pages whose `status` facet holds `draft` are omitted from pages, navigation, and discovery; a folder left empty is omitted from navigation. Ingest produces text search data from published pages and optional feeds from the configured selection.
 
 ## Test Cases
 

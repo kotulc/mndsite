@@ -2,7 +2,6 @@
 title: Spec Format
 categories:
   - spec
-version: 0.3
 status: stable
 ---
 

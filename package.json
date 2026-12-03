@@ -3,7 +3,6 @@
   "version": "0.3.0",
   "private": true,
   "scripts": {
-    "setup": "node scripts/setup.js",
     "ingest": "node scripts/ingest.js",
     "dev": "next dev",
     "build": "next build",

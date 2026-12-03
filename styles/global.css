@@ -552,7 +552,7 @@ html:has(.published-feed) {
     padding-inline-end: var(--sidebar-width);
   }
 
-  body:has(:is(.published-feed, .page-feed)) div:has(> .nextra-toc):not(:has(> .nextra-toc :is(a, button, .page-contents-desc))) {
+  body:has(.published-feed) div:has(> .nextra-toc):not(:has(> .nextra-toc :is(a, button, .page-contents-desc))) {
     padding-inline-end: 0;
   }
 
@@ -1049,7 +1049,7 @@ button.page-contents-toggle:hover {
 
 
 /* Feed layout and controls */
-article:has(:is(.published-feed, .page-feed)) h1 {
+article:has(.published-feed) h1 {
   font-size: clamp(1.9rem, 3vw, 2.375rem);
   line-height: 1.15;
   letter-spacing: -.04em;
@@ -1095,20 +1095,20 @@ article:has(:is(.published-feed, .page-feed)) h1 {
   body:has(.published-feed) .nextra-sidebar-container {
     top: var(--nextra-navbar-height);
   }
-  body:has(:is(.published-feed, .page-feed)) .nextra-toc:not(:has(a, button, .page-contents-desc)) {
+  body:has(.published-feed) .nextra-toc:not(:has(a, button, .page-contents-desc)) {
     display: none;
   }
-  article:has(:is(.published-feed, .page-feed)) {
+  article:has(.published-feed) {
     justify-content: flex-start;
   }
-  article:has(:is(.published-feed, .page-feed)) main {
+  article:has(.published-feed) main {
     max-width: 56rem;
     padding-block: 2rem;
   }
 }
 
 @media (768px <= width < 1280px) {
-  article:has(:is(.published-feed, .page-feed)) main {
+  article:has(.published-feed) main {
     padding-inline-end: clamp(1rem, 4vw, 3rem);
   }
 }
@@ -1117,7 +1117,7 @@ article:has(:is(.published-feed, .page-feed)) h1 {
 .browse-result { border-bottom: 1px solid var(--site-gray-200); padding: .85rem 0; }
 .browse-result > a { color: var(--site-primary-600); font-weight: 600; }
 .browse-result p { font-size: .9rem; color: var(--site-gray-600); margin: .3rem 0; }
-:is(.browse-result, .page-feed) mark {
+.browse-result mark {
   background: var(--site-primary-100);
   color: inherit;
   border-radius: .125em;

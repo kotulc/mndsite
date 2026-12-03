@@ -6,19 +6,10 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 
-const pageFilters = ['q', 'facet', 'tag', 'sort']
-
-export default function AutoRedirect({ to, label, browse }) {
+export default function AutoRedirect({ to, label }) {
   const router = useRouter()
   useEffect(() => {
-    if (!router.isReady || (typeof router.query.view === 'string' && router.query.view !== 'pages')) return
-    if (!label) {
-      router.replace(to)
-      return
-    }
-    const { query } = router
-    const oldListing = browse && (query.view === 'pages' || pageFilters.some(key => query[key]))
-    router.replace({ pathname: oldListing ? browse : to, query, hash: window.location.hash })
-  }, [router, label, browse, to])
+    if (router.isReady) router.replace({ pathname: to, hash: window.location.hash })
+  }, [router, to])
   return label ? <p><Link href={to}>{label}</Link></p> : null
 }

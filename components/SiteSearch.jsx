@@ -5,7 +5,7 @@ import siteConfig from '../site.config'
 import { single } from './useListingSearch'
 
 const SiteSearchContext = createContext(null)
-const feedPath = siteConfig.feed?.cards && siteConfig.feed.path
+const feedPath = siteConfig.feed?.path
 
 export function useSiteSearch() {
   return useContext(SiteSearchContext)
@@ -14,11 +14,10 @@ export function useSiteSearch() {
 export function SiteSearchProvider({ children }) {
   const router = useRouter()
   const { pathname } = router
-  const onPages = siteConfig.homepage_feed && pathname === siteMeta.browse
   const onFeed = pathname === feedPath
   const searchPath = onFeed ? pathname : siteMeta.browse
   const onListing = pathname === searchPath
-  const label = onPages ? 'Search pages' : onFeed ? 'Search feed' : 'Search site'
+  const label = onFeed ? 'Search feed' : 'Search site'
   const urlText = onListing ? single(router.query.q) : ''
   const [draft, setDraft] = useState(null)
   const navbarInput = useRef(null)

@@ -2,7 +2,6 @@
 title: Navtree Naming
 categories:
   - spec
-version: 0.3
 status: stable
 ---
 

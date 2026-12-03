@@ -4,10 +4,11 @@
  * and writes flat page metadata to public/site-meta.json.
  *
  * - Renames .md → .mdx (home.md or index.md at any level → index.mdx)
+ * - Skips pages whose status is `draft`; folders left empty are dropped
  * - Preserves frontmatter on output pages; renderer metadata mirrors to site-meta.json
- * - Copies _assets/ and images/ subtrees to public/
+ * - Copies the content-root _assets/ tree to public/_assets/
  * - Auto-generates _meta.json at each level; sort order: nav_order > alpha
- * - Generates missing landing pages and can render the homepage as a page feed
+ * - Generates missing landing pages and the root landing_page redirect
  *
  * Does not extract keywords, run embeddings, flatten directories, or rewrite links.
  *
@@ -20,7 +21,6 @@ const { randomUUID } = require('crypto')
 const { execFileSync } = require('child_process')
 const yaml = require('js-yaml')
 const { DEFAULT_CONFIG_PATH, load_config, write_site_config } = require('./config')
-const { strip_dir } = require('./fix-exif')
 const meta = require('./meta')
 const { plain_text } = require('./text')
 const { readingDepth, readingMarkup } = require('./reading-cards')
@@ -39,7 +39,6 @@ function build_targets(root) {
     pages:  path.join(root, 'pages'),
     custom: path.join(root, 'components', 'custom'),
     public: pub,
-    images: path.join(pub, 'images'),
     assets: path.join(pub, '_assets'),
     meta:   path.join(pub, 'site-meta.json'),
   }
@@ -102,11 +101,6 @@ function fallback_title(src_entry, rel, slug, base, site_title) {
 }
 
 
-function rewrite_img_refs(content, img_url) {
-  return content.replace(/\]\(images\//g, `](${img_url}/`)
-}
-
-
 function rewrite_asset_refs(content) {
   /** Rewrite mndmap _assets relative paths to absolute public URLs. */
   let out = content
@@ -128,9 +122,8 @@ function escape_svg_for_mdx(content) {
 }
 
 
-function prepare_body(raw, img_url) {
+function prepare_body(raw) {
   let body = strip_fm(raw)
-  if (img_url) body = rewrite_img_refs(body, img_url)
   body = rewrite_asset_refs(body)
   body = escape_svg_for_mdx(body)
   return body
@@ -189,9 +182,9 @@ function sort_entries(nodes, rel, nav_order = {}) {
 }
 
 
-function write_redirect_index(dest_dir, rel, name, url, landing = null) {
+function write_redirect_index(dest_dir, rel, name, url, labeled = false) {
   const import_path = '../'.repeat(rel ? rel.split('/').length + 1 : 1) + 'components/AutoRedirect'
-  const props = landing ? ` label={${JSON.stringify(name)}} browse={${JSON.stringify(landing.browse)}}` : ''
+  const props = labeled ? ` label={${JSON.stringify(name)}}` : ''
 
   fs.writeFileSync(path.join(dest_dir, 'index.mdx'), [
     '---',
@@ -240,20 +233,6 @@ function copy_dir(src, dest) {
 }
 
 
-function copy_images(src_dir, rel) {
-  /** Copy src_dir/images/ into public/images/<rel>/ for legacy standalone content. */
-  const img_url  = '/images' + (rel ? `/${rel}` : '')
-  const img_src  = path.join(src_dir, 'images')
-  const img_dest = path.join(TARGET.images, rel)
-
-  if (fs.existsSync(img_src) && fs.statSync(img_src).isDirectory()) {
-    copy_dir(img_src, img_dest)
-    strip_dir(img_dest)
-  }
-  return img_url
-}
-
-
 function copy_content_assets(src_dir) {
   /** Copy content-root _assets/ into public/_assets/ (mndmap handoff contract). */
   const asset_src = path.join(src_dir, '_assets')
@@ -262,7 +241,7 @@ function copy_content_assets(src_dir) {
 }
 
 
-function ingest_page(src_entry, dest_dir, rel, slug, base, img_url, config) {
+function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
   const raw = fs.readFileSync(src_entry, 'utf8').replace(/\r\n?/g, '\n')
   const fm  = parse_fm(raw)
 
@@ -272,10 +251,10 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, img_url, config) {
   const title = (key && meta.field_value(fm, key)) || fallback_title(src_entry, rel, slug, base, config.title)
 
   const dest = path.join(dest_dir, `${slug}.mdx`)
-  const body = prepare_body(raw, img_url)
+  const body = prepare_body(raw)
   const parts = [...(rel ? rel.split('/') : []), ...(slug === 'index' ? [] : [slug])]
   const url   = '/' + parts.join('/') || '/'
-  const listing = (url === '/' && config.homepage_feed) || (config.feed?.cards && url === config.feed.path)
+  const listing = config.feed?.path && url === config.feed.path
   const depth = listing ? 0 : readingDepth(fm, config)
   const importPath = path.relative(dest_dir, path.join(TARGET.custom, '..', 'ReadingArticle')).split(path.sep).join('/')
   fs.writeFileSync(dest, set_fm_title(fm_block(raw), title) + readingMarkup(body, depth, fm.reading_cards, importPath))
@@ -295,37 +274,45 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, img_url, config) {
 }
 
 
-function ingest_dir(src_dir, dest_dir, rel, excluded, config) {
+function is_draft(fm, config) {
+  /** A page is unpublished when its status facet holds `draft`. */
+  const keys = config.frontmatter?.facets?.status?.key || ['status']
+  return keys.some(key => [fm[key]].flat().some(value => String(value).trim().toLowerCase() === 'draft'))
+}
+
+
+function ingest_dir(src_dir, dest_dir, rel, config) {
   fs.mkdirSync(dest_dir, { recursive: true })
-  const img_url = copy_images(src_dir, rel)
   const nav_nodes = []
   const pages = []
-  const reading_paths = new Map()
 
   for (const entry of fs.readdirSync(src_dir).sort()) {
     const src_entry = path.join(src_dir, entry)
-    if (excluded.has(src_entry)) continue
     const stat = fs.statSync(src_entry)
-    if (entry === 'images' || entry === '_assets') continue
+    if (entry === '_assets') continue
 
     if (stat.isDirectory()) {
       const sub_rel = rel ? `${rel}/${entry}` : entry
-      const sub = ingest_dir(src_entry, path.join(dest_dir, entry), sub_rel, excluded, config)
+      const sub_dest = path.join(dest_dir, entry)
+      const sub = ingest_dir(src_entry, sub_dest, sub_rel, config)
+      if (!sub.pages.length) {
+        fs.rmSync(sub_dest, { recursive: true, force: true })
+        continue
+      }
       pages.push(...sub.pages)
       nav_nodes.push({ slug: entry, name: sub.title, type: 'folder' })
-      reading_paths.set(entry, sub.reading_order)
       continue
     }
 
     const is_md  = entry.endsWith('.md')
     const is_mdx = entry.endsWith('.mdx')
     if (!is_md && !is_mdx) continue
+    if (is_draft(parse_fm(fs.readFileSync(src_entry, 'utf8')), config)) continue
 
     const base = path.basename(entry, is_mdx ? '.mdx' : '.md')
     const slug = (base === 'home' || base === 'index') ? 'index' : base
-    const page = ingest_page(src_entry, dest_dir, rel, slug, base, img_url, config)
+    const page = ingest_page(src_entry, dest_dir, rel, slug, base, config)
     pages.push(page)
-    reading_paths.set(slug, [page.url])
     nav_nodes.push({
       slug, name: page.name, type: 'page', url: page.url,
       published: page.published, facets: page.facets,
@@ -338,13 +325,6 @@ function ingest_dir(src_dir, dest_dir, rel, excluded, config) {
   let generated_index
   if (!rel && config.landing_page) {
     if (index) throw new Error("mndsite.yaml: 'landing_page' conflicts with an authored homepage (home.md or index.md)")
-  } else if (!rel && config.homepage_feed) {
-    const landing = path.join(dest_dir, 'index.mdx')
-    if (!index) {
-      fs.writeFileSync(landing, '---\ntitle: Pages\n---\n\n# Pages\n')
-      generated_index = { display: 'hidden', theme: { toc: false, pagination: false } }
-    }
-    fs.appendFileSync(landing, "\n\nimport PageFeed from '../components/feed/PageFeed'\n\n<PageFeed />\n")
   } else if (auto_index(dest_dir, sorted, rel)) {
     generated_index = { display: 'hidden' }
   }
@@ -354,12 +334,7 @@ function ingest_dir(src_dir, dest_dir, rel, excluded, config) {
   if (generated_index) meta_pairs.unshift(['index', generated_index])
   write_meta(path.join(dest_dir, '_meta.json'), meta_pairs)
 
-  // Visit the section landing page before its children, then follow the exported navigation order.
-  const reading_order = [
-    ...(index ? [index.url] : []),
-    ...Object.keys(Object.fromEntries(meta_pairs)).flatMap(slug => slug === 'index' ? [] : reading_paths.get(slug) || []),
-  ]
-  return { pages, title, reading_order }
+  return { pages, title }
 }
 
 
@@ -394,11 +369,10 @@ function add_meta_entry(directory, slug, value) {
   write_meta(file, [...entries, [slug, value]])
 }
 
-function write_feed_page(config, pages, entries) {
+function write_feed_page(config, pages) {
   const feed = config.feed
-  if (!feed?.path || (!feed.cards && !config.rss) || (feed.path === '/' && config.homepage_feed)) return
+  if (!feed?.path) return
   const authored = pages.some(page => page.url === feed.path)
-  if (authored && !feed.cards) return
 
   const parts = feed.path.split('/').filter(Boolean)
   const target = path.join(TARGET.pages, ...parts)
@@ -417,18 +391,9 @@ function write_feed_page(config, pages, entries) {
     add_meta_entry(parent, parts.at(-1), { display: 'hidden' })
   }
 
-  if (!authored) {
-    const title = feed.cards ? 'Feed' : slug_to_title(parts.at(-1) || 'Feed')
-    fs.writeFileSync(landing, `---\ntitle: ${JSON.stringify(title)}\npagination: false\n---\n\n# ${title}\n`)
-  }
-  if (feed.cards) {
-    const root = '../'.repeat(parts.length + Number(index))
-    fs.appendFileSync(landing, `\n\nimport PublishedFeed from '${root}components/feed/PublishedFeed'\n\n<PublishedFeed />\n`)
-  } else {
-    const links = entries.map(({ page }) =>
-      `- <Link href={${JSON.stringify(page.url)}}>{${JSON.stringify(page.name)}}</Link>`)
-    fs.appendFileSync(landing, "\nimport Link from 'next/link'\n\n" + links.join('\n') + '\n')
-  }
+  if (!authored) fs.writeFileSync(landing, '---\ntitle: "Feed"\npagination: false\n---\n\n# Feed\n')
+  const root = '../'.repeat(parts.length + Number(index))
+  fs.appendFileSync(landing, `\n\nimport PublishedFeed from '${root}components/feed/PublishedFeed'\n\n<PublishedFeed />\n`)
 }
 
 // Card data for each feed entry, shared by the post feed and the JSON Feed.
@@ -450,46 +415,29 @@ async function post_cards(config, entries) {
 }
 
 function write_post_feed(config, cards) {
-  if (!config.feed?.cards) return
+  if (!config.feed?.path) return
   fs.writeFileSync(path.join(TARGET.public, 'post-feed.json'), JSON.stringify(cards) + '\n')
 
 }
 
-function remove_generated_browse_pages() {
-  for (const slug of ['browse', 'browse-pages']) {
-    const file = path.join(TARGET.pages, slug + '.mdx')
-    if (fs.existsSync(file)) fs.rmSync(file)
-  }
-  const meta = path.join(TARGET.pages, '_meta.json')
-  if (!fs.existsSync(meta)) return
-  write_meta(meta, Object.entries(JSON.parse(fs.readFileSync(meta, 'utf8')))
-    .filter(([slug]) => slug !== 'browse' && slug !== 'browse-pages'))
-}
-
-function write_browse_page(config) {
-  if (config.homepage_feed && !config.landing_page) {
-    remove_generated_browse_pages()
-    return '/'
-  }
+function write_browse_page() {
   let slug = 'browse'
   while (fs.existsSync(path.join(TARGET.pages, slug)) || fs.existsSync(path.join(TARGET.pages, slug + '.mdx'))) {
     slug += '-pages'
   }
-  const name = config.homepage_feed ? 'PageFeed' : 'Browse'
-  const module = config.homepage_feed ? 'feed/PageFeed' : 'Browse'
   fs.writeFileSync(path.join(TARGET.pages, slug + '.mdx'),
-    `---\ntitle: Pages\n---\n\nimport ${name} from '../components/${module}'\n\n# Pages\n\n<${name} />\n`)
+    `---\ntitle: Pages\n---\n\nimport Browse from '../components/Browse'\n\n# Pages\n\n<Browse />\n`)
   add_meta_entry(TARGET.pages, slug, { display: 'hidden', theme: { toc: false, pagination: false } })
   return '/' + slug
 }
 
-function write_landing_page(config, browse) {
+function write_landing_page(config) {
   if (!config.landing_page) return
   const route = path.join(TARGET.pages, ...config.landing_page.slice(1).split('/'))
   const file = [route + '.mdx', path.join(route, 'index.mdx')].find(candidate => fs.existsSync(candidate))
   if (!file) throw new Error(`mndsite.yaml: 'landing_page' points to an unpublished route '${config.landing_page}'`)
   const title = parse_fm(fs.readFileSync(file, 'utf8')).title || slug_to_title(path.basename(route))
-  write_redirect_index(TARGET.pages, '', title, config.landing_page + '/', { browse: config.homepage_feed ? browse : '' })
+  write_redirect_index(TARGET.pages, '', title, config.landing_page + '/', true)
   add_meta_entry(TARGET.pages, 'index', { display: 'hidden', theme: { toc: false, pagination: false } })
 }
 
@@ -554,13 +502,11 @@ async function generate(config) {
   const assets = copy_content_assets(src)
   if (assets.length) console.log(`  Copied _assets/ (${assets.length} file(s))`)
 
-  const workspace = config.dir || ROOT
-  const excluded = new Set(['drafts', ...(config.drafts || [])].map(file => path.resolve(workspace, file)))
-  const { pages, reading_order } = ingest_dir(src, TARGET.pages, '', excluded, config)
+  const { pages } = ingest_dir(src, TARGET.pages, '', config)
   const entries = feed_entries(pages, config.feed)
-  write_feed_page(config, pages, entries)
-  const browse = write_browse_page(config)
-  write_landing_page(config, browse)
+  write_feed_page(config, pages)
+  const browse = write_browse_page()
+  write_landing_page(config)
   pages.sort((a, b) => a.url.localeCompare(b.url))
   fs.mkdirSync(TARGET.public, { recursive: true })
   const readingPages = pages.filter(page => page.reading_cards)
@@ -583,10 +529,9 @@ async function generate(config) {
       delete page.reading_cards
     }
   }
-  const recent_posts = (config.feed?.cards || config.rss ? entries : []).slice(0, 3)
+  const recent_posts = (config.feed?.path || config.rss ? entries : []).slice(0, 3)
     .map(({ page }) => ({ href: page.url, name: page.name }))
-  const metadata = { browse, pages, ...(config.homepage_feed && { reading_order }),
-    ...(recent_posts.length && { recent_posts }) }
+  const metadata = { browse, pages, ...(recent_posts.length && { recent_posts }) }
   fs.writeFileSync(TARGET.meta, JSON.stringify(metadata, null, 2) + '\n')
   const search = Object.fromEntries(pages.map(page => {
     const raw = fs.readFileSync(path.join(src, page.source), 'utf8')
@@ -630,7 +575,7 @@ async function run(config) {
     await generate(config)
     fs.mkdirSync(live.public, { recursive: true })
     fs.mkdirSync(path.dirname(live.custom), { recursive: true })
-    for (const key of ['images', 'assets', 'custom', 'meta']) sync_output(TARGET[key], live[key])
+    for (const key of ['assets', 'custom', 'meta']) sync_output(TARGET[key], live[key])
     for (const name of ['assets', 'post-feed.json', 'search-index.json']) {
       sync_output(path.join(TARGET.public, name), path.join(live.public, name))
     }
@@ -653,13 +598,6 @@ module.exports = {
 
 
 async function ingest_local(content) {
-  if (!fs.existsSync(DEFAULT_CONFIG_PATH)) {
-    // Preserve direct ingest for local checkouts without a root YAML file.
-    const config = require('../site.config')
-    await run({ ...config, content: content ? path.resolve(content) : path.join(ROOT, 'docs') })
-    return
-  }
-
   const config = load_config(DEFAULT_CONFIG_PATH, { content })
   await run(config)
   write_site_config(config)

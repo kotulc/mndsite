@@ -2,7 +2,6 @@
 title: Renderer Architecture
 categories:
   - spec
-version: 0.3
 status: stable
 ---
 
@@ -54,5 +53,4 @@ The build tests cover config resolution, navigation, ingestion of prepared conte
 reading behavior. Build the standard docs site with the CLI before running
 `npm test` to include the export smoke tests.
 
-Earlier architecture proposals are kept in the [Archive](/archive). The
-[current specifications](/specifications/format#current-specs) cover individual contracts.
+The [current specifications](/specifications/format#current-specs) cover individual contracts.

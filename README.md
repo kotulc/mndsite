@@ -1,13 +1,12 @@
 # MndSite
 
-MndSite turns publication-ready Markdown and MDX into a portable static website.
-Point it at your content tree to build navigation, page metadata, search, and
-optional feeds. Publish the export using your own hosting workflow.
+MndSite turns a folder of Markdown or MDX into a static website with navigation,
+search, label filters, and optional feeds. Publish the exported folder on any
+static host.
 
-## Getting Started
+## Quick start
 
-Run these commands from the MndSite checkout. Use `node --version` to check for
-version 18.17 or later.
+Requires Node.js 18.17 or later.
 
 ```bash
 npm ci
@@ -15,76 +14,65 @@ node scripts/cli.js build --config mndsite.yaml
 npm run preview
 ```
 
-The checked-in config builds this repository's `docs/` into `dist/`. To build your
-own content, save a config beside it and pass that config to the same command. See
-[Getting Started](docs/getting-started.md).
+This builds the repository's `docs/` into `dist/`. For your own site, save the
+[starter config](site/assets/starter.yaml) as `mndsite.yaml` beside your content
+and pass it to the same command. [Getting Started](docs/getting-started.md)
+
+## Core rules
+
+| Rule | In practice |
+|---|---|
+| Folders are the site structure | URLs and navigation follow the content tree. `nav_order` only orders siblings. |
+| Frontmatter holds facts about one page | `title`, `description`, `date`, `status`, `tags`, `categories`, `related` |
+| Site config holds site-wide settings | `mndsite.yaml`: paths, navigation order, label types, display, feed selection, theme |
+| `status: draft` unpublishes a page | Remove it to publish; the URL never changes |
+| Dated pages can join the feed | A valid `date` plus a path under `feed.include` |
+| Labels are authored, never generated | No keyword extraction, tagging, or related-page scoring |
+| Releases live in the changelog | `MAJOR.MINOR` is the config contract; retired keys are ignored |
+
+Details: [About](docs/about.md#rules).
 
 ## Features
 
-- Navigation follows the Markdown folder tree and explicit `nav_order` entries.
-- **Pages** searches published text, headings, titles, and labels. Published pages can also be shown in reading order as cards.
-- Optional **reading cards** fold sections within articles and let search open matching headings directly.
-- A separate **Feed** page shows selected dated posts. The same selection can publish RSS and JSON Feed, with an optional OPML blogroll.
-- Four built-in themes, frontmatter facets, configurable page chrome, and optional custom components and assets adapt the site to the content.
+- Navigation, breadcrumbs, and per-page section links from the folder tree.
+- **Pages**: site-wide search and label filters with shareable URLs.
+- **Reading cards** that fold long articles into sections and open from search results.
+- **Feed** of dated posts, plus RSS, JSON Feed, and an optional OPML blogroll.
+- Four themes, configurable page chrome, and custom MDX components and assets.
+- One build command for local, container, and CI use.
 
-See the [feature overview](docs/features/overview.md) for the published guides.
+## Documentation
 
-## mndsite.yaml Reference
-
-Copy [the starter](site/assets/starter.yaml) as `mndsite.yaml` beside your content.
-
-```yaml
-title: My Project
-content: ./docs
-output: ./dist
-```
-
-Only `title` is required. The paths shown are defaults and resolve relative to the
-config file. The repository's [mndsite.yaml](mndsite.yaml) is the worked example.
-
-### CLI usage
-
-| Build flag | Purpose |
+| Guide | Covers |
 |---|---|
-| `--config <path>` | Required path to the site YAML |
-| `--content <path>` | Override the YAML content directory |
-| `--output <path>` | Override the YAML static export directory |
+| [Getting Started](docs/getting-started.md) | Install, build, and local development |
+| [Configuration](docs/configuration.md) | Every `mndsite.yaml` setting |
+| [Frontmatter](docs/frontmatter.md) | Every page-level key, including `status` |
+| [Publishing and versions](docs/features/publishing.md) | Drafts, the Feed, subscriptions, releases, and the changelog |
+| [Content Pipeline](docs/features/content-pipeline.md) | How folders become pages, navigation, and indexes |
+| [Deployment](docs/features/deployment.md) | Hosting, `BASE_PATH`, containers, and CI |
+| [Specifications](docs/specifications/format.md) | Contracts and the tests that verify them |
+| [CHANGELOG](CHANGELOG.md) | Changes and migrations by release |
 
-See [Configuration](docs/configuration.md) for settings, [updates and subscriptions](docs/configuration.md#updates-and-subscriptions)
-for feed selection and drafts, and [CHANGELOG.md](CHANGELOG.md) for migrations.
+## Commands
 
-## Local development
+| Command | Purpose |
+|---|---|
+| `node scripts/cli.js build --config <path> [--content <dir>] [--output <dir>]` | Full static build |
+| `npm run ingest` | Regenerate pages from the repository's `mndsite.yaml` |
+| `npm run dev` | Development server (run `ingest` first) |
+| `npm run watch [-- --config <path>]` | Re-ingest on save |
+| `npm test` | Tests; build the docs first, since the smoke tests read `dist/` |
 
-Run `npm run ingest` before starting `npm run dev` to generate pages and metadata.
-In a separate terminal, run `npm run watch` to keep them current. For another site config, use
-`npm run watch -- --config <path>`. The watch command also performs an initial ingest.
-
-Use the CLI for a fresh export. `npm run build` exports the generated pages.
-Run `npm test` after building the standard docs export because the smoke tests read `dist/`.
-
-
-## Container build
-
-Run from the directory containing your config and content.
+## Container and publishing
 
 ```bash
 docker run --rm -v "${PWD}:/workspace" ghcr.io/kotulc/mndsite:latest \
   build --config /workspace/mndsite.yaml
 ```
 
-In PowerShell, put the command on one line or use a backtick for continuation.
-Use `docker build -t mndsite .` in the renderer checkout to build the image locally.
-Keep the configured output under the mounted workspace so the export is available on the host.
+- The deploy workflow builds the docs on pushes to `main` and uploads `dist/` to the static host.
+- Pushing a `v*` tag publishes the container image as that tag and `latest`.
+- For a subpath host, set `BASE_PATH` (for example `/mndsite`) and include it in `rss.site_url`.
 
-## Publishing the site
-
-The included workflow builds the docs on pushes to `main` and on manual runs.
-It uploads `dist/` to the configured static host and also publishes a `latest` container image.
-For a project subpath, set the build environment variable `BASE_PATH` to that path,
-such as `/mndsite`. Include the same subpath in `rss.site_url` if publishing feeds.
-The [deployment guide](docs/features/deployment.md) covers setup and CI examples.
-
-## Publishing the container image
-
-The separate tag workflow publishes both the `v*` tag and `latest` to GHCR for
-the repository. See [Container publishing](docs/features/deployment.md#publishing-the-image).
+See [Deployment](docs/features/deployment.md).

@@ -9,11 +9,10 @@ reading_cards_depth: 3
 related:
   - title: Styling
     url: /features/styling
-  - title: Metadata Display
-    url: /features/metadata
+  - title: Frontmatter
+    url: /frontmatter
   - title: Configuration
     url: /configuration
-version: 0.3
 status: stable
 ---
 
@@ -35,7 +34,7 @@ Built-in components live under `components/` and use settings from `mndsite.yaml
 | `PageContents` | `PageContents.jsx` | Desktop sidebar and inline panel (`display.toc`) |
 | `ReadingArticle` | `ReadingArticle.jsx` | Optional section cards with deep links |
 | `SiteSearch` | `SiteSearch.jsx` | Navbar search for Pages or the current Feed |
-| `PageFeed` / `PublishedFeed` | `feed/` | Reading-order page cards or selected dated posts |
+| `PublishedFeed` | `feed/` | Selected dated posts as cards |
 | `Chip` | `Chip.jsx` | Used by `TagList` — class `chip-{facetName}` |
 | `SiteFooter` | `SiteFooter.jsx` | Site-wide footer |
 | `GitHubLink` | `GitHubLink.jsx` | Navbar — `display.navbar` includes `github` |
@@ -48,7 +47,7 @@ Built-in components live under `components/` and use settings from `mndsite.yaml
 
 ### Breadcrumbs
 
-The trail starts with the configured site title and ends with the current page label. On a nested page it reads, for example, **mndsite / Features / Metadata Display**. The site and ancestor sections are links. Set `display.crumbs: false` to hide the trail.
+The trail starts with the configured site title and ends with the current page label. On a nested page it reads, for example, **MndSite / Features / Components**. The site and ancestor sections are links. Set `display.crumbs: false` to hide the trail.
 
 ### PageHeader
 
@@ -124,6 +123,5 @@ from `site-meta.json` in `theme.config.jsx`.
 
 ### Search and feed components
 
-`Browse` renders compact site-wide results. `PageFeed` uses reading-order cards for
-the same discovery experience. `PublishedFeed` renders selected dated posts using
-the shared feed-card styles. [Pages and Browse](/configuration#pages) · [Feed selection](/specifications/pipeline/dir-feed)
+`Browse` renders compact site-wide results. `PublishedFeed` renders selected dated posts using
+the shared feed-card styles. [Pages and search](/configuration#pages-and-search) · [Publishing](/features/publishing#feed)

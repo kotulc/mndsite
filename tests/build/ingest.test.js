@@ -124,8 +124,8 @@ describe('pages output ordering', () => {
     const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), 'updates', '_meta.json'), 'utf8'))
     const cards = JSON.parse(fs.readFileSync(path.join(root, 'public', 'post-feed.json'), 'utf8'))
     expect(Object.keys(meta).filter(slug => slug !== 'index'))
-      .toEqual(['publishing-with-trendly', 'simplification', 'welcome'])
-    expect(cards.map(card => card.href)).toEqual(['/updates/publishing-with-trendly', '/updates/welcome'])
+      .toEqual(['publishing-updates', 'welcome'])
+    expect(cards.map(card => card.href)).toEqual(['/updates/publishing-updates', '/updates/welcome'])
     const nav = JSON.parse(fs.readFileSync(path.join(pages_dir(), '_meta.json'), 'utf8'))
     expect(nav.updates).toBe('Updates')
   })
@@ -138,20 +138,11 @@ describe('pages output ordering', () => {
     expect(fs.readFileSync(path.join(pages_dir(), 'features', 'index.mdx'), 'utf8')).toContain('<AutoRedirect')
   })
 
-  test('the configured landing opens About and the Pages feed moves to Browse', () => {
+  test('the configured landing opens About and Pages renders at Browse', () => {
     const site = JSON.parse(fs.readFileSync(path.join(root, 'public/site-meta.json'), 'utf8'))
     expect(site.browse).toBe('/browse')
-    expect(fs.readFileSync(path.join(pages_dir(), 'browse.mdx'), 'utf8')).toContain('<PageFeed />')
+    expect(fs.readFileSync(path.join(pages_dir(), 'browse.mdx'), 'utf8')).toContain('<Browse />')
     expect(fs.readFileSync(path.join(pages_dir(), 'index.mdx'), 'utf8')).toContain('<AutoRedirect to="/about/"')
-  })
-
-  test('homepage reading order follows root, nested, and Updates navigation', () => {
-    const { reading_order } = JSON.parse(fs.readFileSync(path.join(root, 'public', 'site-meta.json'), 'utf8'))
-    expect(reading_order.slice(0, 4)).toEqual(['/about', '/getting-started', '/configuration', '/archive'])
-    expect(reading_order.filter(url => url.startsWith('/features/')).slice(0, 3))
-      .toEqual(['/features/overview', '/features/components', '/features/content-pipeline'])
-    expect(reading_order.filter(url => url.startsWith('/updates/')))
-      .toEqual(['/updates/publishing-with-trendly', '/updates/simplification', '/updates/welcome'])
   })
 })
 
@@ -167,7 +158,7 @@ test('reading card indexing uses rendered heading IDs and honors page overrides'
   fs.writeFileSync(path.join(content, 'plain.md'), '---\nreading_cards: false\n---\n\n# Plain\n\n## Stays visible\n')
   fs.writeFileSync(path.join(content, 'default.md'), '# Default\n\n## Card\n\n### Inline\n\nInline prose.\n')
   fs.writeFileSync(path.join(content, 'summary.md'), '---\nreading_cards:\n  card: A short preview\n---\n\n# Summary\n\n## Card\n')
-  const config = { ...load_config(ROOT_CFG), content, root: destination, feed: null, homepage_feed: false, landing_page: '' }
+  const config = { ...load_config(ROOT_CFG), content, root: destination, feed: null, landing_page: '' }
   // Start without a live pages/ directory, as on the deployment runner.
   execFileSync(process.execPath, [
     '-e', "require(process.argv[1]).run(JSON.parse(require('node:fs').readFileSync(0, 'utf8')))",
@@ -213,7 +204,7 @@ describe('site meta output', () => {
     const page = load().pages.find(p => p.url === '/configuration')
     expect(page).toMatchObject({ slug: 'configuration' })
     expect(page.metrics.word_count).toBeGreaterThan(0)
-    expect(page.sections.map(s => s.name)).toContain('Fields')
+    expect(page.sections.map(s => s.name)).toContain('Settings')
     expect(Array.isArray(page.links)).toBe(true)
     expect(Array.isArray(page.related)).toBe(true)
     expect(page.facets).toMatchObject({ categories: expect.any(Array) })

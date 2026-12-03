@@ -112,9 +112,6 @@ html:is([data-theme="neo"], [data-theme="modern"]) .mnd-feed {
 .mnd-feed-meta { display: flex; flex-wrap: wrap; gap: .35rem .55rem; align-items: baseline; min-width: 0; color: var(--feed-muted); font-size: .8125rem; }
 .mnd-feed-info > .mnd-feed-meta { flex-wrap: nowrap; color: var(--feed-secondary); font-size: .75rem; line-height: 1.35; }
 .mnd-feed-search-excerpt { color: var(--feed-muted); font-size: .8125rem; line-height: 1.4; overflow-wrap: anywhere; }
-.page-feed {
-  --navbar-height: var(--nextra-navbar-height);
-}
 .reading-article .reading-card-list {
   margin: 0;
 }
