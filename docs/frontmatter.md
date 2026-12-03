@@ -1,0 +1,92 @@
+---
+title: Frontmatter
+description: Every page-level key MndSite reads, and where each one appears on the site
+categories:
+  - reference
+tags:
+  - frontmatter
+  - facets
+related:
+  - title: Configuration
+    url: /configuration
+  - title: Publishing and versions
+    url: /features/publishing
+  - title: Metadata Contract
+    url: /specifications/metadata
+status: stable
+---
+
+# Frontmatter
+
+Frontmatter holds facts about one page. MndSite reads the keys below. Any other key
+is kept on the page for custom MDX components and otherwise ignored.
+[Core rules](/about#rules)
+
+```yaml
+---
+title: My Post
+description: A one-line summary for the sidebar, cards, and search.
+date: 2026-01-15
+status: stable
+categories: [guide]
+tags: [yaml, markdown]
+reading_time: 4
+related:
+  - title: Configuration
+    url: /configuration
+---
+```
+
+## Keys [#keys]
+
+| Key | Type | Effect |
+|---|---|---|
+| `title` | text | Page title, navigation label, and browser title. Falls back to the file name, or the folder name for an `index` page. |
+| `description` (or `desc`) | text | Summary in the sidebar, cards, search results, and `<meta name="description">` |
+| `date` | `YYYY-MM-DD` | Publication date under the title. Required for the [Feed](/features/publishing#feed). |
+| `status` | text | Status chip. `draft` unpublishes the page; see [Status](#status). |
+| `tags`, `categories` | list | Label chips and Pages filters. Tags are lowercased and normalized. |
+| `reading_time` | number | Minutes shown under the title. Shown only when supplied. |
+| `related` | list | **Related Pages** in the sidebar: `{ title, url }` entries or bare URLs |
+| `reading_cards` | `false` or map | `false` shows the whole article. A map of heading anchor → preview text adds card previews. |
+| `reading_cards_depth` | `2` or `3` | Fold `##` sections (2) or also `###` subsections (3). [Reading cards](/configuration#reading-cards) |
+| `site`, `sources`, `cover` | text / list / map | Feed card source label, cited sources and media, and cover image. See [Feed cards](/features/publishing#feed-cards). |
+
+Site config can map these fields to other keys and declare more label types
+(facets). [Frontmatter mappings](/configuration#frontmatter-mappings)
+
+## Status [#status]
+
+`status` is both a label and the publication switch.
+
+| Value | Meaning |
+|---|---|
+| `draft` | Unpublished. Left out of pages, navigation, search, Feed, RSS, and JSON Feed. |
+| `preview` | Published, marked as early or incomplete |
+| `stable` | Published and current |
+| `deprecated` | Published, kept for reference |
+
+- Only `draft` changes the build; other values are labels you can filter by.
+- Publish by removing `status: draft` (or changing it). The URL and feed ID stay the same.
+- A folder whose pages are all drafts disappears from navigation until one is published.
+- Draft files still live in the repository. Keep private material out of public repositories.
+
+## Where values appear [#where-values-appear]
+
+| Place | Shows | Controlled by |
+|---|---|---|
+| Breadcrumbs | Section and page titles | `display.crumbs` |
+| Under the title | Date, reading time, label chips | `display.header` |
+| Right sidebar | Description, page sections, Related Pages, Related Links, Recent Posts | `display.toc` |
+| Pages listing | Title, description or excerpt, label chips | Search and label filters |
+| Feed card | Title, date, description, source, media, chips | `feed.include` |
+
+Label chips link to matching pages in the Pages listing.
+
+## Rules [#rules]
+
+- **Supplied, not generated.** MndSite never infers tags, categories, descriptions, or related pages.
+- **Absent is fine.** A page without a key simply omits that element.
+- **Links in the body** feed the Related lists: internal links join Related Pages, and external links join Related Links.
+- **Word count** is computed from the body; reading time is shown only when supplied.
+- **Versions** are not page frontmatter. Record releases in the changelog. [Versions and releases](/features/publishing#versions-and-releases)

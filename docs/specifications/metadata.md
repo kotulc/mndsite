@@ -2,7 +2,6 @@
 title: Metadata Contract
 categories:
   - spec
-version: 0.3
 status: stable
 ---
 
@@ -13,7 +12,7 @@ reading-card links, and feed cards. It explains which values come from frontmatt
 and which the renderer extracts from the page body.
 
 `public/site-meta.json` contains a flat page list and the generated Pages route.
-When page cards are enabled, it also carries `reading_order`. A site with a
+A site with a
 configured post feed or subscriptions may include up to three `recent_posts`.
 The page list is sorted by route. The reading order follows navigation.
 
@@ -33,7 +32,7 @@ files carry searchable body text and post cards. [Renderer Architecture](/specif
       "desc": "Optional summary from frontmatter",
       "excerpt": "First available paragraph of the article.",
       "metrics": { "word_count": 1200, "reading_time": 6 },
-      "links": ["/features/metadata"],
+      "links": ["/frontmatter"],
       "related": [
         { "name": "Getting Started", "url": "/getting-started" }
       ],

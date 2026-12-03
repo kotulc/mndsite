@@ -5,14 +5,12 @@ categories:
 tags:
   - static-hosting
   - containers
-readability: 80
 reading_cards_depth: 3
 related:
   - title: Configuration
     url: /configuration
   - title: Content Pipeline
     url: /features/content-pipeline
-version: 0.3
 status: stable
 ---
 
@@ -50,8 +48,8 @@ if your workspace uses a separate prepared directory.
 The included [workflow](https://github.com/kotulc/mndsite/blob/main/.github/workflows/deploy.yml)
 runs on pushes to `main` and can also be run manually. It installs dependencies,
 runs the CLI, verifies the standard docs export with smoke tests, and uploads
-`dist/`. Separate jobs deploy that artifact and publish the container's
-`latest` tag.
+`dist/`. A separate job deploys that artifact. Container images are published
+only from tags.
 
 ### One-time setup
 
@@ -90,7 +88,6 @@ Keep the output directory under the mount to retrieve it on the host. Use
 
 The tag workflow builds and pushes `ghcr.io/<owner>/<repository>:<tag>` and
 `ghcr.io/<owner>/<repository>:latest` when a `v*` Git tag is pushed.
-The included Pages workflow also publishes `ghcr.io/<owner>/mndsite:latest`.
 
 ## Local build
 

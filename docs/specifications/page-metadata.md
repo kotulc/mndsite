@@ -2,7 +2,6 @@
 title: Page Metadata
 categories:
   - spec
-version: 0.3
 status: stable
 ---
 

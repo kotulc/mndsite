@@ -62,7 +62,7 @@ function bg_rules(selector, value) {
 
 
 function chip_rules(groups) {
-  /** One chip color pair per frontmatter field key, from its group or versioning hue. */
+  /** One chip color pair per frontmatter field key, from its facet hue. */
   const pair = (name, hue) =>
     `.chip-${name}{background:hsl(${hue} 70% 92%);color:hsl(${hue} 55% 32%)}` +
     `:is(html[class~="dark"]) .chip-${name}` +
@@ -150,10 +150,9 @@ export default {
   },
   footer: { component: SiteFooterLayout },
   useNextSeoProps() {
-    const { pathname } = useRouter()
     const meta = use_page_meta()
     return {
-      titleTemplate: pathname === siteMeta.browse && siteConfig.homepage_feed ? '%s' : `%s – ${siteConfig.title}`,
+      titleTemplate: `%s – ${siteConfig.title}`,
       description: meta.desc || siteConfig.description || undefined,
     }
   },

@@ -1,32 +1,31 @@
 ---
 title: Overview
+description: A map of MndSite's features and where each is documented
 categories:
   - features
 tags:
   - overview
 related:
-  - title: Content Pipeline
-    url: /features/content-pipeline
-  - title: Metadata Display
-    url: /features/metadata
-  - title: Styling
-    url: /features/styling
-  - title: Deployment
-    url: /features/deployment
-version: 0.3
+  - title: About
+    url: /about
+  - title: Configuration
+    url: /configuration
 status: stable
 ---
 
 # Features
 
-MndSite renders a prepared Markdown or MDX tree into a portable static site. Authors
-control the folder structure and supply frontmatter. MndSite provides navigation,
-page chrome, discovery, and publishing outputs.
+MndSite renders a Markdown or MDX folder into a static site. You control the folders
+and frontmatter; MndSite provides navigation, page chrome, discovery, and publishing.
+[Core rules](/about#rules)
 
-- [Content Pipeline](/features/content-pipeline) explains the Markdown handoff, asset handling, and generated files.
-- [Metadata Display](/features/metadata) covers page titles, labels, section links, and related content.
-- [Components](/features/components) describes page chrome, reading cards, and custom MDX widgets.
-- [Styling](/features/styling) covers built-in themes, CSS variables, and layout.
-- [Pages and Browse](/configuration#pages) explains full-text search, label filters, and reading-order cards.
-- [Updates and subscriptions](/configuration#updates-and-subscriptions) covers the post feed, drafts, RSS, JSON Feed, and OPML.
-- [Deployment](/features/deployment) covers local export, containers, CI, and static hosting.
+| Feature | What it does | Guide |
+|---|---|---|
+| Content pipeline | Mirrors the folder tree into pages, copies `_assets/`, builds navigation and indexes | [Content Pipeline](/features/content-pipeline) |
+| Page metadata | Titles, dates, label chips, page sections, and related links from frontmatter | [Frontmatter](/frontmatter) |
+| Pages and search | Site-wide search, label filters, and shareable result URLs | [Pages and search](/configuration#pages-and-search) |
+| Reading cards | Folds long articles into sections that open from links and search | [Reading cards](/configuration#reading-cards) |
+| Publishing | Draft and publish pages, the Feed, RSS, JSON Feed, OPML, and release notes | [Publishing and versions](/features/publishing) |
+| Components | Built-in page chrome and your own MDX components | [Components](/features/components) |
+| Styling | Four themes, accent palettes, fonts, and CSS variables | [Styling](/features/styling) |
+| Deployment | Local, container, and CI builds for any static host | [Deployment](/features/deployment) |

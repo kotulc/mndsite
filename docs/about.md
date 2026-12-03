@@ -1,75 +1,57 @@
 ---
 title: About
-description: How mndsite turns publication-ready Markdown into static pages, search, and feeds
+description: What MndSite does and the rules it follows when turning Markdown into a static site
 categories:
   - reference
 tags:
   - overview
-  - pipeline
+  - rules
 related:
   - title: Getting Started
     url: /getting-started
-  - title: Content Pipeline
-    url: /features/content-pipeline
-version: 0.3
+  - title: Frontmatter
+    url: /frontmatter
 status: stable
 ---
 
-# About mndsite
+# About MndSite
 
-A portable static site renderer for publication-ready Markdown and MDX. Give MndSite
-a content directory and `mndsite.yaml`. It mirrors the published pages, copies assets,
-and builds navigation, search, and optional feeds into a static export.
+MndSite turns a folder of Markdown or MDX into a static website with navigation,
+search, labels, and optional feeds. Give it a content folder and an `mndsite.yaml`,
+then publish the exported folder on any static host.
 
-![Build pipeline. Resolve site settings, ingest Markdown and assets, index pages, prepare optional feeds, and export the static site.](images/pipeline.svg)
+![Build pipeline. Resolve site settings, ingest Markdown and assets, index pages, prepare optional feeds, and export the static site.](./_assets/pipeline.svg)
 
+## Core rules [#rules]
 
-## Purpose
+These rules hold for every site. The rest of the documentation builds on them.
 
-Keep pages, frontmatter, and assets together in an ordinary content tree. Mndsite
-mirrors that tree into a navigable website with page
-metadata, search, and optional subscriptions. The CLI and container image produce the
-same static export, with `dist/` as the default output directory.
+| # | Rule | In practice |
+|---|---|---|
+| 1 | **Folders are the site structure** | Each folder is a section and each file is a page. URLs and navigation follow the tree; MndSite never moves, renames, or regroups pages. `nav_order` only orders siblings. |
+| 2 | **Frontmatter holds facts about one page** | Title, description, date, status, tags, categories, and related links live in the page's own frontmatter. [Frontmatter](/frontmatter) |
+| 3 | **Site config holds site-wide settings** | `mndsite.yaml` sets how frontmatter is read and shown, navigation order, feed selection, theme, and paths. It never stores per-page facts. [Configuration](/configuration) |
+| 4 | **`status: draft` unpublishes a page** | Drafts are left out of pages, navigation, search, and feeds. Remove the line to publish; the URL stays the same. |
+| 5 | **Dated pages can join the feed** | A page appears in the Feed, RSS, and JSON Feed when it has a valid `date` and sits under `feed.include`. |
+| 6 | **Labels are authored, never generated** | MndSite renders the tags, categories, and related links you write. It does not infer, score, or invent them. |
+| 7 | **Links and assets are final** | Write links to final routes. Put shared files in the content-root `_assets/` folder. |
+| 8 | **Releases are recorded in the changelog** | A release's `MAJOR.MINOR` is the config contract. Unknown or retired keys are ignored. [Publishing and versions](/features/publishing#versions-and-releases) |
 
+## What you get [#features]
 
-## Publishing updates
-
-Write dated posts alongside the rest of your content. Choose what to include in
-the public [Feed](/updates), RSS, and JSON Feed through the same site config.
-[Updates and subscriptions](/configuration#updates-and-subscriptions)
+- **Navigation** from the folder tree, with breadcrumbs and per-page section links.
+- **Pages**: site-wide search and label filters with shareable URLs. [Pages and search](/configuration#pages-and-search)
+- **Reading cards** that fold long articles into sections and open from search results. [Reading cards](/configuration#reading-cards)
+- **A Feed** of dated posts, plus RSS, JSON Feed, and an optional OPML blogroll. [Publishing](/features/publishing)
+- **Four themes** (Dark, Light, Modern, Neo), configurable page chrome, and custom MDX components. [Styling](/features/styling)
+- **One build command** for local, container, and CI use. [Deployment](/features/deployment)
 
 ## Deployment flow [#pipeline-split]
 
-Choose where the site will be served before running the production build. If it will
-live at a subpath, set `BASE_PATH` during the build. For subscriptions, set
-`rss.site_url` to the full public site URL, including any subpath.
+Decide where the site will be served before building. For a subpath, set
+`BASE_PATH`. For subscriptions, set `rss.site_url` to the full public URL.
 
-![Deployment pipeline. Choose the public URL, run the production build, upload the output directory, and serve pages, assets, and feeds.](images/deployment.svg)
+![Deployment pipeline. Choose the public URL, run the production build, upload the output directory, and serve pages, assets, and feeds.](./_assets/deployment.svg)
 
-Upload the complete output directory, `dist/` by default. Your static host serves
-the exported pages and assets. Feed readers fetch the subscription files from the
-same site. [Deployment guide](/features/deployment)
-
-
-## How It Works
-
-Set `content` in `mndsite.yaml`, then run `node scripts/cli.js build --config mndsite.yaml`
-from the renderer checkout. Ingest uses the source tree and `nav_order` for navigation,
-and reads frontmatter for titles, descriptions, labels, and publication dates.
-The export also includes a text index so readers can find matching headings and open
-their reading cards. [Content Pipeline](/features/content-pipeline) · [Getting Started](/getting-started)
-
-
-## Features
-
-- **Find pages** by text or frontmatter labels. Share a search or filter using its URL. [Pages and Browse](/configuration#pages)
-- **Read in sections** with optional collapsible cards, stable heading links, and a hint to continue to the next card. [Reading cards](/configuration#reading-cards)
-- **Publish updates** as post cards, RSS, and JSON Feed. Recommend other feeds through an optional OPML blogroll. [Updates and subscriptions](/configuration#updates-and-subscriptions)
-- **Adapt the site** with display settings, four themes, and optional custom components and assets. [Configuration](/configuration)
-
-## Roadmap
-
-The direction is to make long documents easier to explore while keeping full
-articles, heading links, and the source tree intact. Reading cards and section
-search already follow that model. Future experiments can explore showing selected
-sections in discovery while leaving content preparation and hosting to the author.
+Upload the whole output folder, `dist/` by default. Feed readers fetch the
+subscription files from the same site. [Deployment](/features/deployment)

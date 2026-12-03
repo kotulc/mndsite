@@ -1,87 +1,85 @@
 ---
 title: Content Pipeline
+description: How MndSite turns a folder of Markdown into pages, navigation, and indexes
 categories:
   - features
 tags:
   - ingest
   - routing
-readability: 72
-steps: 7
 related:
-  - title: Metadata Display
-    url: /features/metadata
+  - title: Frontmatter
+    url: /frontmatter
   - title: Getting Started
     url: /getting-started
-  - title: Configuration
-    url: /configuration
-version: 0.3
+  - title: Ingest Pipeline
+    url: /specifications/pipeline/ingest-pipeline
 status: stable
 reading_cards:
-  pipeline-workflow: Follow a Markdown tree through MndSite's static export.
-  running-ingest: Run ingest against the default docs directory or build from a project config.
-  what-ingest-does: See how ingest mirrors pages, copies assets, and generates navigation and metadata.
-  source-layout-rules: Lay out Markdown and assets so the generated routes follow your directory tree.
+  pipeline-workflow: Follow a Markdown folder through MndSite's static export.
+  running-ingest: Run ingest on its own or as part of a full build.
+  what-ingest-does: See how ingest mirrors pages, copies assets, and writes navigation and indexes.
+  source-layout-rules: Lay out pages and assets so routes follow your folders.
   cross-project-contract: See how the build tests verify the content contract.
 ---
 
 # Content Pipeline
 
-MndSite mirrors a publication-ready Markdown or MDX tree into the generated pages, collects
-metadata for the renderer, and produces static files. The folder structure and supplied frontmatter define the published site.
+MndSite reads a folder of Markdown or MDX, mirrors it into generated pages, and
+exports a static site. Your folder structure is the site structure.
 
 ## Pipeline workflow [#pipeline-workflow]
 
 ```text
-Markdown / MDX and assets + mndsite.yaml → ingest → static export
+Markdown / MDX + _assets/ + mndsite.yaml → ingest → static export
 ```
 
-### Content preparation
+### You provide
 
-Organize files in the order and folders you want to publish. Supply frontmatter
-and point internal links at their final routes. Put shared assets under
-`_assets/` at the content root. [Getting Started](/getting-started)
+- Pages in the folders where they should appear, with frontmatter.
+- Shared files in the content-root `_assets/` folder.
+- Internal links written to final routes, such as `/features/publishing`.
 
 ### mndsite owns
 
-MndSite adapts Markdown to MDX, preserves the supplied folder structure, and derives
-navigation from the tree and `nav_order`. It presents author-supplied frontmatter,
-builds a text search index, and writes optional feeds from published content.
-Page organization, labels, and link destinations come from the supplied content.
+- Converting Markdown to MDX without changing routes or headings.
+- Navigation from the tree and `nav_order`.
+- Page chrome from frontmatter, search indexes, and optional feeds.
 
 ## Running ingest [#running-ingest]
 
-Direct ingest reads the checkout's `mndsite.yaml`. Without that YAML, direct ingest
-can use the generated `site.config.js` and the default `docs/` directory.
-
-```bash
-npm run ingest
-npm run ingest -- path/to/prepared
-```
-
-The CLI loads an explicit config and runs ingest before the production export. Use
-the same entry point for local builds, containers, or CI.
+The CLI runs ingest and then the static export. Use it for local, container, and CI builds.
 
 ```bash
 node scripts/cli.js build --config mndsite.yaml
 ```
 
+For development, ingest alone regenerates pages from the repository's `mndsite.yaml`.
+Pass a folder to override `content`.
+
+```bash
+npm run ingest
+npm run ingest -- path/to/content
+```
+
 ## What ingest does [#what-ingest-does]
 
-1. **Mirrors pages.** Markdown becomes MDX and existing MDX is kept. Files named `home` or `index` become the directory's `index.mdx`. The renderer adapts the emitted title where needed and carries other frontmatter through for MDX and components.
-2. **Copies assets.** The content-root `_assets/` tree becomes `public/_assets/`. Supported relative Markdown references to that tree are rewritten. SVG images get a base-path-aware image tag, and inline SVG braces are escaped for MDX. Legacy `images/` folders are copied to `public/images/<relative-path>/` and adjacent Markdown image paths are rewritten.
-3. **Generates navigation and routes.** Per-directory `_meta.json` files pin `nav_order` slugs first, then sort remaining siblings alphabetically. Generated directory redirects, the configured landing page, and the Pages and Feed listings follow their respective settings.
-4. **Builds indexes and subscriptions.** `site-meta.json` contains page information for browsing and display. `search-index.json` contains searchable prose and reading-card anchors. A configured Feed page uses `post-feed.json`. Subscription settings can add `rss.xml`, `feed.json`, and `feeds.opml`.
-5. **Syncs extensions.** Configure `components` or `assets` to copy them to `components/custom/` or `public/assets/`.
+1. **Mirrors pages.** `.md` becomes `.mdx`; `index` and `home` files become the folder's landing page. Frontmatter is kept for components.
+2. **Skips drafts.** Pages with `status: draft` are not built. A folder with only drafts is left out of navigation.
+3. **Copies assets.** `_assets/` becomes `public/_assets/`, and relative references to it are rewritten. SVG images get a base-path-aware image tag.
+4. **Writes navigation.** Each folder gets a `_meta.json`: an `index` page first, then `nav_order` slugs, then the rest alphabetically. A folder without an `index` page redirects to its first child.
+5. **Writes indexes.** `site-meta.json` (page records), `search-index.json` (searchable text and reading-card anchors), and, when configured, `post-feed.json`, `rss.xml`, `feed.json`, and `feeds.opml`.
+6. **Syncs extensions.** The `components` and `assets` folders are copied to `components/custom/` and `public/assets/`.
 
 ## Source layout rules [#source-layout-rules]
 
-- The configured content directory is the route root. An authored index takes precedence over the default directory redirect. A site using `landing_page` must leave the root index to the renderer.
-- Use URL links for files served from `_assets/`. MDX module imports resolve through the module graph. Ingest warns on imports from `_assets/` and on remaining Markdown links ending in `.md` or `.mdx`.
-- Paths listed under `drafts` are excluded from published pages and indexes. Keep draft-only assets outside published asset directories because asset trees are copied independently.
-- Reading cards retain compiled heading anchors. Supply short previews in the page's `reading_cards` map when useful. [Reading cards](/configuration#reading-cards)
+- The `content` folder is the site root. With `landing_page` set, the root must not have its own `index` page.
+- Link to `_assets/` files by URL. Ingest warns on MDX imports from `_assets/` and on links that end in `.md` or `.mdx`.
+- Only content-root `_assets/` is copied. Other non-Markdown files are ignored.
+- Asset files are copied whether or not the pages that use them are drafts.
 
 ## Prepared content contract [#cross-project-contract]
 
-The input is an ordinary Markdown or MDX directory with optional `_assets/` and
-a site config. Build tests verify nested route preservation, asset copying,
-navigation order, and metadata from supplied frontmatter.
+The input is an ordinary Markdown or MDX folder with an optional `_assets/` and a
+site config. Build tests check that nested routes, assets, navigation order, drafts,
+and frontmatter metadata come through as supplied.
+[Ingest Pipeline spec](/specifications/pipeline/ingest-pipeline)

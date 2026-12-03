@@ -8,11 +8,10 @@ tags:
 related:
   - title: Features Overview
     url: /features
-  - title: Metadata Display
-    url: /features/metadata
+  - title: Components
+    url: /features/components
   - title: Configuration
     url: /configuration
-version: 0.3
 status: stable
 ---
 

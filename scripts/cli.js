@@ -2,6 +2,7 @@
  * mndsite CLI — entry point for the Docker container.
  * Usage: node scripts/cli.js build --config <path> [--content <path>] [--output <path>]
  */
+const fs                 = require('fs')
 const path               = require('path')
 const { spawnSync }      = require('child_process')
 const { load_config, write_site_config } = require('./config')
@@ -41,6 +42,10 @@ async function cmd_build(flags) {
 
   await ingest.run(config)
   write_site_config(config)
+
+  // Ingest keeps unchanged page mtimes for the dev server; a stale production cache would
+  // then reuse old compiled pages and their sidebar. Development uses .next-dev instead.
+  fs.rmSync(path.join(ROOT, '.next'), { recursive: true, force: true })
 
   const result = spawnSync('npm', ['run', 'build'], {
     cwd:   ROOT,

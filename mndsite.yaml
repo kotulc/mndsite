@@ -10,17 +10,13 @@ repo_url: https://github.com/kotulc/mndsite
 # Build input and output paths are relative to this file.
 content: ./docs
 output: ./dist
-drafts:
-  - docs/updates/plans.md
-  - docs/updates/roadmap.md
 
 # Navigation and discovery. Author nav_order here or supply it in upstream YAML.
 nav_order:
-  "": [about, getting-started, configuration]
-  features: [overview, components]
+  "": [about, getting-started, configuration, frontmatter]
+  features: [overview, content-pipeline, publishing, components, styling, deployment]
   specifications: [format]
-landing_page: /about/
-homepage_feed: true  # Show all published pages as cards at Browse with this landing page.
+landing_page: /about/  # Route opened from /; use the feed path to open the Feed.
 
 # Updates and subscriptions. Feed and RSS share the same content-relative selection.
 feed:
@@ -30,25 +26,11 @@ rss:
   site_url: https://kotulc.github.io/mndsite/
 
 # Page metadata and display. Frontmatter supplies page labels and Browse filters.
+# Only overrides are listed; see the configuration guide for the default mappings.
 frontmatter:
-  title: title
-  description: [description, desc]
-  date: date
-  reading_time: reading_time
-  related: related
   facets:
-    categories:
-      key: categories
-      label: Topic
-      color: blue
-    tags:
-      key: tags
-      label: Tags
-      color: violet
-    status:
-      key: status
-      label: Status
-      color: amber
+    categories: { key: categories, label: Topic }
+    tags: { key: tags, label: Tags }
 
 display:
   crumbs: true
@@ -66,10 +48,6 @@ theme:
   navbar: background   # none, primary (theme tint), background (match page), or any CSS color
   footer: background   # pair with navbar for matching chrome
 footer: Powered by MndSite · MIT Licensed
-support:
-  enabled: true
-  title: Support this project
-  url: https://example.com/support
 related_links:
   - title: MndSite on GitHub
     url: https://github.com/kotulc/mndsite

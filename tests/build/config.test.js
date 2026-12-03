@@ -60,11 +60,11 @@ describe('load_config — theme resolution', () => {
 
 
 describe('load_config — default tokens', () => {
-  // Every optional key names its default (none/auto/default); all resolve to '' downstream.
-  const OPTIONAL = ['description', 'repo_url', 'feed_url', 'footer', 'components', 'assets']
+  // Every optional key names its default (none/default); all resolve to '' downstream.
+  const OPTIONAL = ['description', 'repo_url', 'footer', 'components', 'assets']
 
   test('test_defaults_carry_no_empty_strings', () => {
-    const blanks = Object.entries(DEFAULTS).filter(([k, v]) => (v === '' || v === null) && k !== 'versioning')
+    const blanks = Object.entries(DEFAULTS).filter(([k, v]) => v === '' || v === null)
     expect(blanks).toEqual([])
   })
 
@@ -81,9 +81,8 @@ describe('load_config — default tokens', () => {
   })
 
   test('test_set_values_survive_resolution', () => {
-    const cfg = load_config(write_yaml('title: t\nfooter: Made here\nfeed_url: updates\n'))
+    const cfg = load_config(write_yaml('title: t\nfooter: Made here\n'))
     expect(cfg.footer).toBe('Made here')
-    expect(cfg.feed_url).toBe('updates')
   })
 })
 
@@ -93,7 +92,7 @@ test('normalizes the configured landing route and rejects off-site destinations'
 })
 
 test('resolves YAML paths from the config directory and CLI overrides from the working directory', () => {
-  const config_path = write_yaml('title: t\ncontent: notes\noutput: export\nassets: media\ndrafts: [notes/draft.md]')
+  const config_path = write_yaml('title: t\ncontent: notes\noutput: export\nassets: media')
   expect(load_config(config_path)).toMatchObject({
     content: path.join(tmp, 'notes'),
     output: path.join(tmp, 'export'),
@@ -103,21 +102,12 @@ test('resolves YAML paths from the config directory and CLI overrides from the w
     content: path.resolve('other-docs'),
     output: path.resolve('other-export'),
     assets: path.join(tmp, 'media'),
-    drafts: ['notes/draft.md'],
   })
 })
 
-test('keeps legacy feed selection and only enables legacy cards when requested', () => {
-  const legacy = 'title: t\nfeed_url: /updates/\n'
-  const feed = { path: '/updates', include: ['updates/'] }
-  expect(load_config(write_yaml(legacy)).feed).toEqual({ ...feed, cards: false })
-  expect(load_config(write_yaml(legacy + 'expandable_feed: true')).feed).toEqual({ ...feed, cards: true })
-})
-
-test('uses the feed block when both current and legacy settings are present', () => {
-  const config_path = write_yaml('title: t\nfeed_url: old\nexpandable_feed: false\n' +
-    'feed:\n  path: /news/\n  include: [updates/, guide.md]\n')
-  expect(load_config(config_path).feed).toEqual({ path: '/news', include: ['updates/', 'guide.md'], cards: true })
+test('resolves the feed path and content-relative selection', () => {
+  const config_path = write_yaml('title: t\nfeed:\n  path: /news/\n  include: [updates/, guide.md]\n')
+  expect(load_config(config_path).feed).toEqual({ path: '/news', include: ['updates/', 'guide.md'] })
 })
 
 
@@ -128,12 +118,6 @@ describe('load_config — frontmatter', () => {
     expect(cfg.frontmatter.facets.categories.key).toEqual(['categories'])
     expect(cfg.frontmatter.facets.tags.key).toEqual(['tags'])
     expect(cfg.frontmatter.facets.status.key).toEqual(['status'])
-    expect(cfg.frontmatter.groups).toBeUndefined()
-  })
-
-  test('test_fields_rename_rejected', () => {
-    const p = write_yaml('title: t\nfields:\n  title: title\n')
-    expect(() => load_config(p)).toThrow(/renamed to 'frontmatter'/)
   })
 
   test('test_frontmatter_none_disables_mapping', () => {
@@ -227,34 +211,6 @@ frontmatter:
     expect(() => load_config(p)).toThrow(/frontmatter.facets.a requires a 'key'/)
   })
 
-  test('test_facet_field_rename_rejected', () => {
-    const p = write_yaml(`title: t
-frontmatter:
-  facets:
-    a: { field: a }
-`)
-    expect(() => load_config(p)).toThrow(/field was renamed to 'key'/)
-  })
-
-  test('test_facet_legacy_flags_rejected', () => {
-    const p = write_yaml(`title: t
-frontmatter:
-  facets:
-    a: { key: a, index: true }
-`)
-    expect(() => load_config(p)).toThrow(/index.*not supported/)
-  })
-
-  test('test_top_level_groups_rejected', () => {
-    const p = write_yaml('title: t\ngroups:\n  Tags: [tags]\n')
-    expect(() => load_config(p)).toThrow(/use frontmatter.facets/)
-  })
-
-  test('test_top_level_facets_rejected', () => {
-    const p = write_yaml('title: t\nfacets:\n  a: { key: a }\n')
-    expect(() => load_config(p)).toThrow(/belongs under frontmatter.facets/)
-  })
-
   test.each([
     ['color: nope', /unknown color/],
     ['sort: vibes',  /unknown frontmatter.facets.a.sort/],
@@ -270,28 +226,10 @@ frontmatter:
 })
 
 
-test('legacy edition field becomes a normal facet and sidebar groups are retired', () => {
-  const cfg = load_config(write_yaml(`title: t
-versioning: { key: edition, inherit: true, history: true }
-display: { sidebar: [pages, Versions], navbar: [feed], header: [edition] }
-frontmatter: { groups: { Versions: versioning } }
-`))
-  expect(cfg.frontmatter.facets.edition.key).toEqual(['edition'])
-  expect(cfg.versioning).toBeUndefined()
-  expect(cfg.display.sidebar).toBeUndefined()
-  expect(cfg.frontmatter.groups).toBeUndefined()
-  expect(cfg.display.navbar).toEqual(['browse', 'feed'])
-})
-
 describe('load_config — display lists', () => {
   test('test_display_defaults_applied', () => {
     const cfg = load_config(write_yaml('title: t'))
     expect(cfg.display).toMatchObject(DEFAULTS.display)
-  })
-
-  test('test_contents_list_is_rejected', () => {
-    expect(() => load_config(write_yaml('title: t\ndisplay:\n  contents: [description]\n')))
-      .toThrow(/display\.contents is no longer supported/)
   })
 
   test('test_crumbs_disabled', () => {
@@ -305,10 +243,9 @@ describe('load_config — display lists', () => {
 
   test('test_header_accepts_field_key', () => {
     const p = write_yaml(`title: t
-versioning: { key: version }
 frontmatter:
   facets:
-    tags: { key: tags }
+    edition: { key: version }
 display:
   header: [date, version]
 `)
@@ -350,13 +287,6 @@ describe('resolve_theme — preset tables', () => {
   )
 })
 
-
-test('retired source settings are dropped while the navbar repository URL is preserved', () => {
-  const cfg = load_config(write_yaml('title: t\nrepo_url: https://github.com/x/y\nedit: { branch: main }\ndisplay: { toc: [description, edit] }'))
-  expect(cfg.edit).toBeUndefined()
-  expect(cfg.display.toc).toEqual(['description'])
-  expect(cfg.repo_url).toBe('https://github.com/x/y')
-})
 
 test('related links preserve the configured titles, URLs, and order', () => {
   const cfg = load_config(write_yaml('title: t\nrelated_links:\n  - { title: Guide, url: /guide/ }\n  - { title: Forum, url: https://example.com/forum }'))
