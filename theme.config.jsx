@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import Breadcrumbs from './components/Breadcrumbs'
+import CardsView from './components/CardsView'
 import PageHeader from './components/PageHeader'
 import TagList from './components/TagList'
 import PageContents, { TocExtra, TocHeading } from './components/PageContents'
@@ -78,6 +79,9 @@ function chip_rules(groups) {
 
 const TOC_HAS_SECTIONS = siteConfig.display.toc.includes('sections')
 
+// Browse Pages opens the cards view when it is on, else the Browse page
+const BrowseLink = siteConfig.cards_view ? CardsView : Link
+
 
 const THEME_CSS = [
   siteConfig.theme.font_stack && `body{font-family:${siteConfig.theme.font_stack}}`,
@@ -131,14 +135,14 @@ export default {
       <div className="navbar-icons">
         {siteConfig.display.navbar.map(item => {
           if (item === 'browse') return (
-            <Link key={item} href={siteMeta.browse} className="icon-link browse-link" aria-label="Browse pages" title="Browse pages">
+            <BrowseLink key={item} href={siteMeta.browse} className="icon-link browse-link" aria-label="Browse pages" title="Browse pages">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7" rx="1.25" />
                 <rect x="14" y="3" width="7" height="7" rx="1.25" />
                 <rect x="3" y="14" width="7" height="7" rx="1.25" />
                 <rect x="14" y="14" width="7" height="7" rx="1.25" />
               </svg>
-            </Link>
+            </BrowseLink>
           )
           if (item === 'theme') return <ThemeToggle key={item} />
           if (item === 'feed') return <FeedLink key={item} />

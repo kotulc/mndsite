@@ -8,6 +8,7 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- Browse Pages opens the cards view: the whole site as cards, from folders to sections, moved through with the arrow keys, Enter and Esc. `cards_view: false` keeps the Pages listing. Ingest writes the deck to `public/cards.json`.
 - Browse published pages from the navbar or an article label. The listing combines text search with a tag or custom facet filter.
 - Retired sidebar groups, release inference, semantic version normalization, and tagged Git snapshots.
 - Added a configurable root landing page. Text search can open a matching article section by its heading anchor.

@@ -7,6 +7,7 @@
  * - Skips pages whose status is `draft`; folders left empty are dropped
  * - Preserves frontmatter on output pages; renderer metadata mirrors to site-meta.json
  * - Copies the content-root _assets/ tree to public/_assets/
+ * - With cards_view and the navbar's browse button, writes the site as a deck to public/cards.json
  * - Auto-generates _meta.json at each level; sort order: nav_order > alpha
  * - Generates missing landing pages and the root landing_page redirect
  *
@@ -541,6 +542,15 @@ async function generate(config) {
     return [page.url, cards ? { text, cards } : text]
   }))
   fs.writeFileSync(path.join(TARGET.public, 'search-index.json'), JSON.stringify(search) + '\n')
+  // The cards view opens from the navbar's Browse Pages button; without it there is no deck
+  if (config.cards_view && config.display.navbar.includes('browse')) {
+    // Its own process, as the reading-card index: its parser and highlighter are ES modules
+    const { title, nav_order } = config
+    const input = JSON.stringify({ pages, content: src, title, nav_order })
+    const deck = execFileSync(process.execPath, [path.join(__dirname, 'cards.mjs')],
+      { input, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    fs.writeFileSync(path.join(TARGET.public, 'cards.json'), deck)
+  }
   const cards = await post_cards(config, entries)
   write_post_feed(config, cards)
   write_rss(TARGET.public, entries, config, cards)
@@ -576,7 +586,7 @@ async function run(config) {
     fs.mkdirSync(live.public, { recursive: true })
     fs.mkdirSync(path.dirname(live.custom), { recursive: true })
     for (const key of ['assets', 'custom', 'meta']) sync_output(TARGET[key], live[key])
-    for (const name of ['assets', 'post-feed.json', 'search-index.json']) {
+    for (const name of ['assets', 'cards.json', 'post-feed.json', 'search-index.json']) {
       sync_output(path.join(TARGET.public, name), path.join(live.public, name))
     }
     if (config.rss) for (const name of SUBSCRIPTION_FILES) {

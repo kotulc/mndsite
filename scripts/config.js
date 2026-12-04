@@ -31,10 +31,12 @@ const FACET_DEFAULTS = {
 
 const DEFAULTS = {
   icon:           'none',
+  icon_mono:      false,
   description:    'none',
   repo_url:       'none',
   rss:            false,
   landing_page:   'none',
+  cards_view:     true,
   footer:         'default',
   theme:          { default: DEFAULT_THEME, color: 'default', typeset: 'sans', navbar: 'none', footer: 'none' },
   display: {
@@ -282,11 +284,13 @@ function load_config(yaml_path, { content, output } = {}) {
   }
   const icon = optional(cfg.icon)
   cfg.icon = icon ? '/' + icon.replace(/^\/+/, '') : ''
+  cfg.icon_mono = as_bool('icon_mono', raw.icon_mono, DEFAULTS.icon_mono)
   cfg.landing_page = resolve_landing_page(cfg.landing_page)
   cfg.rss = resolve_rss(raw.rss)
   cfg.support = resolve_support(raw.support)
   cfg.related_links = resolve_related_links(raw.related_links)
   cfg.feed = resolve_feed(raw.feed)
+  cfg.cards_view = as_bool('cards_view', raw.cards_view, DEFAULTS.cards_view)
   const readingCards = raw.reading_cards
   if (readingCards != null && readingCards !== false &&
     (typeof readingCards !== 'object' || ![2, 3].includes(readingCards.max_depth))) {
@@ -316,7 +320,9 @@ function load_config(yaml_path, { content, output } = {}) {
 function write_site_config(config, dest_dir) {
   const dir  = dest_dir || path.join(__dirname, '..')
   const keys = [
-    'title', 'icon', 'repo_url', 'feed', 'landing_page', 'rss', 'description', 'footer', 'support',
+    'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'landing_page', 'cards_view', 'rss',
+    'description', 'footer',
+    'support',
     'theme', 'nav_order', 'frontmatter',
     'display', 'related_links',
     ...(config.reading_cards != null ? ['reading_cards'] : []),

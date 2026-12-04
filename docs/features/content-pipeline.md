@@ -67,7 +67,7 @@ npm run ingest -- path/to/content
 2. **Skips drafts.** Pages with `status: draft` are not built. A folder with only drafts is left out of navigation.
 3. **Copies assets.** `_assets/` becomes `public/_assets/`, and relative references to it are rewritten. SVG images get a base-path-aware image tag.
 4. **Writes navigation.** Each folder gets a `_meta.json`: an `index` page first, then `nav_order` slugs, then the rest alphabetically. A folder without an `index` page redirects to its first child.
-5. **Writes indexes.** `site-meta.json` (page records), `search-index.json` (searchable text and reading-card anchors), and, when configured, `post-feed.json`, `rss.xml`, `feed.json`, and `feeds.opml`.
+5. **Writes indexes.** `site-meta.json` (page records), `search-index.json` (searchable text and reading-card anchors), `cards.json` (the [cards view](/configuration#cards-view)'s deck), and, when configured, `post-feed.json`, `rss.xml`, `feed.json`, and `feeds.opml`.
 6. **Syncs extensions.** The `components` and `assets` folders are copied to `components/custom/` and `public/assets/`.
 
 ## Source layout rules [#source-layout-rules]
