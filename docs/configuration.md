@@ -59,6 +59,7 @@ theme:
 | `title` | *(required)* | Site name in the navbar and browser titles |
 | `description` | `none` | Site description and fallback page description |
 | `icon` | `none` | Site-relative image for the navbar mark and favicon, such as `/assets/mnd.svg` |
+| `icon_mono` | `false` | Recolor the icon to the theme's text color; transparent areas stay cutouts |
 | `repo_url` | `none` | Repository link in the navbar |
 | `footer` | `default` | Footer credits text |
 | `support` | off | Support banner above the footer. [Support banner](#support-banner) |
@@ -79,6 +80,7 @@ theme:
 |---|---|---|
 | `nav_order` | `{}` | Sibling order per folder. [Navigation order](#navigation-order) |
 | `landing_page` | `none` | Route to open from `/`, such as `/about/` or the Feed path |
+| `cards_view` | `true` | Browse Pages opens the site as cards; `false` opens the Pages listing. Needs `browse` in `display.navbar`. [Cards view](#cards-view) |
 
 ### Feed and subscriptions [#feed-settings]
 
@@ -136,6 +138,26 @@ and label filters. Navbar search and label chips open it.
 - A result can open the matching reading card directly.
 - Searches and filters are shareable: `/browse/?q=deployment`, `/browse/?facet=status&tag=stable`.
 - If your content already has a `browse` page, the listing moves to `/browse-pages/`.
+
+## Cards view [#cards-view]
+
+The navbar's **Browse Pages** button shows the whole site as cards in place of the
+article: folders hold their pages, pages hold their sections. It opens at the overview
+with the current page picked, in the site's theme.
+
+| Move | Does |
+|---|---|
+| Arrow keys | Pick the nearest card that way; the panel tells it |
+| Enter, a click | Open the picked card; on a section without sections, read the page there |
+| Double click | Read a section's page at its heading |
+| Esc, Backspace | Go back up one level: section, page, folder, overview |
+| Space, Shift+Space | The next or previous card in reading order |
+| Home, Esc held | Back to the overview |
+
+- Once the cards have been opened, Esc or Backspace on a page opens them again at the card it was read from.
+- The address follows the card in focus, so a card can be linked: `/about/#/about#rules`.
+- Cards follow the page: its title, description, labels, sections, links, code, images and [consumer components](/features/components#consumer-components).
+- Ingest writes the deck to `public/cards.json` when `display.navbar` lists `browse`. Set `cards_view: false` to skip it.
 
 ## Frontmatter mappings [#frontmatter-mappings]
 

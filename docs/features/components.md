@@ -30,6 +30,7 @@ Built-in components live under `components/` and use settings from `mndsite.yaml
 | `Breadcrumbs` | `Breadcrumbs.jsx` | Above page title — `display.crumbs` |
 | `PageHeader` | `PageHeader.jsx` | Under title — date and reading time from `display.header` |
 | `Browse` | `Browse.jsx` | Pages listing for published pages linked from the navbar and article labels |
+| `CardsView` | `CardsView.jsx`, `cards/` | Navbar — `browse` opens the site as cards when `cards_view` is on |
 | `TagList` | `TagList.jsx` | Under `PageHeader` — facet chips from `display.header` |
 | `PageContents` | `PageContents.jsx` | Desktop sidebar and inline panel (`display.toc`) |
 | `ReadingArticle` | `ReadingArticle.jsx` | Optional section cards with deep links |
@@ -59,6 +60,13 @@ Returns null when neither value is present.
 The first section opens by default. **[Continue reading]** marks the next card in
 reading order, and fragment links open the target card and its parent. Enable cards
 or change their depth in YAML or page frontmatter. [Reading cards](/configuration#reading-cards)
+
+### CardsView
+
+The Browse Pages button with `cards_view` on. It loads `public/cards.json` and the
+deck code in `components/cards/` on first open, and draws the deck in the article column.
+Styles are in `styles/cards.css`, mixed from the theme's `--site-*` colours.
+[Cards view](/configuration#cards-view)
 
 ### TagList
 
