@@ -1125,3 +1125,14 @@ article:has(.published-feed) h1 {
 }
 .browse-result .tag-list { margin-top: .5rem; }
 .tag-list a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* mndmap players a site embeds take the site's theme, as the cards view does, in place of
+   the package's own light and dark (`body` outranks the package's `.mm-player`). */
+body .mm-player {
+  --mm-ground: var(--site-chrome-bg);
+  --mm-fill: color-mix(in oklab,var(--site-gray-900) 6%,var(--site-chrome-bg));
+  --mm-line: color-mix(in oklab,var(--site-gray-900) 24%,var(--site-chrome-bg));
+  --mm-ink: var(--site-gray-900);
+  --mm-dim: var(--site-gray-500);
+  --mm-accent: var(--site-primary-600);
+}

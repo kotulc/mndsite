@@ -11,6 +11,8 @@ sections describe the behavior at the time of each release. The
 - Sites are their own projects: `npx github:kotulc/mndsite <build|dev>` from the site's folder. Each builds in `.mndsite/` beside its config, never in the MndSite checkout. `dev` ingests, watches and serves in one command; `npm run watch` and `scripts/dev.js` are gone.
 - `mndsite init` starts a site project: config, first page, `.gitignore`, and a GitHub Pages workflow that calls MndSite's reusable `pages.yml`. It replaces the starter YAML.
 - The container and CI run on Node 22 (Node 20 or newer is required); the image runs in the mounted site, so `build` needs no `--config`.
+- An `index` page's `folder_title` labels its folder in the sidebar and cards view, apart from the page's own title.
+- Embedded mndmap players (`.mm-player`) take the site theme's colours. Site Projects shows a `Deck` component for mndmap decks.
 - Site components import as `@site/Name`; the whole `components` folder is copied, subfolders and all. A site may install its own packages, which share MndSite's React.
 - Browse Pages opens the cards view: the whole site as cards, from folders to sections, moved through with the arrow keys, Enter and Esc. `cards_view: false` keeps the Pages listing. Ingest writes the deck to `public/cards.json`.
 - Browse published pages from the navbar or an article label. The listing combines text search with a tag or custom facet filter.

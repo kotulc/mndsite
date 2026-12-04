@@ -6,7 +6,7 @@
 #       uses: kotulc/mndsite/.github/workflows/pages.yml@main
 #       permissions: { contents: read, pages: write, id-token: write }
 #
-# Builds with the MndSite commit this workflow was called at, so `@v0.4` pins both.
+# Builds with the MndSite commit this workflow was called at, so `@v0.4.0` pins both.
 name: Publish site
 
 on:
