@@ -5,6 +5,32 @@ const withNextra = require('nextra')({
   mdxOptions: { rehypePlugins: [require('./scripts/reading-cards'), require('./scripts/page-contents')] },
 })
 
+const path = require('path')
+
+// A site's own components, importable from MDX as `@site/Widget`; React is always mndsite's, so
+// a library the site installs shares it
+const ALIAS = {
+  '@site': path.join(__dirname, 'components', 'custom'),
+  react: path.dirname(require.resolve('react/package.json')),
+  'react-dom': path.dirname(require.resolve('react-dom/package.json')),
+}
+
+// mndsite's packages; any other a page imports is the site's own
+const MODULES = path.resolve(path.dirname(require.resolve('next/package.json')), '..')
+
+
+function site_package({ context, request }) {
+  /** Is `request` a package the site installed itself (not one of mndsite's)? */
+  if (!request || /^[./]|^[a-z]:|^@site\//i.test(request)) return false
+  // React stays external, so the server loads mndsite's one copy
+  if (/^react(-dom)?(\/|$)/.test(request)) return false
+  try {
+    return path.relative(MODULES, require.resolve(request, { paths: [context] })).startsWith('..')
+  } catch {
+    return false
+  }
+}
+
 const basePath = process.env.NODE_ENV === 'production' ? (process.env.BASE_PATH || '') : ''
 
 // Next stages static exports in .next even when distDir names another destination.
@@ -12,7 +38,7 @@ const basePath = process.env.NODE_ENV === 'production' ? (process.env.BASE_PATH 
 const distDir = process.env.NODE_ENV === 'development'
   ? '.next-dev'
   : process.env.MNDSITE_OUTPUT
-    ? require('path').relative(__dirname, process.env.MNDSITE_OUTPUT)
+    ? path.relative(__dirname, process.env.MNDSITE_OUTPUT)
     : 'dist'
 
 module.exports = withNextra({
@@ -23,6 +49,14 @@ module.exports = withNextra({
   images: { unoptimized: true },
   basePath,
   assetPrefix: basePath,
+  webpack: (config, { isServer }) => {
+    Object.assign(config.resolve.alias, ALIAS)
+    // The server leaves packages to Node, where a site's own would load its own React: bundle
+    // those, so the alias applies
+    if (isServer) config.externals = config.externals.map(external => typeof external !== 'function'
+      ? external : (data, callback) => site_package(data) ? callback() : external(data, callback))
+    return config
+  },
   env: {
     NEXT_PUBLIC_BUILD_TIME: new Date().toISOString(),
     NEXT_PUBLIC_BASE_PATH: basePath,

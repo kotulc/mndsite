@@ -1,0 +1,76 @@
+---
+title: Site Projects
+description: Build a site from its own repository, with its own components and packages
+categories:
+  - features
+tags:
+  - cli
+  - components
+related:
+  - title: Getting Started
+    url: /getting-started
+  - title: Components
+    url: /features/components
+  - title: Deployment
+    url: /features/deployment
+status: stable
+---
+
+# Site Projects
+
+A site is its own project: content, config, components and packages live in the site's
+repository, and MndSite is a tool it runs. Nothing is added to or changed in MndSite to build a site.
+
+## Layout [#layout]
+
+```
+mndsite.yaml          site config: content, output, components, assets
+docs/                 content (Markdown, MDX, _assets/)
+.github/workflows/    pages.yml publishes to GitHub Pages
+site/components/      the site's components, imported from MDX as '@site/Name'
+site/assets/          served at /assets/
+package.json          optional: packages the site's components import
+.mndsite/             the build workspace, generated and ignored by Git
+```
+
+## Commands [#commands]
+
+Run from the site's folder; `--config` defaults to `./mndsite.yaml`.
+
+| Command | Does |
+|---|---|
+| `npx github:kotulc/mndsite init` | Write the layout above, keeping any file already there |
+| `npx github:kotulc/mndsite build` | Export the static site to `output` |
+| `npx github:kotulc/mndsite dev [-p 3001]` | Serve the site and rebuild on every change |
+
+- Pin a version with a tag: `npx github:kotulc/mndsite#v0.4 build`.
+- From a MndSite checkout, `node <checkout>/scripts/cli.js build` is the same command.
+- `--content` and `--output` override the config's folders.
+- The container runs the same CLI: `docker run --rm -v "$PWD:/workspace" ghcr.io/kotulc/mndsite build`.
+
+## Publish [#publish]
+
+`init` writes `.github/workflows/pages.yml`, which publishes to GitHub Pages on every push to
+`main`. Turn on **Settings → Pages → Source: GitHub Actions** once.
+[Publish a site project](/features/deployment#publish-a-site-project)
+
+## Components and packages [#components]
+
+| Rule | Detail |
+|---|---|
+| Import | `import Widget from '@site/Widget'`, or `'@site/charts/Line'` from a subfolder |
+| Files | The whole `components` folder is copied: subfolders, CSS modules, JSON |
+| Packages | React, React DOM and MndSite's own packages are available; anything else goes in the site's `package.json` (`npm install` first) |
+| React | Always MndSite's copy, so a library the site installs shares it |
+
+Relative imports (`../components/custom/Widget`) still work, but break when a page moves.
+
+## Workspace [#workspace]
+
+Each site builds in `.mndsite/` beside its config (`.mndsite-<name>/` for `<name>.yaml`):
+a copy of the app plus the site's generated pages, metadata and caches.
+
+- It holds its own `.gitignore`, so nothing needs adding to the site's.
+- Its `node_modules` links to MndSite's packages; the site's own resolve after them.
+- Delete it to start fresh. The export still goes to the config's `output`.
+- MndSite's own docs build in the checkout itself.

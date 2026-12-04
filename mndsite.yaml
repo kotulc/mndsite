@@ -1,5 +1,5 @@
 # Configuration for the MndSite docs and a worked example of the 0.3 contract.
-# Start with site/assets/starter.yaml for a minimal site.
+# Start your own site with `npx github:kotulc/mndsite init`.
 
 # Site identity
 title: MndSite
@@ -14,7 +14,7 @@ output: ./dist
 # Navigation and discovery. Author nav_order here or supply it in upstream YAML.
 nav_order:
   "": [about, getting-started, configuration, frontmatter]
-  features: [overview, content-pipeline, publishing, components, styling, deployment]
+  features: [overview, site-projects, content-pipeline, publishing, components, styling, deployment]
   specifications: [format]
 landing_page: /about/  # Route opened from /; use the feed path to open the Feed.
 

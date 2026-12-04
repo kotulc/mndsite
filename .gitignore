@@ -4,6 +4,9 @@ public/
 site.config.js
 components/custom/
 
+# Site workspaces (scripts/workspace.js), for configs in subfolders
+.mndsite*/
+
 # Build output
 dist/
 .next-dev/

@@ -27,16 +27,16 @@ afterEach(() => {
 })
 
 
-test('test_sync_copies_component_files_only', () => {
-  /** Only js/jsx/ts/tsx files are mirrored into components/custom/. */
+test('test_sync_copies_whole_folder', () => {
+  /** The folder is mirrored with its subfolders and non-script files (styles, data). */
+  fs.mkdirSync(path.join(src_dir, 'charts'))
   fs.writeFileSync(path.join(src_dir, 'Widget.jsx'), 'export default () => null')
-  fs.writeFileSync(path.join(src_dir, 'util.js'), 'module.exports = {}')
-  fs.writeFileSync(path.join(src_dir, 'notes.txt'), 'not a component')
+  fs.writeFileSync(path.join(src_dir, 'charts', 'Line.jsx'), 'export default () => null')
+  fs.writeFileSync(path.join(src_dir, 'data.json'), '{}')
 
-  const copied = sync_components(src_dir)
-  expect(copied.sort()).toEqual(['Widget.jsx', 'util.js'])
-  expect(fs.existsSync(path.join(custom(), 'Widget.jsx'))).toBe(true)
-  expect(fs.existsSync(path.join(custom(), 'notes.txt'))).toBe(false)
+  const copied = sync_components(src_dir).map(file => file.split(path.sep).join('/'))
+  expect(copied.sort()).toEqual(['Widget.jsx', 'charts/Line.jsx', 'data.json'])
+  expect(fs.existsSync(path.join(custom(), 'charts', 'Line.jsx'))).toBe(true)
 })
 
 test('test_sync_cleans_stale_components', () => {

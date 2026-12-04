@@ -143,7 +143,7 @@ test('reading cards keep article content, navigation, and search anchors in sync
   expect(cards[1].textContent).toContain('npm run ingest')
   expect(page.querySelector('.reading-article .reading-card-links')).toBeNull()
   expect([...page.querySelectorAll('main > .nx-border-t > a[title]')].map(link => link.title))
-    .toEqual(['Overview', 'Publishing and versions'])
+    .toEqual(['Site Projects', 'Publishing and versions'])
   expect(entry.cards[1].text).toContain('npm run ingest')
   expect(typeof search['/features/overview']).toBe('string')
 })

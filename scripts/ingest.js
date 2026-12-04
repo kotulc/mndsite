@@ -340,17 +340,16 @@ function ingest_dir(src_dir, dest_dir, rel, config) {
 
 
 function sync_components(components_dir) {
+  /** Copy the site's components folder, subfolders and all, into components/custom/; returns
+   *  the files copied. */
   const dest = TARGET.custom
   fs.rmSync(dest, { recursive: true, force: true })
   fs.mkdirSync(dest, { recursive: true })
 
   if (!components_dir || !fs.existsSync(components_dir)) return []
 
-  const copied = fs.readdirSync(components_dir).filter(f => /\.(jsx?|tsx?)$/.test(f))
-  for (const file of copied) {
-    fs.copyFileSync(path.join(components_dir, file), path.join(dest, file))
-  }
-  return copied
+  fs.cpSync(components_dir, dest, { recursive: true })
+  return fs.readdirSync(dest, { recursive: true }).filter(f => fs.statSync(path.join(dest, f)).isFile())
 }
 
 
@@ -603,7 +602,7 @@ async function run(config) {
 
 module.exports = {
   parse_fm, strip_fm, fm_block, set_fm_title, fallback_title, auto_index, sort_entries, extract_content,
-  norm_path, slug_to_title, sync_assets, sync_components, set_target_root, run,
+  norm_path, slug_to_title, sync_assets, sync_components, sync_output, set_target_root, run,
 }
 
 

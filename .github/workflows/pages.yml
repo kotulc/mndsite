@@ -1,0 +1,77 @@
+# Publish a site project to GitHub Pages with MndSite. Called from the site's repository
+# (`mndsite init` writes the caller):
+#
+#   jobs:
+#     publish:
+#       uses: kotulc/mndsite/.github/workflows/pages.yml@main
+#       permissions: { contents: read, pages: write, id-token: write }
+#
+# Builds with the MndSite commit this workflow was called at, so `@v0.4` pins both.
+name: Publish site
+
+on:
+  workflow_call:
+    inputs:
+      config:
+        description: The site's config, relative to its repository
+        type: string
+        default: mndsite.yaml
+      base_path:
+        description: Route prefix; `auto` takes the Pages site's own (none for a custom domain)
+        type: string
+        default: auto
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out MndSite
+        uses: actions/checkout@v4
+        with:
+          repository: kotulc/mndsite
+          ref: ${{ github.job_workflow_sha }}
+          path: _mndsite
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: _mndsite/package-lock.json
+
+      - name: Install MndSite
+        run: npm ci --omit=dev --prefix _mndsite
+
+      # The site's own packages, when its components import any
+      - name: Install site packages
+        run: |
+          if [ -f package-lock.json ]; then npm ci
+          elif [ -f package.json ]; then npm install
+          fi
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build
+        run: |
+          if [ "$BASE" = auto ]; then export BASE_PATH="$PAGES_BASE"; else export BASE_PATH="$BASE"; fi
+          node _mndsite/scripts/cli.js build --config "$CONFIG" --output "$RUNNER_TEMP/site"
+        env:
+          CONFIG: ${{ inputs.config }}
+          BASE: ${{ inputs.base_path }}
+          PAGES_BASE: ${{ steps.pages.outputs.base_path }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

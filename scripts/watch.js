@@ -1,56 +1,63 @@
-/** Rebuild generated pages when content, assets, or site configuration change. */
+/** Rebuild a site's generated pages in its workspace (`scripts/workspace.js`) whenever its
+ *  content, components, assets or configuration change. Used by `mndsite dev`. */
 const fs = require('fs')
 const path = require('path')
-const { DEFAULT_CONFIG_PATH, load_config, write_site_config } = require('./config')
+const { load_config, write_site_config } = require('./config')
 const { run } = require('./ingest')
+const { prepare } = require('./workspace')
 
-const args = process.argv.slice(2)
-const flag = args.indexOf('--config')
-const config_path = flag >= 0 && args[flag + 1] ? path.resolve(args[flag + 1]) : DEFAULT_CONFIG_PATH
-const content = flag < 0 ? args[0] : undefined
-let watchers = []
-let running = false
-let pending = false
-let timer
-let watched_paths = ''
 
-function schedule() {
-  clearTimeout(timer)
-  timer = setTimeout(rebuild, 180)
-}
+function watch(config_path, root, flags = {}) {
+  /** Ingest the site into `root` now and again on every change; resolves after the first build. */
+  let watchers = []
+  let running = false
+  let pending = false
+  let timer
+  let watched = ''
 
-async function rebuild() {
-  if (running) {
-    pending = true
-    return
+  const schedule = () => {
+    clearTimeout(timer)
+    timer = setTimeout(rebuild, 180)
   }
-  running = true
-  try {
-    const config = load_config(config_path, { content })
+
+  // Follow the config's folder, and the content, components and assets it names
+  const follow = config => {
     const directories = [...new Set([config.content, config.assets, config.components].filter(Boolean))]
-    if (JSON.stringify(directories) !== watched_paths) {
-      for (const watcher of watchers) watcher.close()
-      const config_watch = fs.watch(path.dirname(config_path), (_, filename) => {
-        if (!filename || [path.basename(config_path), 'feeds.yaml'].includes(filename)) schedule()
-      })
-      watchers = [config_watch]
-      for (const directory of directories) {
-        if (fs.existsSync(directory)) watchers.push(fs.watch(directory, { recursive: true }, schedule))
-      }
-      watched_paths = JSON.stringify(directories)
+    if (JSON.stringify(directories) === watched) return
+    for (const watcher of watchers) watcher.close()
+    watchers = [fs.watch(path.dirname(config_path), (_, filename) => {
+      if (!filename || [path.basename(config_path), 'feeds.yaml'].includes(filename)) schedule()
+    })]
+    for (const directory of directories) {
+      if (fs.existsSync(directory)) watchers.push(fs.watch(directory, { recursive: true }, schedule))
     }
-    await run(config)
-    write_site_config(config)
-  } catch (error) {
-    console.error(`[watch] ${error.message}`)
-  } finally {
-    running = false
-    if (pending) {
-      pending = false
-      schedule()
+    watched = JSON.stringify(directories)
+  }
+
+  async function rebuild() {
+    if (running) {
+      pending = true
+      return
+    }
+    running = true
+    try {
+      const config = load_config(config_path, flags)
+      follow(config)
+      await run({ ...config, root: prepare(root) })
+      write_site_config(config, root)
+    } catch (error) {
+      console.error(`[watch] ${error.message}`)
+    } finally {
+      running = false
+      if (pending) {
+        pending = false
+        schedule()
+      }
     }
   }
+
+  return rebuild()
 }
 
-console.log('[watch] Run npm run dev in a second terminal.')
-void rebuild()
+
+module.exports = { watch }
