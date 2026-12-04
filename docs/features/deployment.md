@@ -40,7 +40,7 @@ jobs:
 | `config` | `mndsite.yaml` | The site's config, relative to its repository |
 | `base_path` | `auto` | Route prefix; `auto` uses the Pages site's own, none for a custom domain |
 
-- It builds with the MndSite commit it is called at: `@v0.4` pins a release.
+- It builds with the MndSite commit it is called at: `@v0.4.0` pins a release.
 - It installs the site's own packages when the repository has a `package.json`.
 - With subscriptions on, set `rss.site_url` to the published address.
 

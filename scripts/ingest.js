@@ -271,6 +271,8 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
     fm,
   }, config)
   if (depth) page.reading_cards = true
+  // An index page may label its folder apart from its own title
+  if (slug === 'index' && fm.folder_title) page.folder_title = String(fm.folder_title)
   return page
 }
 
@@ -316,13 +318,13 @@ function ingest_dir(src_dir, dest_dir, rel, config) {
     pages.push(page)
     nav_nodes.push({
       slug, name: page.name, type: 'page', url: page.url,
-      published: page.published, facets: page.facets,
+      published: page.published, facets: page.facets, folder_title: page.folder_title,
     })
   }
 
   const sorted    = sort_entries(nav_nodes, rel, config.nav_order || {})
   const index = sorted.find(n => n.slug === 'index')
-  const title = index?.name || slug_to_title(path.basename(src_dir))
+  const title = index?.folder_title || index?.name || slug_to_title(path.basename(src_dir))
   let generated_index
   if (!rel && config.landing_page) {
     if (index) throw new Error("mndsite.yaml: 'landing_page' conflicts with an authored homepage (home.md or index.md)")

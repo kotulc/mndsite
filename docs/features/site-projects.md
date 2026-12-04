@@ -43,7 +43,7 @@ Run from the site's folder; `--config` defaults to `./mndsite.yaml`.
 | `npx github:kotulc/mndsite build` | Export the static site to `output` |
 | `npx github:kotulc/mndsite dev [-p 3001]` | Serve the site and rebuild on every change |
 
-- Pin a version with a tag: `npx github:kotulc/mndsite#v0.4 build`.
+- Pin a version with a tag: `npx github:kotulc/mndsite#v0.4.0 build`.
 - From a MndSite checkout, `node <checkout>/scripts/cli.js build` is the same command.
 - `--content` and `--output` override the config's folders.
 - The container runs the same CLI: `docker run --rm -v "$PWD:/workspace" ghcr.io/kotulc/mndsite build`.
@@ -63,7 +63,54 @@ Run from the site's folder; `--config` defaults to `./mndsite.yaml`.
 | Packages | React, React DOM and MndSite's own packages are available; anything else goes in the site's `package.json` (`npm install` first) |
 | React | Always MndSite's copy, so a library the site installs shares it |
 
+| Server | Pages are rendered once at build: touch `window` and `document` only in effects |
+
 Relative imports (`../components/custom/Widget`) still work, but break when a page moves.
+
+### Example: an mndmap deck [#mndmap-deck]
+
+[mndmap](https://github.com/kotulc/mndmap) plays YAML slide decks. Install it, then wrap its
+`Player` in a component that loads a deck from the content's `_assets/`:
+
+```bash
+npm i github:kotulc/mndmap#v0.3.0
+```
+
+```jsx
+// site/components/Deck.jsx
+import { useEffect, useState } from 'react'
+import { Player, Problems, read } from 'mndmap'
+import 'mndmap/style.css'
+
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
+
+export default function Deck({ src, height = 480 }) {
+  const [shown, setShown] = useState(null)
+
+  // Load and read the deck in the browser; a bad deck shows its problems instead
+  useEffect(() => {
+    fetch(BASE + src).then(r => r.text()).then(text => {
+      try { setShown({ deck: read(text) }) } catch (e) { setShown({ problems: e.problems ?? [e.message] }) }
+    })
+  }, [src])
+
+  return (
+    <div style={{ height }}>
+      {shown?.deck && <Player deck={shown.deck} />}
+      {shown?.problems && <Problems problems={shown.problems} />}
+    </div>
+  )
+}
+```
+
+```mdx
+import Deck from '@site/Deck'
+
+<Deck src="/_assets/build.deck.yaml" />
+```
+
+- Players take the site's theme colours; set `--mm-*` on `.mm-player` to change them.
+- A player owns the arrow keys only once clicked or focused.
 
 ## Workspace [#workspace]
 

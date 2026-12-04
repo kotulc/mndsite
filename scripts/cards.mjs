@@ -102,7 +102,7 @@ function site_deck({ pages, content, title, nav_order }) {
   const folders = tree(pages)
   const folder = (dir, parent) => {
     const { index, nodes } = folders.get(dir)
-    const title = dir === '/' ? 'Pages' : index?.name || slug_to_title(path.posix.basename(dir))
+    const title = dir === '/' ? 'Pages' : index?.folder_title || index?.name || slug_to_title(path.posix.basename(dir))
     const own = add(dir, title, parent)
     if (index) graft(index, own)
     for (const node of sort_entries(nodes, dir.slice(1), nav_order || {})) {

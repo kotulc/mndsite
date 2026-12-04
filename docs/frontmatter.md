@@ -42,6 +42,7 @@ related:
 | Key | Type | Effect |
 |---|---|---|
 | `title` | text | Page title, navigation label, and browser title. Falls back to the file name, or the folder name for an `index` page. |
+| `folder_title` | text | On an `index` page only: its folder's sidebar label, when it differs from the page's `title`. Defaults to the page's title. |
 | `description` (or `desc`) | text | Summary in the sidebar, cards, search results, and `<meta name="description">` |
 | `date` | `YYYY-MM-DD` | Publication date under the title. Required for the [Feed](/features/publishing#feed). |
 | `status` | text | Status chip. `draft` unpublishes the page; see [Status](#status). |
