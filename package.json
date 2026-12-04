@@ -2,12 +2,17 @@
   "name": "mndsite",
   "version": "0.3.0",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mndsite": "scripts/cli.js"
+  },
   "scripts": {
     "ingest": "node scripts/ingest.js",
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/cli.js dev",
+    "build": "node scripts/cli.js build",
     "preview": "npx serve dist",
-    "watch": "node scripts/watch.js",
     "test": "jest"
   },
   "dependencies": {

@@ -20,6 +20,30 @@ Build a static export locally or in a container, then publish it with your hosti
 workflow. This guide covers the included workflow, deployment subpaths, and the public
 URLs used by feeds. The output defaults to `dist/` beside the YAML config.
 
+## Publish a site project [#publish-a-site-project]
+
+A [site project](/features/site-projects) publishes to GitHub Pages through MndSite's reusable
+workflow. `init` writes the caller; it is all the site's repository needs:
+
+```yaml
+jobs:
+  publish:
+    uses: kotulc/mndsite/.github/workflows/pages.yml@main
+    permissions: { contents: read, pages: write, id-token: write }
+```
+
+1. Turn on **Settings → Pages → Source: GitHub Actions**.
+2. Push to `main`, or run the workflow from **Actions**.
+
+| Input | Default | Purpose |
+|---|---|---|
+| `config` | `mndsite.yaml` | The site's config, relative to its repository |
+| `base_path` | `auto` | Route prefix; `auto` uses the Pages site's own, none for a custom domain |
+
+- It builds with the MndSite commit it is called at: `@v0.4` pins a release.
+- It installs the site's own packages when the repository has a `package.json`.
+- With subscriptions on, set `rss.site_url` to the published address.
+
 ## Host the export
 
 Serve the build output as a directory, including `_next/`, copied assets, and any
@@ -73,8 +97,7 @@ if you change where the renderer writes the export.
 From the workspace containing the config and content, run:
 
 ```bash
-docker run --rm -v "${PWD}:/workspace" ghcr.io/kotulc/mndsite:latest \
-  build --config /workspace/mndsite.yaml
+docker run --rm -v "${PWD}:/workspace" ghcr.io/kotulc/mndsite:latest build
 ```
 
 In PowerShell, run the command on one line or use a backtick as the continuation
@@ -92,8 +115,8 @@ The tag workflow builds and pushes `ghcr.io/<owner>/<repository>:<tag>` and
 ## Local build
 
 ```bash
-node scripts/cli.js build --config mndsite.yaml
-npm run preview
+npx github:kotulc/mndsite build    # from the site's folder; npm run build in a checkout
+npm run preview                    # in a checkout: serve its dist/
 ```
 
 Omit `BASE_PATH` for this root-hosted preview. `npm run preview` serves `dist/`

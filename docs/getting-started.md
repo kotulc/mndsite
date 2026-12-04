@@ -35,13 +35,14 @@ The repository's `mndsite.yaml` builds `docs/` into `dist/`, and `npm run previe
 
 ## Build your own site [#your-own-site]
 
-1. Save the [starter YAML](/assets/starter.yaml) as `mndsite.yaml` beside your content:
+1. Start the project in a new folder or an existing repository. Files already there are kept.
 
-   ```yaml
-   title: My Site
-   content: ./docs
-   output: ./dist
+   ```bash
+   npx github:kotulc/mndsite init
    ```
+
+   This writes `mndsite.yaml`, `docs/index.md`, a publishing workflow, and a `.gitignore`.
+   Edit `title` in `mndsite.yaml`.
 
 2. Add Markdown or MDX under `content`. Folders become sections and files become pages.
    Name a folder's landing page `index.md` (or `home.md`).
@@ -56,13 +57,14 @@ The repository's `mndsite.yaml` builds `docs/` into `dist/`, and `npm run previe
    ---
    ```
 
-4. Build from the MndSite checkout:
+4. Build from the site's folder:
 
    ```bash
-   node scripts/cli.js build --config /path/to/mndsite.yaml
+   npx github:kotulc/mndsite build
    ```
 
-5. Serve the output folder with any static file server.
+5. Serve the output folder with any static file server, or push to publish on GitHub Pages.
+   [Publish a site project](/features/deployment#publish-a-site-project)
 
 Add `status: draft` to a page to keep it out of the build until it is ready.
 [Frontmatter](/frontmatter) · [Configuration](/configuration) · [Core rules](/about#rules)
@@ -70,11 +72,10 @@ Add `status: draft` to a page to keep it out of the build until it is ready.
 ## Local development [#local-development]
 
 ```bash
-npm run ingest   # generate pages from the repository's mndsite.yaml
-npm run dev      # development server
-npm run watch    # optional, in a second terminal: re-ingest on save
+npx github:kotulc/mndsite dev    # serve the site in the current folder, rebuilding on save
+npm run dev                      # in a MndSite checkout: serve MndSite's own docs
 ```
 
-- For another site, run `npm run watch -- --config /path/to/mndsite.yaml`, then `npm run dev`.
-- The watcher follows the content, `assets`, and `components` folders, the YAML, and `feeds.yaml`.
+- `dev` follows the content, `assets`, and `components` folders, the YAML, and `feeds.yaml`.
+- Components, packages and the build workspace: [Site Projects](/features/site-projects)
 - Use the CLI build for a production export. Run `npm test` after building this site, since the export smoke tests read `dist/`.

@@ -98,21 +98,20 @@ RSS otherwise. The navbar theme control cycles through Dark, Light, Modern, and 
 
 ## Consumer components
 
-Point `components:` in `mndsite.yaml` at a directory of your components.
-Each build mirrors them into `components/custom/` where MDX pages can import them:
+Point `components:` in `mndsite.yaml` at a folder of your components. Each build copies the
+whole folder, subfolders included, and MDX pages import from it by `@site/`:
 
 ```yaml
-components: ./my-components
+components: ./site/components
 ```
 
 ```mdx
-import Widget from '../components/custom/Widget'
+import Widget from '@site/Widget'
 
 <Widget />
 ```
 
-The example import is for a generated page directly under `pages/`. For a deeper page,
-add one `../` per extra directory level. Keep import paths relative to the emitted page.
+Components may import packages the site installs itself. [Site Projects](/features/site-projects#components)
 
 
 ## Adding a new component

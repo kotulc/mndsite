@@ -48,8 +48,9 @@ const CODE = /^(import\s.*\sfrom\s+['"]|export\s+(const|default|function)\b)/
 // Mentions shorter than this are too likely to be chance
 const SHORTEST = 4
 
-// A consumer component a page imports, by name: `import Since from '../components/custom/Since'`
-const CUSTOM = /^import\s+(\w+)\s+from\s+['"][^'"]*components\/custom\/([\w-]+)(?:\.jsx?)?['"]/gm
+// A consumer component a page imports, by name: `import Since from '@site/Since'` (or by its
+// relative path, `'../components/custom/Since'`)
+const CUSTOM = /^import\s+(\w+)\s+from\s+['"](?:@site|[^'"]*components\/custom)\/([\w-]+)(?:\.jsx?)?['"]/gm
 
 // A JSX tag: self-closing, opening or closing; its name, its attributes, and each attribute
 const JSX = /<(\/?)([A-Z]\w*)((?:\s+\w+(?:=(?:"[^"]*"|'[^']*'|\{[^}]*\}))?)*)\s*(\/?)>/g

@@ -14,9 +14,9 @@ node scripts/cli.js build --config mndsite.yaml
 npm run preview
 ```
 
-This builds the repository's `docs/` into `dist/`. For your own site, save the
-[starter config](site/assets/starter.yaml) as `mndsite.yaml` beside your content
-and pass it to the same command. [Getting Started](docs/getting-started.md)
+This builds the repository's `docs/` into `dist/`. For your own site, run
+`npx github:kotulc/mndsite init` in its folder, then `npx github:kotulc/mndsite dev`.
+[Getting Started](docs/getting-started.md) · [Site Projects](docs/features/site-projects.md)
 
 ## Core rules
 
@@ -49,6 +49,7 @@ Details: [About](docs/about.md#rules).
 | [Configuration](docs/configuration.md) | Every `mndsite.yaml` setting |
 | [Frontmatter](docs/frontmatter.md) | Every page-level key, including `status` |
 | [Publishing and versions](docs/features/publishing.md) | Drafts, the Feed, subscriptions, releases, and the changelog |
+| [Site Projects](docs/features/site-projects.md) | A site in its own repository: CLI, components, packages |
 | [Content Pipeline](docs/features/content-pipeline.md) | How folders become pages, navigation, and indexes |
 | [Deployment](docs/features/deployment.md) | Hosting, `BASE_PATH`, containers, and CI |
 | [Specifications](docs/specifications/format.md) | Contracts and the tests that verify them |
@@ -58,21 +59,22 @@ Details: [About](docs/about.md#rules).
 
 | Command | Purpose |
 |---|---|
-| `node scripts/cli.js build --config <path> [--content <dir>] [--output <dir>]` | Full static build |
+| `npx github:kotulc/mndsite init` | Start a site project in the current folder |
+| `npx github:kotulc/mndsite build [--config <path>] [--content <dir>] [--output <dir>]` | Full static build of the site in the current folder |
+| `npx github:kotulc/mndsite dev [--config <path>] [-p <port>]` | Development server, rebuilding on save |
+| `npm run build`, `npm run dev` | The same, for MndSite's own docs in a checkout |
 | `npm run ingest` | Regenerate pages from the repository's `mndsite.yaml` |
-| `npm run dev` | Development server (run `ingest` first) |
-| `npm run watch [-- --config <path>]` | Re-ingest on save |
 | `npm test` | Tests; build the docs first, since the smoke tests read `dist/` |
 
 ## Container and publishing
 
 ```bash
-docker run --rm -v "${PWD}:/workspace" ghcr.io/kotulc/mndsite:latest \
-  build --config /workspace/mndsite.yaml
+docker run --rm -v "${PWD}:/workspace" ghcr.io/kotulc/mndsite:latest build
 ```
 
 - The deploy workflow builds the docs on pushes to `main` and uploads `dist/` to the static host.
 - Pushing a `v*` tag publishes the container image as that tag and `latest`.
 - For a subpath host, set `BASE_PATH` (for example `/mndsite`) and include it in `rss.site_url`.
+- Other repositories publish to Pages with the reusable workflow `init` writes.
 
 See [Deployment](docs/features/deployment.md).

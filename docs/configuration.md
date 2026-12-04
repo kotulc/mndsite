@@ -22,7 +22,7 @@ status: stable
 read and shown, the feed selection, and the theme. Facts about a single page belong
 in that page's [frontmatter](/frontmatter). [Core rules](/about#rules)
 
-Only `title` is required. Start from the [starter YAML](/assets/starter.yaml).
+Only `title` is required. `npx github:kotulc/mndsite init` writes a starting config.
 Relative paths resolve from the YAML file's folder. Unknown or retired keys are
 ignored. The [changelog](https://github.com/kotulc/mndsite/blob/main/CHANGELOG.md)
 records changes between releases.
@@ -71,7 +71,7 @@ theme:
 |---|---|---|
 | `content` | `./docs` | Markdown and MDX folder; its structure becomes the site structure |
 | `output` | `./dist` | Static export folder |
-| `components` | `none` | Folder of custom components, copied to `components/custom/` |
+| `components` | `none` | Folder of the site's components, imported from MDX as `@site/Name` |
 | `assets` | `none` | Folder of static files, copied to `public/assets/` |
 
 ### Navigation [#navigation]
@@ -161,7 +161,7 @@ with the current page picked, in the site's theme.
 
 ## Frontmatter mappings [#frontmatter-mappings]
 
-import Since from '../components/custom/Since'
+import Since from '@site/Since'
 
 `frontmatter` <Since v="0.3" /> sets which page keys MndSite reads. These are the defaults:
 

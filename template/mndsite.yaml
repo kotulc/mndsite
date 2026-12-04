@@ -1,0 +1,10 @@
+# MndSite config. Every setting: https://kotulc.github.io/mndsite/configuration/
+# Site projects (layout, components, packages): https://kotulc.github.io/mndsite/features/site-projects/
+title: My Site
+description: One line about this site
+
+# Paths are relative to this file
+content: ./docs              # Markdown and MDX pages
+output: ./dist               # the static export
+components: ./site/components  # imported from MDX as '@site/Name'
+assets: ./site/assets        # served at /assets/

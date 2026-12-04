@@ -1,7 +1,6 @@
 /**
  * Inline badge marking the config contract version a key first appeared in.
- * Demonstrates the `components` extension point: files here are mirrored into
- * components/custom/ each build and imported from MDX.
+ * Demonstrates the `components` extension point: imported from MDX as `@site/Since`.
  *
  * Usage:  <Since v="0.2" />
  */
