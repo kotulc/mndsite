@@ -10,19 +10,23 @@ const { DEFAULT_CONFIG_PATH } = require('./config')
 const { sync_output } = require('./ingest')
 
 
-const ROOT = path.join(__dirname, '..')
+// Paths in their true case: Windows paths that differ only in case (`c:` and `C:`) would give
+// webpack two copies of a module, such as Next's router
+const real = fs.realpathSync.native
+
+const ROOT = real(path.join(__dirname, '..'))
 
 // The app's own files, copied into a workspace; everything else there is generated per site
 const APP = ['next.config.js', 'theme.config.jsx', '_app.jsx', '_document.jsx', 'scripts', 'styles']
 
 // The folder holding mndsite's packages (its own node_modules, or the one it was installed into)
-const MODULES = path.resolve(path.dirname(require.resolve('next/package.json')), '..')
+const MODULES = real(path.resolve(path.dirname(require.resolve('next/package.json')), '..'))
 
 
 function workspace(config_path) {
   /** The folder a site builds in: the root for a config there, else `.mndsite[-<name>]` beside it. */
   const file = path.resolve(config_path || DEFAULT_CONFIG_PATH)
-  const dir = path.dirname(file)
+  const dir = real(path.dirname(file))
   if (path.relative(ROOT, dir) === '') return ROOT
   const stem = path.basename(file).replace(/\.ya?ml$/i, '')
   return path.join(dir, stem === 'mndsite' ? '.mndsite' : `.mndsite-${stem.replace(/[^\w.-]+/g, '-')}`)
@@ -65,4 +69,4 @@ function prepare(dir) {
 }
 
 
-module.exports = { ROOT, prepare, workspace }
+module.exports = { ROOT, prepare, real, workspace }

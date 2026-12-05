@@ -12,11 +12,11 @@ const { spawn }          = require('child_process')
 const { load_config, write_site_config } = require('./config')
 const ingest             = require('./ingest')
 const { watch }          = require('./watch')
-const { prepare, workspace } = require('./workspace')
+const { prepare, real, workspace } = require('./workspace')
 
 
 // Next's command line, run in the site's workspace
-const NEXT = require.resolve('next/dist/bin/next')
+const NEXT = real(require.resolve('next/dist/bin/next'))
 
 const USAGE = 'Usage: mndsite <init|build|dev> [--config mndsite.yaml] [--content <dir>] [--output <dir>] [-p <port>]'
 

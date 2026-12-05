@@ -107,11 +107,28 @@ function rewrite_asset_refs(content) {
   let out = content
     .replace(/\]\(\.\.\/_assets\//g, '](/_assets/')
     .replace(/\]\(\.\/_assets\//g, '](/_assets/')
+  // `![alt](/_assets/x.svg "inline")` puts the SVG itself in the page, so `currentColor`
+  // follows the theme; a missing file falls back to an <img>
+  out = out.replace(/!\[([^\]]*)\]\(\/_assets\/([^)\s]+\.svg)\s+"inline"\)/gi, (match, alt, file) => {
+    const svg = inline_svg(file)
+    if (!svg) return `![${alt}](/_assets/${file})`
+    return `<span className="inline-svg" role="img" aria-label={${JSON.stringify(alt)}} ` +
+      `dangerouslySetInnerHTML={{ __html: ${JSON.stringify(svg)} }} />`
+  })
   // Nextra's image pipeline rejects SVG markdown images — emit an <img> instead. Raw tags
   // skip the pipeline's base-path handling, so resolve it from the build environment.
   out = out.replace(/!\[([^\]]*)\]\(\/_assets\/([^)]+\.svg)\)/gi,
     '<img src={`${process.env.NEXT_PUBLIC_BASE_PATH || \'\'}/_assets/$2`} alt="$1" />')
   return out
+}
+
+
+function inline_svg(file) {
+  /** An `_assets/` SVG's markup from its `<svg` tag on, or null when the file is missing. */
+  const source = path.join(TARGET.assets, file)
+  if (!fs.existsSync(source)) return null
+  const svg = fs.readFileSync(source, 'utf8')
+  return svg.slice(svg.search(/<svg[\s>]/i)).trim()
 }
 
 
@@ -125,8 +142,9 @@ function escape_svg_for_mdx(content) {
 
 function prepare_body(raw) {
   let body = strip_fm(raw)
-  body = rewrite_asset_refs(body)
+  // Escape the page's own SVG first: inlined files are already safe in a string
   body = escape_svg_for_mdx(body)
+  body = rewrite_asset_refs(body)
   return body
 }
 

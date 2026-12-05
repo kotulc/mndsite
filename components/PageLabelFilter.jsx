@@ -28,7 +28,7 @@ export default function PageLabelFilter({ options, selection, update }) {
   }}>
     <option value="">All labels</option>
     {key && !options.get(facet)?.has(tag) && <option value={key}>{tag}</option>}
-    {[...options].map(([field, values]) => <optgroup key={field} label={siteConfig.frontmatter.facets[field].label}>
+    {[...options].map(([field, values]) => <optgroup key={field} label={siteConfig.frontmatter.facets[field]?.label || field}>
       {[...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map(value =>
         <option key={value} value={JSON.stringify([field, value])}>{value}</option>)}
     </optgroup>)}

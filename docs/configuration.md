@@ -81,6 +81,7 @@ theme:
 | `nav_order` | `{}` | Sibling order per folder. [Navigation order](#navigation-order) |
 | `landing_page` | `none` | Route to open from `/`, such as `/about/` or the Feed path |
 | `cards_view` | `true` | Browse Pages opens the site as cards; `false` opens the Pages listing. Needs `browse` in `display.navbar`. [Cards view](#cards-view) |
+| `search.global` | unset | A search service's URL; readers can then search all sites from the search bar. [All-sites search](#all-sites-search) |
 
 ### Feed and subscriptions [#feed-settings]
 
@@ -125,7 +126,7 @@ nav_order:
   features: [overview, publishing]
 ```
 
-- A folder's label is its `index` page title, or the folder name.
+- A folder's label is its `index` page's `folder_title`, else its `title`, or the folder name.
 - A folder without an `index` page redirects to its first child.
 - `landing_page` makes `/` open another route. It requires that the content root has no `index` or `home` page.
 
@@ -138,6 +139,20 @@ and label filters. Navbar search and label chips open it.
 - A result can open the matching reading card directly.
 - Searches and filters are shareable: `/browse/?q=deployment`, `/browse/?facet=status&tag=stable`.
 - If your content already has a `browse` page, the listing moves to `/browse-pages/`.
+- A folder's label is its `index` page's `folder_title`, else its `title`, else the folder name.
+
+### All-sites search [#all-sites-search]
+
+```yaml
+search:
+  global: https://search.example.org/api/mndsearch
+```
+
+- A globe at the end of the search bar switches between this site and all sites; it lights while on.
+- Search stays local until a reader turns it on; their choice is remembered in their browser.
+- Local results offer **Search all sites**, which turns it on and says that searches go to the service.
+- If the service is down or slow, this site's results show with a quiet note.
+- Any service answering the [global search contract](/specifications/global-search) can be named.
 
 ## Cards view [#cards-view]
 

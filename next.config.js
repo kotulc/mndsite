@@ -2,6 +2,7 @@ const withNextra = require('nextra')({
   theme: './components/DocsLayout.jsx',
   themeConfig: './theme.config.jsx',
   flexsearch: false,
+  latex: true,
   mdxOptions: { rehypePlugins: [require('./scripts/reading-cards'), require('./scripts/page-contents')] },
 })
 

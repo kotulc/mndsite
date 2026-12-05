@@ -73,7 +73,7 @@ Relative imports (`../components/custom/Widget`) still work, but break when a pa
 `Player` in a component that loads a deck from the content's `_assets/`:
 
 ```bash
-npm i github:kotulc/mndmap#v0.3.0
+npm i github:kotulc/mndmap#v0.3.1
 ```
 
 ```jsx

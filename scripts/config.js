@@ -97,6 +97,19 @@ function resolve_rss(raw) {
   }
 }
 
+function resolve_search(raw) {
+  /** `search.global`: the service other sites are searched through (absolute HTTP(S) URL). */
+  if (raw == null || raw === false || unset(raw.global)) return null
+  try {
+    const url = new URL(raw.global)
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error()
+    return { global: url.href }
+  } catch {
+    throw new Error("mndsite.yaml: 'search.global' must be an absolute HTTP(S) URL")
+  }
+}
+
+
 function resolve_feed(raw) {
   if (raw == null) return null
   if (typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.include)) {
@@ -290,6 +303,7 @@ function load_config(yaml_path, { content, output } = {}) {
   cfg.support = resolve_support(raw.support)
   cfg.related_links = resolve_related_links(raw.related_links)
   cfg.feed = resolve_feed(raw.feed)
+  cfg.search = resolve_search(raw.search)
   cfg.cards_view = as_bool('cards_view', raw.cards_view, DEFAULTS.cards_view)
   const readingCards = raw.reading_cards
   if (readingCards != null && readingCards !== false &&
@@ -320,7 +334,7 @@ function load_config(yaml_path, { content, output } = {}) {
 function write_site_config(config, dest_dir) {
   const dir  = dest_dir || path.join(__dirname, '..')
   const keys = [
-    'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'landing_page', 'cards_view', 'rss',
+    'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'search', 'landing_page', 'cards_view', 'rss',
     'description', 'footer',
     'support',
     'theme', 'nav_order', 'frontmatter',
