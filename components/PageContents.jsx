@@ -1,7 +1,8 @@
 /**
- * The right sidebar's page metadata, recent posts, and site links.
+ * The right sidebar: Description, Page sections, Related Pages, Recent Posts, in that order.
  *
- * Above the xl breakpoint Nextra renders the headings before the page metadata.
+ * Above the xl breakpoint Nextra lists the sections itself; TocTitle puts the description
+ * above them and TocExtra the rest below.
  */
 import Link from 'next/link'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -13,6 +14,9 @@ import siteMeta from '../public/site-meta.json'
 // Longest entry name rendered in full; past this, Sections and Related elide. Sized to
 // one line of a panel column (12rem) so a capped name never wraps.
 const NAME_CAP = 26
+
+// The sidebar's blocks, always in this order
+const ORDER = ['description', 'sections', 'related', 'recent']
 
 
 export function cap_name(name) {
@@ -57,6 +61,18 @@ function related_items(page) {
   }
 
   return items
+}
+
+
+function site_links() {
+  /** The site's own `related_links`, offered on every page. */
+  return (siteConfig.related_links || []).map(link => ({ ...link, external: /^https?:\/\//i.test(link.href) }))
+}
+
+
+function bare(href) {
+  /** A link without its trailing slash, for comparing pages. */
+  return String(href).replace(/(.)\/$/, '$1')
 }
 
 
@@ -157,30 +173,29 @@ export default function PageContents({ order, on_navigate, render_header }) {
   const { page, sections } = useSection()
   if (!page) return render_header?.() ?? null
 
-  const related = order.includes('related') ? related_items(page) : []
-  const relatedPages = related.filter(item => !item.external)
-  const relatedLinks = new Map(related.filter(item => item.external).map(item => [item.href, item]))
-  for (const link of siteConfig.related_links || []) {
-    relatedLinks.set(link.href, { ...link, external: /^https?:\/\//i.test(link.href) })
-  }
-  const posts = siteMeta.recent_posts || []
+  // Related: this site's pages, then outside links. Neither it nor Recent Posts lists this page
+  const seen = new Set([bare(page.url)])
+  const unique = item => !seen.has(bare(item.href)) && seen.add(bare(item.href))
+  const related = order.includes('related') ? [...related_items(page), ...site_links()].filter(unique) : []
+  related.sort((a, b) => a.external - b.external)
+  const posts = (siteMeta.recent_posts || []).filter(post => bare(post.href) !== bare(page.url)).slice(0, 3)
   const format_name = render_header ? name => name : cap_name
-  const items = order.flatMap(item => {
-    if (item === 'description' && page.desc) return <Description key={item} page={page} />
-    if (item === 'sections' && sections.length) return <Sections key={item} sections={sections} on_navigate={on_navigate} format_name={format_name} />
-    if (item === 'related' && relatedPages.length) return <SidebarLinks key={item} label="Related Pages" links={relatedPages} format_name={format_name} />
-    return []
-  })
-  if (!items.length && !relatedLinks.size && !posts.length) return render_header?.() ?? null
 
-  const contents = (
-    <div className="page-contents">
-      {items}
-      {relatedLinks.size > 0 && <SidebarLinks label="Related Links" links={[...relatedLinks.values()]} format_name={format_name} />}
-      {posts.length > 0 && <SidebarLinks label="Recent Posts" links={posts} format_name={format_name} />}
-    </div>
-  )
+  // Always in this order; `order` only chooses which appear, and empty blocks are left out
+  const blocks = {
+    description: page.desc && <Description key="description" page={page} />,
+    sections: sections.length > 0 &&
+      <Sections key="sections" sections={sections} on_navigate={on_navigate} format_name={format_name} />,
+    related: related.length > 0 &&
+      <SidebarLinks key="related" label="Related Pages" links={related} format_name={format_name} />,
+    recent: posts.length > 0 &&
+      <SidebarLinks key="recent" label="Recent Posts" links={posts} format_name={format_name} />,
+  }
+  const items = ORDER.filter(name => name === 'recent' || order.includes(name))
+    .map(name => blocks[name]).filter(Boolean)
+  if (!items.length) return render_header?.() ?? null
 
+  const contents = <div className="page-contents">{items}</div>
   if (!render_header) return contents
 
   return (
@@ -194,6 +209,21 @@ export default function PageContents({ order, on_navigate, render_header }) {
 const TOC_TAIL = siteConfig.display.toc.filter(item => item !== 'sections')
 
 
+export function TocTitle() {
+  /** The head of the wide sidebar, above Nextra's list of sections: the description, then the
+   *  list's label. Spans only, as Nextra wraps it in a <p>. */
+  const { page } = useSection()
+  const desc = siteConfig.display.toc.includes('description') && page?.desc
+  return <>
+    {desc && <span className="page-contents-block toc-description">
+      <span className="panel-label">Description</span>
+      <span className="page-contents-desc">{desc}</span>
+    </span>}
+    <span className="panel-label page-contents-heading">Page sections</span>
+  </>
+}
+
+
 export function TocHeading({ children }) {
   /** Nextra's sidebar heading slot, capped the way our own lists are. */
   if (typeof children !== 'string') return children
@@ -202,5 +232,7 @@ export function TocHeading({ children }) {
 
 
 export function TocExtra() {
-  return <PageContents order={TOC_TAIL} />
+  /** The wide sidebar below its sections; the description is in TocTitle when there are any. */
+  const { sections } = useSection()
+  return <PageContents order={sections.length ? TOC_TAIL.filter(item => item !== 'description') : TOC_TAIL} />
 }

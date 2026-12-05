@@ -30,7 +30,7 @@ test('published documentation links to the exported Feed page and current reposi
   const base = JSON.parse(home.getElementById('__NEXT_DATA__').textContent).assetPrefix || ''
   const logo = home.querySelector('nav .site-logo')
   expect(logo.textContent).toBe('MndSite')
-  expect(logo.querySelector('img.site-logo-monochrome').getAttribute('src')).toBe(base + '/assets/mnd.svg')
+  expect(logo.querySelector('.site-icon-mask').getAttribute('style')).toContain(`url("${base}/assets/mnd.svg")`)
   expect(home.querySelector('head link[rel="icon"]').getAttribute('href')).toBe(base + '/assets/mnd.svg')
   expect(fs.existsSync(path.join(OUT, 'assets/mnd.svg'))).toBe(true)
   const feed = home.querySelector('nav a[aria-label="Feed"]')
@@ -92,8 +92,8 @@ test('exported Contents links resolve to the rendered headings', () => {
   const page = new DOMParser().parseFromString(html, 'text/html')
   const toc = page.querySelector('.nextra-toc')
   expect(toc).not.toBeNull()
-  expect(toc.querySelector('.panel-label').textContent).toBe('Page sections')
-  expect(toc.querySelector('.page-contents-summary .panel-label').textContent).toBe('Description')
+  expect([...toc.querySelectorAll('.panel-label')].slice(0, 2).map(label => label.textContent))
+    .toEqual(['Description', 'Page sections'])
   expect(page.querySelector('.nextra-menu-desktop a[href^="#"]')).toBeNull()
   const links = toc.querySelectorAll('a[href^="#"]')
   expect(links.length).toBeGreaterThan(0)
@@ -105,8 +105,8 @@ test('the article sidebar shows related pages and recent posts above the footer'
   const page = new DOMParser().parseFromString(html, 'text/html')
   const blocks = [...page.querySelectorAll('.nextra-toc .page-contents-block')]
   expect(blocks.map(block => block.querySelector('.panel-label').textContent))
-    .toEqual(['Description', 'Related Pages', 'Related Links', 'Recent Posts'])
-  const relatedLinks = [...blocks[2].querySelectorAll('a')].map(link => ({
+    .toEqual(['Description', 'Related Pages', 'Recent Posts'])
+  const relatedLinks = [...blocks[1].querySelectorAll('a')].map(link => ({
     text: link.textContent,
     href: link.getAttribute('href'),
   }))
@@ -114,12 +114,12 @@ test('the article sidebar shows related pages and recent posts above the footer'
     { text: 'github.com', href: 'https://github.com/kotulc/mndsite/blob/main/CHANGELOG.md' },
     { text: 'MndSite on GitHub', href: 'https://github.com/kotulc/mndsite' },
   ]))
-  expect([...blocks[3].querySelectorAll('a')].map(link => link.title))
+  expect([...blocks[2].querySelectorAll('a')].map(link => link.title))
     .toEqual(['Publishing Updates', 'Welcome'])
   expect(page.querySelector('.support-banner')).toBeNull()
-  const footerIcon = page.querySelector('footer img.site-footer-icon.site-logo-monochrome')
+  const footerIcon = page.querySelector('footer .site-footer-icon.site-icon-mask')
   const base = JSON.parse(page.getElementById('__NEXT_DATA__').textContent).assetPrefix || ''
-  expect(footerIcon.getAttribute('src')).toBe(base + '/assets/mnd.svg')
+  expect(footerIcon.getAttribute('style')).toContain(`url("${base}/assets/mnd.svg")`)
 })
 
 test('reading cards keep article content, navigation, and search anchors in sync', () => {

@@ -8,18 +8,34 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- A monochrome site icon takes the colour of the title beside it in every theme and browser (a CSS mask, not a filter).
+- `credit` (on by default) adds a "Built with MndSite" link at the bottom of the footer. `footer` no longer falls back to "Powered by mndsite and Nextra".
+- The sidebar always runs Description, Page sections, Related Pages, Recent Posts, also above 1280px wide. Related Links merge into Related Pages, outside links last. Neither list shows the page being read.
+- MndSite's own docs deploy pings the search service named by the `PING_URL` repository variable, when set, as `ping_url` does for site projects.
+
+## 0.5.1 — 2026-12-04
+
 - The reusable Pages workflow takes `ping_url`: after deploying, it asks that search service to re-read the site.
 - The cards view's panel is a tray below the deck whenever the screen is portrait, not only below 980px wide.
+
+## 0.5.0 — 2026-12-04
+
 - Math renders with KaTeX in every page: `$...$`, `$$...$$` and ```` ```math ```` blocks. A literal `$` is written `\$`.
 - `![alt](/_assets/x.svg "inline")` inlines the SVG so `currentColor` follows the theme.
 - The Feed filters by any facet, as the Pages listing does, not just tags.
 - Fixed: on Windows, a build run from a path whose drive letter differs in case (`c:` and `C:`) crashed every page with "NextRouter was not mounted".
+- `search.global` names a search service: a globe in the search bar switches between this site and all sites, remembered per reader, falling back to local results when the service fails. [Global search contract](docs/specifications/global-search.md)
+
+## 0.4.1 — 2026-12-04
+
+- An `index` page's `folder_title` labels its folder in the sidebar and cards view, apart from the page's own title.
+- Embedded mndmap players (`.mm-player`) take the site theme's colours. Site Projects shows a `Deck` component for mndmap decks.
+
+## 0.4.0 — 2026-12-03
+
 - Sites are their own projects: `npx github:kotulc/mndsite <build|dev>` from the site's folder. Each builds in `.mndsite/` beside its config, never in the MndSite checkout. `dev` ingests, watches and serves in one command; `npm run watch` and `scripts/dev.js` are gone.
 - `mndsite init` starts a site project: config, first page, `.gitignore`, and a GitHub Pages workflow that calls MndSite's reusable `pages.yml`. It replaces the starter YAML.
 - The container and CI run on Node 22 (Node 20 or newer is required); the image runs in the mounted site, so `build` needs no `--config`.
-- `search.global` names a search service: a globe in the search bar switches between this site and all sites, remembered per reader, falling back to local results when the service fails. [Global search contract](docs/specifications/global-search.md)
-- An `index` page's `folder_title` labels its folder in the sidebar and cards view, apart from the page's own title.
-- Embedded mndmap players (`.mm-player`) take the site theme's colours. Site Projects shows a `Deck` component for mndmap decks.
 - Site components import as `@site/Name`; the whole `components` folder is copied, subfolders and all. A site may install its own packages, which share MndSite's React.
 - Browse Pages opens the cards view: the whole site as cards, from folders to sections, moved through with the arrow keys, Enter and Esc. `cards_view: false` keeps the Pages listing. Ingest writes the deck to `public/cards.json`.
 - Browse published pages from the navbar or an article label. The listing combines text search with a tag or custom facet filter.

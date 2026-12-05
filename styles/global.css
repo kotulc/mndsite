@@ -278,9 +278,14 @@ html[data-chrome-footer="background"] footer {
 
 .site-logo img { flex: none; }
 
-/* Color the bundled mark from the page even when Safari chooses a different SVG fill. */
-.site-logo-monochrome { filter: brightness(0); }
-.dark .site-logo-monochrome { filter: brightness(0) invert(1); }
+/* A monochrome icon painted in the text colour (SiteIcon); Safari needs the -webkit- mask */
+.site-icon-mask {
+  display: inline-block;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: var(--site-icon) center / contain no-repeat;
+  mask: var(--site-icon) center / contain no-repeat;
+}
 
 /* Navbar icons group — wraps theme/feed/github icons */
 .navbar-icons { display: flex; align-items: center; gap: 0.5rem; }
@@ -1078,13 +1083,16 @@ button.page-contents-toggle:hover {
 
 .site-footer a:hover { color: var(--site-primary-600); }
 
-.site-footer-updated {
+.site-footer-updated,
+.site-footer .site-footer-credit {
   font-size: 0.6875rem;
   font-weight: 400;
   color: var(--site-gray-400);
   opacity: 0.65;
   letter-spacing: 0.02em;
 }
+
+.site-footer .site-footer-credit { text-decoration: none; }
 
 
 /* Feed layout and controls */
@@ -1179,3 +1187,13 @@ body .mm-player {
 /* SVGs inlined from _assets/ (`"inline"` title): sized like images, colored by the theme */
 .inline-svg { display: inline-block; max-width: 100%; color: var(--site-gray-900); }
 .inline-svg svg { display: block; max-width: 100%; height: auto; }
+
+/* The description heading the wide sidebar, in Nextra's toc title */
+.nextra-toc .toc-description {
+  display: block;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--site-gray-200);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}

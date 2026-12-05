@@ -119,8 +119,8 @@ test('test_page_contents_elides_long_names_but_keeps_them_on_hover', () => {
   expect(link.textContent).not.toContain('column')
 })
 
-test('renders Related Pages, Related Links, and Recent Posts in order', () => {
-  mock_page({ links: ['/other', 'https://example.com/forum'] })
+test('renders Related Pages, with outside links last, then Recent Posts', () => {
+  mock_page({ links: ['https://example.com/forum', '/other'] })
   find_page.mockImplementation(href => href === '/other' ? { name: 'Other', url: '/other' } : undefined)
   site_config.related_links = [
     { name: 'Forum', href: 'https://example.com/forum' },
@@ -129,10 +129,21 @@ test('renders Related Pages, Related Links, and Recent Posts in order', () => {
   siteMeta.recent_posts = [{ name: 'New post', href: '/new' }]
   const { container } = render(<PageContents order={ORDER} />)
   expect([...container.querySelectorAll('.panel-label')].map(label => label.textContent))
-    .toEqual(['Related Pages', 'Related Links', 'Recent Posts'])
-  expect(screen.getByRole('link', { name: 'Forum' })).toHaveAttribute('href', 'https://example.com/forum')
-  expect(screen.getByRole('link', { name: 'Project guide' })).toHaveAttribute('href', '/guide/')
-  expect(screen.queryByText('example.com')).not.toBeInTheDocument()
+    .toEqual(['Related Pages', 'Recent Posts'])
+  expect([...container.querySelectorAll('.related-link a')].map(link => link.textContent))
+    .toEqual(['Other', 'Project guide', 'example.com', 'New post'])
+})
+
+test('test_page_contents_omits_current_page', () => {
+  /** Neither Related Pages nor Recent Posts lists the page being read. */
+  mock_page({ url: '/here', links: ['/other'] })
+  find_page.mockImplementation(href => ({ name: href, url: href }))
+  site_config.related_links = [{ name: 'Here', href: '/here/' }]
+  siteMeta.recent_posts = [{ name: 'Here', href: '/here/' }]
+  const { container } = render(<PageContents order={ORDER} />)
+  expect([...container.querySelectorAll('.panel-label')].map(label => label.textContent))
+    .toEqual(['Related Pages'])
+  expect(screen.queryByRole('link', { name: 'Here' })).not.toBeInTheDocument()
 })
 
 test('test_page_contents_link_resolves_to_page_name_not_path', () => {

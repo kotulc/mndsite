@@ -61,9 +61,10 @@ theme:
 | `icon` | `none` | Site-relative image for the navbar mark and favicon, such as `/assets/mnd.svg` |
 | `icon_mono` | `false` | Recolor the icon to the theme's text color; transparent areas stay cutouts |
 | `repo_url` | `none` | Repository link in the navbar |
-| `footer` | `default` | Footer credits text |
+| `footer` | none | Footer text |
+| `credit` | `true` | A "Built with MndSite" link at the bottom of the footer; `false` removes it |
 | `support` | off | Support banner above the footer. [Support banner](#support-banner) |
-| `related_links` | `[]` | Site-wide links in the sidebar's **Related Links**. [Related links](#related-links) |
+| `related_links` | `[]` | Site-wide links at the end of the sidebar's **Related Pages**. [Related links](#related-links) |
 
 ### Paths [#paths]
 
@@ -100,7 +101,7 @@ How feeds work: [Publishing and versions](/features/publishing#feed).
 | `frontmatter` | see [mappings](#frontmatter-mappings) | Which frontmatter keys to read, and which label types (facets) exist |
 | `display.crumbs` | `true` | Breadcrumbs above the title |
 | `display.header` | `[date, reading_time, facets]` | Items under the title, in order |
-| `display.toc` | `[description, sections, related]` | Right sidebar blocks, in order |
+| `display.toc` | `[description, sections, related]` | Right sidebar blocks to show |
 | `display.navbar` | `[browse, feed, github, theme]` | Navbar icons, left to right |
 | `reading_cards` | per page | `{ max_depth: 2 or 3 }` or `false`. [Reading cards](#reading-cards) |
 
@@ -220,7 +221,7 @@ frontmatter:
 
 ## Display [#display]
 
-Each `display` list chooses and orders the elements of one area. Leave an item out
+Each `display` list chooses and orders the elements of one area (`toc` only chooses). Leave an item out
 to hide it, or use `[]` to hide them all. `crumbs` is `true` or `false`.
 
 | List | Items |
@@ -230,7 +231,8 @@ to hide it, or use `[]` to hide them all. `crumbs` is `true` or `false`.
 | `navbar` | `browse`, `feed`, `github`, `theme` |
 
 - Below 1280px wide, the **Page contents** button beside the title opens the `toc` content inline.
-- The sidebar adds **Related Links** and up to three **Recent Posts** when they have content.
+- The sidebar always runs Description, Page sections, Related Pages, Recent Posts; `toc` only chooses which appear. Empty blocks are left out.
+- **Related Pages** lists linked and `related` pages, then outside links and `related_links`. Up to three **Recent Posts** follow. Neither lists the page being read.
 - `header: [date, status, tags]` shows status chips between the date and tag chips.
 
 ## Reading cards [#reading-cards]
@@ -271,7 +273,7 @@ related_links:
 ```
 
 Each entry needs a title and an HTTP(S) URL or a path starting with `/`. These
-appear in **Related Links** with any external links from the article body.
+appear at the end of **Related Pages** with any external links from the article body.
 
 ## Support banner [#support-banner]
 

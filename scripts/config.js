@@ -38,6 +38,7 @@ const DEFAULTS = {
   landing_page:   'none',
   cards_view:     true,
   footer:         'default',
+  credit:         true,
   theme:          { default: DEFAULT_THEME, color: 'default', typeset: 'sans', navbar: 'none', footer: 'none' },
   display: {
     crumbs: true,
@@ -305,6 +306,7 @@ function load_config(yaml_path, { content, output } = {}) {
   cfg.feed = resolve_feed(raw.feed)
   cfg.search = resolve_search(raw.search)
   cfg.cards_view = as_bool('cards_view', raw.cards_view, DEFAULTS.cards_view)
+  cfg.credit = as_bool('credit', raw.credit, DEFAULTS.credit)
   const readingCards = raw.reading_cards
   if (readingCards != null && readingCards !== false &&
     (typeof readingCards !== 'object' || ![2, 3].includes(readingCards.max_depth))) {
@@ -335,7 +337,7 @@ function write_site_config(config, dest_dir) {
   const dir  = dest_dir || path.join(__dirname, '..')
   const keys = [
     'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'search', 'landing_page', 'cards_view', 'rss',
-    'description', 'footer',
+    'description', 'footer', 'credit',
     'support',
     'theme', 'nav_order', 'frontmatter',
     'display', 'related_links',

@@ -549,7 +549,8 @@ async function generate(config) {
       delete page.reading_cards
     }
   }
-  const recent_posts = (config.feed?.path || config.rss ? entries : []).slice(0, 3)
+  // One spare, as a post's own sidebar leaves itself out
+  const recent_posts = (config.feed?.path || config.rss ? entries : []).slice(0, 4)
     .map(({ page }) => ({ href: page.url, name: page.name }))
   const metadata = { browse, pages, ...(recent_posts.length && { recent_posts }) }
   fs.writeFileSync(TARGET.meta, JSON.stringify(metadata, null, 2) + '\n')
