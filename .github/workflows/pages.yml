@@ -20,6 +20,10 @@ on:
         description: Route prefix; `auto` takes the Pages site's own (none for a custom domain)
         type: string
         default: auto
+      ping_url:
+        description: A search service's ping endpoint, told the site's URL after each deploy
+        type: string
+        default: ''
 
 jobs:
   build:
@@ -75,3 +79,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      # Ask the search service to re-read the site; a failed ping never fails the deploy
+      - name: Ping search service
+        if: inputs.ping_url != ''
+        continue-on-error: true
+        run: |
+          curl -fsS -X POST -H 'Content-Type: application/json' \
+            --data "$(jq -n --arg url "$SITE_URL" '{url: $url}')" "$PING_URL"
+        env:
+          PING_URL: ${{ inputs.ping_url }}
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}

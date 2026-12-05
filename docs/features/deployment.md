@@ -39,6 +39,7 @@ jobs:
 |---|---|---|
 | `config` | `mndsite.yaml` | The site's config, relative to its repository |
 | `base_path` | `auto` | Route prefix; `auto` uses the Pages site's own, none for a custom domain |
+| `ping_url` | none | A search service's ping endpoint, sent `{"url": <site URL>}` after each deploy; a failed ping doesn't fail the deploy |
 
 - It builds with the MndSite commit it is called at: `@v0.4.0` pins a release.
 - It installs the site's own packages when the repository has a `package.json`.

@@ -8,6 +8,8 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- The reusable Pages workflow takes `ping_url`: after deploying, it asks that search service to re-read the site.
+- The cards view's panel is a tray below the deck whenever the screen is portrait, not only below 980px wide.
 - Math renders with KaTeX in every page: `$...$`, `$$...$$` and ```` ```math ```` blocks. A literal `$` is written `\$`.
 - `![alt](/_assets/x.svg "inline")` inlines the SVG so `currentColor` follows the theme.
 - The Feed filters by any facet, as the Pages listing does, not just tags.
