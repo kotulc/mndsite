@@ -20,14 +20,12 @@ on:
         description: Route prefix; `auto` takes the Pages site's own (none for a custom domain)
         type: string
         default: auto
-      ping_url:
-        description: A search service's ping endpoint, told the site's URL after each deploy
-        type: string
-        default: ''
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      ping: ${{ steps.build.outputs.ping }}
     steps:
       - uses: actions/checkout@v4
 
@@ -57,10 +55,14 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
 
+      # Builds, then hands the deploy job the config's `search.ping`
       - name: Build
+        id: build
         run: |
           if [ "$BASE" = auto ]; then export BASE_PATH="$PAGES_BASE"; else export BASE_PATH="$BASE"; fi
           node _mndsite/scripts/cli.js build --config "$CONFIG" --output "$RUNNER_TEMP/site"
+          node -e "const { load_config } = require('./_mndsite/scripts/config')
+            console.log('ping=' + (load_config(process.argv[1]).search?.ping || ''))" "$CONFIG" >> "$GITHUB_OUTPUT"
         env:
           CONFIG: ${{ inputs.config }}
           BASE: ${{ inputs.base_path }}
@@ -80,13 +82,13 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-      # Ask the search service to re-read the site; a failed ping never fails the deploy
+      # Ask the config's search service to re-read the site; a failed ping never fails the deploy
       - name: Ping search service
-        if: inputs.ping_url != ''
+        if: needs.build.outputs.ping != ''
         continue-on-error: true
         run: |
           curl -fsS -X POST -H 'Content-Type: application/json' \
             --data "$(jq -n --arg url "$SITE_URL" '{url: $url}')" "$PING_URL"
         env:
-          PING_URL: ${{ inputs.ping_url }}
+          PING_URL: ${{ needs.build.outputs.ping }}
           SITE_URL: ${{ steps.deployment.outputs.page_url }}

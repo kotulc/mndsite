@@ -111,7 +111,10 @@ function rewrite_asset_refs(content) {
   // follows the theme; a missing file falls back to an <img>
   out = out.replace(/!\[([^\]]*)\]\(\/_assets\/([^)\s]+\.svg)\s+"inline"\)/gi, (match, alt, file) => {
     const svg = inline_svg(file)
-    if (!svg) return `![${alt}](/_assets/${file})`
+    if (!svg) {
+      _warnings.push(`missing inline SVG → /_assets/${file} (only the content root's _assets/ is copied)`)
+      return `![${alt}](/_assets/${file})`
+    }
     return `<span className="inline-svg" role="img" aria-label={${JSON.stringify(alt)}} ` +
       `dangerouslySetInnerHTML={{ __html: ${JSON.stringify(svg)} }} />`
   })
@@ -283,7 +286,8 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
     slug,
     title,
     url,
-    content: body,
+    // The page as written: inlined SVGs and image tags are not part of its text
+    content: strip_fm(raw),
     source:  [rel, path.basename(src_entry)].filter(Boolean).join('/'),
     created: fs.statSync(src_entry).mtime.toISOString().slice(0, 10),
     fm,

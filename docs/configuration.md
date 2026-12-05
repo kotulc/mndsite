@@ -82,7 +82,8 @@ theme:
 | `nav_order` | `{}` | Sibling order per folder. [Navigation order](#navigation-order) |
 | `landing_page` | `none` | Route to open from `/`, such as `/about/` or the Feed path |
 | `cards_view` | `true` | Browse Pages opens the site as cards; `false` opens the Pages listing. Needs `browse` in `display.navbar`. [Cards view](#cards-view) |
-| `search.global` | unset | A search service's URL; readers can then search all sites from the search bar. [All-sites search](#all-sites-search) |
+| `search.global` | MndSite's service | The search service readers search all sites through; `none` turns it off. [All-sites search](#all-sites-search) |
+| `search.ping` | MndSite's service | Told the site's URL after each Pages deploy, so the service re-reads its feed; `none` turns it off |
 
 ### Feed and subscriptions [#feed-settings]
 
@@ -144,16 +145,22 @@ and label filters. Navbar search and label chips open it.
 
 ### All-sites search [#all-sites-search]
 
+Every site uses MndSite's search service unless it names another or turns it off:
+
 ```yaml
 search:
-  global: https://search.example.org/api/mndsearch
+  global: https://search.example.org/api/mndsearch   # or none
+  ping: https://search.example.org/api/ping          # or none
 ```
+
+`search: none` turns both off.
 
 - A globe at the end of the search bar switches between this site and all sites; it lights while on.
 - Search stays local until a reader turns it on; their choice is remembered in their browser.
 - Local results offer **Search all sites**, which turns it on and says that searches go to the service.
 - If the service is down or slow, this site's results show with a quiet note.
 - Any service answering the [global search contract](/specifications/global-search) can be named.
+- After a deploy, the Pages workflows post `{"url": <site URL>}` to `search.ping`. The service then re-reads the feed of a site it indexes; a failed ping doesn't fail the deploy.
 
 ## Cards view [#cards-view]
 

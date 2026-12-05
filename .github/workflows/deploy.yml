@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      ping: ${{ steps.build.outputs.ping }}
     steps:
       - uses: actions/checkout@v4
 
@@ -18,11 +20,15 @@ jobs:
 
       - run: npm ci
 
+      # Builds, then hands the deploy job the config's `search.ping`
       - name: Build
+        id: build
         run: |
           FLAGS=""
           if [ -n "${{ vars.CONTENT_SOURCE }}" ]; then FLAGS="--content ${{ vars.CONTENT_SOURCE }}"; fi
           node scripts/cli.js build --config mndsite.yaml $FLAGS
+          node -e "const { load_config } = require('./scripts/config')
+            console.log('ping=' + (load_config('mndsite.yaml').search?.ping || ''))" >> "$GITHUB_OUTPUT"
         env:
           BASE_PATH: ${{ vars.BASE_PATH }}
 
@@ -48,14 +54,13 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      # With a PING_URL repository variable, ask that search service to re-read the docs; a
-      # failed ping never fails the deploy
+      # Ask the config's search service to re-read the docs; a failed ping never fails the deploy
       - name: Ping search service
-        if: vars.PING_URL != ''
+        if: needs.build.outputs.ping != ''
         continue-on-error: true
         run: |
           curl -fsS -X POST -H 'Content-Type: application/json' \
             --data "$(jq -n --arg url "$SITE_URL" '{url: $url}')" "$PING_URL"
         env:
-          PING_URL: ${{ vars.PING_URL }}
+          PING_URL: ${{ needs.build.outputs.ping }}
           SITE_URL: ${{ steps.deployment.outputs.page_url }}

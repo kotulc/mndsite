@@ -29,6 +29,12 @@ const FACET_DEFAULTS = {
   status:     { key: ['status'],     label: 'Status',     color: 'amber' },
 }
 
+// MndSite's all-sites search service, used unless a site names another or none
+const SEARCH = {
+  global: 'https://trendly-gamma-six.vercel.app/api/mndsearch',
+  ping:   'https://trendly-gamma-six.vercel.app/api/ping',
+}
+
 const DEFAULTS = {
   icon:           'none',
   icon_mono:      false,
@@ -99,14 +105,24 @@ function resolve_rss(raw) {
 }
 
 function resolve_search(raw) {
-  /** `search.global`: the service other sites are searched through (absolute HTTP(S) URL). */
-  if (raw == null || raw === false || unset(raw.global)) return null
+  /** `search.global` (searched from the search bar) and `search.ping` (told the site's URL after
+   *  each deploy): absolute HTTP(S) URLs, MndSite's service unless named; `none` turns one off,
+   *  `search: none` both. */
+  if (raw === false || (typeof raw === 'string' && unset(raw))) return null
+  const search = { ...SEARCH, ...raw }
+  const urls = Object.entries(search).filter(([key, value]) => key in SEARCH && !unset(value))
+  return urls.length ? Object.fromEntries(urls.map(([key, value]) => [key, service_url(key, value)])) : null
+}
+
+
+function service_url(key, value) {
+  /** A search service's absolute HTTP(S) URL. */
   try {
-    const url = new URL(raw.global)
+    const url = new URL(value)
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error()
-    return { global: url.href }
+    return url.href
   } catch {
-    throw new Error("mndsite.yaml: 'search.global' must be an absolute HTTP(S) URL")
+    throw new Error(`mndsite.yaml: 'search.${key}' must be an absolute HTTP(S) URL or none`)
   }
 }
 

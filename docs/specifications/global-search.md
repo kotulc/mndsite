@@ -8,8 +8,8 @@ status: preview
 
 # Global Search
 
-`search.global: <url>` in `mndsite.yaml` names a search service. Readers can then search
-other sites from the same search bar; without it, search stays local. Any service that answers
+`search.global: <url>` in `mndsite.yaml` names a search service, MndSite's own by default. Readers
+can then search other sites from the same search bar; with `none`, search stays local. Any service that answers
 the request below can be the one named. The site calls it from the reader's browser.
 
 ## Request [#request]

@@ -84,7 +84,7 @@ import 'mndmap/style.css'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
-export default function Deck({ src, height = 480 }) {
+export default function Deck({ src, start, height = 480 }) {
   const [shown, setShown] = useState(null)
 
   // Load and read the deck in the browser; a bad deck shows its problems instead
@@ -96,7 +96,7 @@ export default function Deck({ src, height = 480 }) {
 
   return (
     <div style={{ height }}>
-      {shown?.deck && <Player deck={shown.deck} />}
+      {shown?.deck && <Player deck={shown.deck} start={start} />}
       {shown?.problems && <Problems problems={shown.problems} />}
     </div>
   )
@@ -106,9 +106,10 @@ export default function Deck({ src, height = 480 }) {
 ```mdx
 import Deck from '@site/Deck'
 
-<Deck src="/_assets/build.deck.yaml" />
+<Deck src="/_assets/build.deck.yaml" start={2} />
 ```
 
+- `start` opens the player at that slide, counted from 1.
 - Players take the site's theme colours; set `--mm-*` on `.mm-player` to change them.
 - A player owns the arrow keys only once clicked or focused.
 

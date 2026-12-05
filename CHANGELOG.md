@@ -8,6 +8,12 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- A folder's breadcrumb uses its `folder_title`. Page excerpts and word counts come from the page as written, not from inlined SVG markup.
+- A missing `"inline"` SVG is reported as a build warning. Site Projects' `Deck` example takes `start`, the slide to open at.
+- `search.global` and the new `search.ping` default to MndSite's search service; `none` turns either off, `search: none` both. The Pages workflows ping `search.ping` from the config, replacing the `ping_url` input and the `PING_URL` repository variable.
+
+## 0.5.2 — 2026-12-05
+
 - A monochrome site icon takes the colour of the title beside it in every theme and browser (a CSS mask, not a filter).
 - `credit` (on by default) adds a "Built with MndSite" link at the bottom of the footer. `footer` no longer falls back to "Powered by mndsite and Nextra".
 - The sidebar always runs Description, Page sections, Related Pages, Recent Posts, also above 1280px wide. Related Links merge into Related Pages, outside links last. Neither list shows the page being read.
