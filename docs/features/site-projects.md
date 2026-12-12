@@ -69,12 +69,8 @@ Relative imports (`../components/custom/Widget`) still work, but break when a pa
 
 ### Example: an mndmap deck [#mndmap-deck]
 
-[mndmap](https://github.com/kotulc/mndmap) plays YAML slide decks. Install it, then wrap its
-`Player` in a component that loads a deck from the content's `_assets/`:
-
-```bash
-npm i github:kotulc/mndmap#v0.3.1
-```
+[mndmap](https://github.com/kotulc/mndmap) plays YAML slide decks. It ships with MndSite, so a
+site only wraps its `Player` in a component that loads a deck from the content's `_assets/`:
 
 ```jsx
 // site/components/Deck.jsx
@@ -84,7 +80,7 @@ import 'mndmap/style.css'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
-export default function Deck({ src, start, height = 480 }) {
+export default function Deck({ src, start }) {
   const [shown, setShown] = useState(null)
 
   // Load and read the deck in the browser; a bad deck shows its problems instead
@@ -95,7 +91,7 @@ export default function Deck({ src, start, height = 480 }) {
   }, [src])
 
   return (
-    <div style={{ height }}>
+    <div className="site-deck">
       {shown?.deck && <Player deck={shown.deck} start={start} />}
       {shown?.problems && <Problems problems={shown.problems} />}
     </div>
@@ -110,7 +106,10 @@ import Deck from '@site/Deck'
 ```
 
 - `start` opens the player at that slide, counted from 1.
-- Players take the site's theme colours; set `--mm-*` on `.mm-player` to change them.
+- `site-deck` sizes the player to the reader's screen: 16:10, or 3:4 under 640px, never taller
+  than 85% of the screen.
+- Players take the site's theme from the suite tokens (`--mnd-*`); set `--mm-*` on `.mm-player`
+  to change one player.
 - A player owns the arrow keys only once clicked or focused.
 
 ## Workspace [#workspace]

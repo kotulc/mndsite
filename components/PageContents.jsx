@@ -154,7 +154,7 @@ function ContentsToggle({ children, render_header }) {
   return (
     <>
       {render_header(
-        <button type="button" className="icon-link page-contents-toggle" ref={button}
+        <button type="button" className="mnd-tool icon-link page-contents-toggle" ref={button}
           aria-label="Page contents" aria-expanded={open} aria-controls={id} title="Page contents"
           onClick={() => set_open(!open)}>
           <span className="page-contents-icon" aria-hidden="true">i</span>

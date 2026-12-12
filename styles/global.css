@@ -1,74 +1,40 @@
 /* Mobile-first global styles for mndsite */
 
-/* Site design tokens — primary shades derive from Nextra's theme-injected hue/saturation
-   (set via theme.color in mndsite.yaml), so custom classes follow the configured palette */
+/* Site tokens: aliases of the suite's --mnd-* (mndmap/theme.css, imported first), which picks
+   light, dark, modern or neo from <html>. The accent hue follows Nextra's (theme.color). */
 :root {
-  color-scheme: light;
-  --site-hs: var(--nextra-primary-hue, 212deg) var(--nextra-primary-saturation, 100%);
-  --site-primary-100: hsl(var(--site-hs) 94%);
-  --site-primary-600: hsl(var(--site-hs) 45%);
-  --site-primary-700: hsl(var(--site-hs) 39%);
-  --site-gray-100: #f3f4f6;
-  --site-gray-200: #e5e7eb;
+  --mnd-hue: var(--nextra-primary-hue, 212deg);
+  --mnd-sat: var(--nextra-primary-saturation, 100%);
+  --site-primary-100: var(--mnd-wash);
+  --site-primary-600: var(--mnd-accent);
+  --site-primary-700: var(--mnd-accent-strong);
+  --site-gray-100: var(--mnd-fill);
+  --site-gray-200: var(--mnd-raised);
+  --site-gray-400: var(--mnd-faint);
+  --site-gray-500: var(--mnd-dim);
+  --site-gray-600: color-mix(in oklab, var(--mnd-dim), var(--mnd-ink) 40%);
+  --site-gray-900: var(--mnd-ink);
+  --site-section-link: var(--mnd-dim);
+  --site-chrome-bg: var(--mnd-ground);
+  --site-theme-surface: var(--mnd-surface);
   --crumb-height: 1.5rem;   /* breadcrumb row height */
-  --site-gray-400: #9ca3af;
-  --site-gray-500: #6b7280;
-  --site-gray-600: #4b5563;
-  --site-gray-900: #111827;
-  --site-section-link: var(--site-gray-500);
-  --site-chrome-bg: #fff;   /* page background — used by theme.navbar/footer: background */
   --content-gutter: 1.5rem;
 }
 
-:is(html[class~="dark"]) {
-  color-scheme: dark;
-  --site-primary-100: hsl(var(--site-hs) 45% / 0.18);
-  --site-primary-600: hsl(var(--site-hs) 60%);
-  --site-primary-700: hsl(var(--site-hs) 70%);
-  --site-gray-100: hsl(0 0% 100% / 0.08);
-  --site-gray-200: hsl(0 0% 100% / 0.12);
-  --site-gray-400: #737373;
-  --site-gray-500: #8a8a8a;
-  --site-gray-600: #a3a3a3;
-  --site-gray-900: #ededed;
-  --site-section-link: #9ca3af;
-  --site-chrome-bg: #111;
-}
+:root.dark { --site-section-link: var(--site-gray-600); }
 
-/* Neo and Modern use mndflow's retro and cyanotype palettes. */
+/* Nextra's own accent follows the modern and neo palettes */
 html[data-theme="neo"] {
   --nextra-primary-hue: 142deg;
   --nextra-primary-saturation: 64%;
-  --site-chrome-bg: oklch(.145 .015 160);
-  --site-theme-surface: oklch(.195 .0175 160);
-  --site-gray-100: oklch(.255 .02 160);
-  --site-gray-200: oklch(.335 .0275 160);
-  --site-gray-400: oklch(.50 .03 160);
-  --site-gray-500: oklch(.65 .035 160);
-  --site-gray-600: oklch(.75 .035 160);
-  --site-gray-900: oklch(.88 .05 160);
-  --site-primary-600: oklch(.80 .19 150);
 }
 
 html[data-theme="modern"] {
   --nextra-primary-hue: 204deg;
   --nextra-primary-saturation: 76%;
-  --site-chrome-bg: oklch(.225 .0225 245);
-  --site-theme-surface: oklch(.275 .02625 245);
-  --site-gray-100: oklch(.335 .03 245);
-  --site-gray-200: oklch(.45 .04125 245);
-  --site-gray-400: oklch(.545 .045 245);
-  --site-gray-500: oklch(.68 .0525 245);
-  --site-gray-600: oklch(.78 .0525 245);
-  --site-gray-900: oklch(.945 .04 245);
-  --site-primary-600: oklch(.86 .13 230);
 }
 
-html:is([data-theme="neo"], [data-theme="modern"]) {
-  --site-primary-100: color-mix(in oklch, var(--site-primary-600) 16%, transparent);
-  --site-primary-700: color-mix(in oklch, var(--site-primary-600), var(--site-gray-900) 25%);
-  --site-section-link: var(--site-gray-600);
-}
+body { font-family: var(--mnd-font); }
 
 html:is([data-theme="neo"], [data-theme="modern"]) :is(body, .nextra-content, .page-title-row h1) {
   color: var(--site-gray-900);
@@ -76,10 +42,6 @@ html:is([data-theme="neo"], [data-theme="modern"]) :is(body, .nextra-content, .p
 
 html:is([data-theme="neo"], [data-theme="modern"]) body {
   background-color: var(--site-chrome-bg);
-}
-
-html[data-theme="neo"] body {
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 
 html:is([data-theme="neo"], [data-theme="modern"]) :is(.theme-toggle, a.nx-text-primary-600:not([data-reading-open])) {
@@ -433,20 +395,13 @@ body:has(.support-banner) {
 /* All-sites search (components/GlobalSearch.jsx): a globe at the bar's end, lit while on */
 .search-has-global { position: relative; }
 .search-has-global input { padding-inline-end: 2.25rem; }
+/* The all-sites toggle: a .mnd-tool set inside the search box's end */
 .search-global {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: .3rem;
+  inset-inline-end: .1rem;
   margin-block: auto;
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: .375rem;
-  color: var(--site-gray-500);
 }
-.search-global:hover { color: var(--site-gray-900); }
-.search-global[aria-pressed=true] { color: var(--site-primary-600); }
 .search-global-told { outline: 2px solid var(--site-primary-600); outline-offset: 1px; }
 .search-global-tip {
   position: absolute;
@@ -621,28 +576,8 @@ html:has(.published-feed) {
 
 
 /* Navbar icon buttons/links (GitHub, feed, theme toggle) */
-.icon-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 9999px;
-  color: var(--site-gray-600);
-  transition: background 0.15s, color 0.15s;
-}
-
-.icon-link:hover {
-  background: var(--site-gray-100);
-  color: var(--site-gray-900);
-}
-
-.icon-link:focus-visible {
-  outline: 2px solid var(--site-primary-600);
-  outline-offset: 2px;
-}
-
-button.icon-link { border: none; background: transparent; cursor: pointer; }
+/* Navbar and panel icons are the suite's .mnd-tool; they only keep a quick fade here */
+.icon-link { transition: background 0.15s, color 0.15s; }
 
 
 .feed-subscribe {
@@ -718,14 +653,11 @@ img {
   margin: 0.75rem 0 1.25rem;
 }
 
+/* Chips take the suite's .mnd-chip shape; mndsite adds only weight, case and facet colours */
 .chip {
-  display: inline-block;
-  padding: 0.2rem 0.6rem;
-  border-radius: 0.25rem;
-  font-size: 0.75rem;
   font-weight: 500;
-  line-height: 1.4;
   text-transform: lowercase;
+  text-decoration: none;
 }
 
 .chip-tag {
@@ -739,13 +671,14 @@ img {
 
 :is(html[class~="dark"]) .chip-custom { background: hsl(150 30% 18%); color: hsl(150 55% 70%); }
 
-/* Custom hover tooltip only — use data-tooltip so the browser does not also show native title */
+/* Tooltip from data-tooltip (not title, so the browser adds none), shown on hover and on focus,
+   so a tap or a Tab shows it too */
 .chip[data-tooltip] {
   position: relative;
   cursor: help;
 }
 .chip[data-tooltip]:hover::after,
-.chip[data-tooltip]:focus-visible::after {
+.chip[data-tooltip]:focus::after {
   content: attr(data-tooltip);
   position: absolute;
   left: 50%;
@@ -1173,18 +1106,6 @@ article:has(.published-feed) h1 {
 .browse-result .tag-list { margin-top: .5rem; }
 .tag-list a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
-/* mndmap players a site embeds take the site's theme, as the cards view does, in place of
-   the package's own light and dark (`body` outranks the package's `.mm-player`). */
-body .mm-player {
-  --mm-ground: var(--site-chrome-bg);
-  --mm-fill: color-mix(in oklab,var(--site-gray-900) 6%,var(--site-chrome-bg));
-  --mm-node: color-mix(in oklab,var(--site-gray-900) 8%,var(--site-chrome-bg));
-  --mm-line: color-mix(in oklab,var(--site-gray-900) 24%,var(--site-chrome-bg));
-  --mm-stroke: color-mix(in oklab,var(--site-gray-900) 32%,var(--site-chrome-bg));
-  --mm-ink: var(--site-gray-900);
-  --mm-dim: var(--site-gray-500);
-  --mm-accent: var(--site-primary-600);
-}
 
 /* SVGs inlined from _assets/ (`"inline"` title): sized like images, colored by the theme */
 .inline-svg { display: inline-block; max-width: 100%; color: var(--site-gray-900); }
@@ -1219,3 +1140,52 @@ body .mm-player {
   font-size: 0.8125rem;
   font-weight: 400;
 }
+
+/* An embedded mndmap player (`<div className="site-deck">`): the reader's shape, wide or upright,
+   never taller than the screen */
+.site-deck { width: 100%; aspect-ratio: 16 / 10; max-height: 85vh; }
+
+@media (max-width: 639px) {
+  .site-deck { aspect-ratio: 3 / 4; }
+}
+
+/* Targets: every control reaches the suite's --mnd-target (40px on a coarse pointer). Buttons
+   grow; text links and chips keep their look and grow an invisible hit area around them. */
+:is(.reading-controls button, .nextra-button, .nextra-sidebar-container li > :is(a, button)) {
+  min-height: var(--mnd-target);
+}
+
+.nextra-button { min-width: var(--mnd-target); }
+
+.nextra-search input { min-height: var(--mnd-target); }
+
+:is(.mnd-chip, .page-crumbs a, .related-link a, .page-contents-list a, .site-footer a,
+  .feed-subscribe, .cards-go, a.cards-label, a.cards-read, .nextra-toc a, .subheading-anchor,
+  .nextra-nav-container nav > a:first-child, .nextra-content > main > .nx-border-t > a[title]) {
+  position: relative;
+}
+
+:is(.mnd-chip, .page-crumbs a, .related-link a, .page-contents-list a, .site-footer a,
+  .feed-subscribe, .cards-go, a.cards-label, a.cards-read, .nextra-toc a, .subheading-anchor,
+  .nextra-nav-container nav > a:first-child, .nextra-content > main > .nx-border-t > a[title])::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, var(--mnd-target));
+  height: max(100%, var(--mnd-target));
+  transform: translate(-50%, -50%);
+}
+
+/* Heading anchors show without hover: faint on touch, full on keyboard focus */
+@media (hover: none) {
+  .subheading-anchor { opacity: .4; }
+}
+
+.subheading-anchor:focus-visible { opacity: 1; }
+
+/* Nextra's fixed light and dark surfaces and borders, on the suite tokens in every theme */
+html .nx-bg-white, html.dark .dark\:nx-bg-dark { background-color: var(--mnd-ground); }
+html.dark .dark\:nx-bg-neutral-900 { background-color: var(--mnd-surface); }
+html.dark .dark\:nx-bg-neutral-800 { background-color: var(--mnd-raised); }
+html.dark .dark\:nx-border-neutral-800 { border-color: var(--mnd-line); }

@@ -84,7 +84,7 @@ const BrowseLink = siteConfig.cards_view ? CardsView : Link
 
 
 const THEME_CSS = [
-  siteConfig.theme.font_stack && `body{font-family:${siteConfig.theme.font_stack}}`,
+  siteConfig.theme.font_stack && `:root{--mnd-font:${siteConfig.theme.font_stack}}`,
   bg_rules('.nextra-nav-container-blur', siteConfig.theme.navbar),
   bg_rules('footer', siteConfig.theme.footer),
   chip_rules(siteConfig.frontmatter.facets),
@@ -135,7 +135,7 @@ export default {
       <div className="navbar-icons">
         {siteConfig.display.navbar.map(item => {
           if (item === 'browse') return (
-            <BrowseLink key={item} href={siteMeta.browse} className="icon-link browse-link" aria-label="Browse pages" title="Browse pages">
+            <BrowseLink key={item} href={siteMeta.browse} className="mnd-tool icon-link browse-link" aria-label="Browse pages" title="Browse pages">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7" rx="1.25" />
                 <rect x="14" y="3" width="7" height="7" rx="1.25" />

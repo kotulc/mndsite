@@ -1,4 +1,5 @@
 /** Next.js custom App wrapper — imports global styles and any providers. */
+import 'mndmap/theme.css'
 import 'nextra-theme-docs/style.css'
 import 'katex/dist/katex.min.css'
 import '../styles/global.css'

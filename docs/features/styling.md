@@ -36,9 +36,12 @@ across ingest runs. Do not edit `pages/_app.jsx` directly.
 
 ## Site CSS variables
 
-`styles/global.css` defines a set of `--site-*` design tokens at the top of the
-file. They adapt to Dark, Light, Modern, and Neo. Light and Dark use the configured
-`theme.color` palette. Modern and Neo provide their own primary colors.
+Colours, type and sizes come from the mnd suite's tokens (`--mnd-*` in `mndmap/theme.css`,
+imported first), shared with mndmap's players and mndflow. They adapt to Dark, Light, Modern
+and Neo. Light and Dark take their accent from `theme.color`; Modern and Neo bring their own.
+`theme.typeset` sets `--mnd-font`.
+
+`styles/global.css` keeps its `--site-*` names as aliases of them:
 
 ```css
 /* Gray scale */
@@ -60,6 +63,9 @@ Use these variables in component styles so colors adapt to the active theme.
 ```css
 .my-element { color: var(--site-gray-600); }
 ```
+
+The suite's parts are available too: `.mnd-tool` (icon buttons), `.mnd-chip` and `.mnd-card`.
+Controls reach `--mnd-target`, 40px on a touch screen.
 
 The reading-card hint blends the feed accent with the muted feed text color.
 

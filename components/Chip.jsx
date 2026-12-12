@@ -9,8 +9,9 @@ export default function Chip({ label, variant = 'tag', tooltip, href, children }
   const Element = href ? Link : 'span'
   return (
     <Element href={href}
-      className={`chip chip-${variant}`}
+      className={`mnd-chip chip chip-${variant}`}
       data-tooltip={tooltip || undefined}
+      tabIndex={tooltip && !href ? 0 : undefined}
       aria-label={tooltip ? `${label}. ${tooltip}` : undefined}
     >
       {children ?? label}

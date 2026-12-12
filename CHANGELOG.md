@@ -8,9 +8,12 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- Takes the mnd suite's look from `mndmap/theme.css`: `--site-*` are aliases of `--mnd-*`, `theme.color` sets the accent and `theme.typeset` sets `--mnd-font`. Nextra's chrome, the cards view, chips (`.mnd-chip`) and navbar tools (`.mnd-tool`) follow it in every theme; embedded players follow it on their own.
+- Every control reaches the suite's target size (40px on touch screens): buttons grow, and links and chips get a larger hit area. Chip tooltips show on tap and keyboard focus; heading anchors show on touch screens.
+- `site-deck` sizes an embedded player to the screen (16:10, 3:4 under 640px, at most 85vh); the Site Projects `Deck` example uses it in place of a fixed height and no longer installs mndmap itself.
 - `"wide"` frames an `_assets/` SVG across the whole article, past the text column, alone or as `"inline wide"`. Inlined SVGs with a percent width fill the column.
 - Asset references inside code spans and fences are left as written, not rewritten into images.
-- mndmap 0.3.1 is a dependency, vendored as `vendor/mndmap-0.3.1.tgz`. Embedded players map its node fill and border (`--mm-node`, `--mm-stroke`) from the site theme, so nodes stay readable in dark themes.
+- mndmap 0.3.1 is a dependency, vendored as `vendor/mndmap-0.3.1.tgz`.
 
 
 ## 0.6.0 — 2026-12-05

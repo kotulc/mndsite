@@ -35,7 +35,7 @@ export function panel(deck, id, shown = l => ({ text: l.term })) {
     const { labels = [], date, minutes } = card.head ?? {}
     const chips = labels.map(shown).filter(l => l !== null).map(({ text, href, cls = '' }) => {
       const [open, close] = href ? [`a href="${esc(href)}"`, 'a'] : ['span', 'span']
-      return `<${open} class="cards-label ${cls}">${esc(text)}</${close}>`
+      return `<${open} class="mnd-chip cards-label ${cls}">${esc(text)}</${close}>`
     })
     const when = date && new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
     const line = [when, minutes && `${minutes} min read`].filter(Boolean).join(' · ')

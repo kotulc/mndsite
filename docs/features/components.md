@@ -65,7 +65,7 @@ or change their depth in YAML or page frontmatter. [Reading cards](/configuratio
 
 The Browse Pages button with `cards_view` on. It loads `public/cards.json` and the
 deck code in `components/cards/` on first open, and draws the deck in the article column.
-Styles are in `styles/cards.css`, mixed from the theme's `--site-*` colours.
+Styles are in `styles/cards.css`, on the suite's `--mnd-*` colours and type scale.
 [Cards view](/configuration#cards-view)
 
 ### TagList

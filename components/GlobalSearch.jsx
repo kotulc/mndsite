@@ -97,7 +97,7 @@ export function GlobalToggle({ global }) {
   }, [told])
 
   return <>
-    <button type="button" className={`search-global${told ? ' search-global-told' : ''}`}
+    <button type="button" className={`mnd-tool search-global${told ? ' search-global-told' : ''}`}
       aria-pressed={on} aria-label="Search all sites"
       title={on ? `Searching all sites through ${HOST}` : 'Search all sites'}
       onClick={() => set(!on)}>
