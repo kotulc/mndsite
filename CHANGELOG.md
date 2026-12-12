@@ -9,6 +9,7 @@ sections describe the behavior at the time of each release. The
 ## Unreleased
 
 - A folder's breadcrumb uses its `folder_title`. Page excerpts and word counts come from the page as written, not from inlined SVG markup.
+- `"wide"` frames an `_assets/` SVG across the whole article, past the text column, alone or as `"inline wide"`. Inlined SVGs with a percent width fill the column.
 - A missing `"inline"` SVG is reported as a build warning. Site Projects' `Deck` example takes `start`, the slide to open at.
 - `search.global` and the new `search.ping` default to MndSite's search service; `none` turns either off, `search: none` both. The Pages workflows ping `search.ping` from the config, replacing the `ping_url` input and the `PING_URL` repository variable.
 

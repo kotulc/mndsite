@@ -107,16 +107,20 @@ function rewrite_asset_refs(content) {
   let out = content
     .replace(/\]\(\.\.\/_assets\//g, '](/_assets/')
     .replace(/\]\(\.\/_assets\//g, '](/_assets/')
-  // `![alt](/_assets/x.svg "inline")` puts the SVG itself in the page, so `currentColor`
-  // follows the theme; a missing file falls back to an <img>
-  out = out.replace(/!\[([^\]]*)\]\(\/_assets\/([^)\s]+\.svg)\s+"inline"\)/gi, (match, alt, file) => {
-    const svg = inline_svg(file)
-    if (!svg) {
+  // Title words: `"inline"` puts the SVG itself in the page, so `currentColor` follows the
+  // theme (a missing file falls back to an <img>); `"wide"` frames it wider than the text
+  const titled = /!\[([^\]]*)\]\(\/_assets\/([^)\s]+\.svg)\s+"((?:inline|wide)(?:\s+(?:inline|wide))?)"\)/gi
+  out = out.replace(titled, (match, alt, file, title) => {
+    const words = title.toLowerCase().split(/\s+/)
+    let fig = `![${alt}](/_assets/${file})`
+    const svg = words.includes('inline') && inline_svg(file)
+    if (svg) {
+      fig = `<span className="inline-svg" role="img" aria-label={${JSON.stringify(alt)}} ` +
+        `dangerouslySetInnerHTML={{ __html: ${JSON.stringify(svg)} }} />`
+    } else if (words.includes('inline')) {
       _warnings.push(`missing inline SVG → /_assets/${file} (only the content root's _assets/ is copied)`)
-      return `![${alt}](/_assets/${file})`
     }
-    return `<span className="inline-svg" role="img" aria-label={${JSON.stringify(alt)}} ` +
-      `dangerouslySetInnerHTML={{ __html: ${JSON.stringify(svg)} }} />`
+    return words.includes('wide') ? `<figure className="figure-wide">\n\n${fig}\n\n</figure>` : fig
   })
   // Nextra's image pipeline rejects SVG markdown images — emit an <img> instead. Raw tags
   // skip the pipeline's base-path handling, so resolve it from the build environment.
