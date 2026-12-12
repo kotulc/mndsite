@@ -4,7 +4,7 @@ import Breadcrumbs from './components/Breadcrumbs'
 import CardsView from './components/CardsView'
 import PageHeader from './components/PageHeader'
 import TagList from './components/TagList'
-import PageContents, { TocExtra, TocHeading } from './components/PageContents'
+import PageContents, { TocExtra, TocHeading, TocTitle } from './components/PageContents'
 import { SiteFooterLayout } from './components/SiteFooter'
 import SiteIcon from './components/SiteIcon'
 import GitHubLink from './components/GitHubLink'
@@ -171,7 +171,7 @@ export default {
   editLink: { component: null },
   // Nextra renders the section list and scroll-spy above the page metadata.
   toc: TOC_HAS_SECTIONS
-    ? { title: <span className="panel-label page-contents-heading">Page sections</span>, extraContent: <TocExtra />, headingComponent: TocHeading }
+    ? { title: <TocTitle />, extraContent: <TocExtra />, headingComponent: TocHeading }
     : { component: () => <PageContents order={siteConfig.display.toc} /> },
   components: {
     h1: PageTitle,

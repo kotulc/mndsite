@@ -1,5 +1,5 @@
 /**
- * Site footer: icon, credits, and build timestamp.
+ * Site footer: icon, the site's footer text, build timestamp, and the MndSite credit.
  * Edit this file to customize the footer that appears on every page.
  */
 import Link from 'next/link'
@@ -36,18 +36,13 @@ export default function SiteFooter() {
   return (
     <div className="site-footer">
       <SiteIcon className="site-footer-icon" size={44} />
-      <span>
-        {siteConfig.footer || (
-          <>
-            Powered by{' '}
-            <a href="https://github.com/kotulc/mndsite" target="_blank" rel="noopener noreferrer">mndsite</a>
-            {' '}and{' '}
-            <a href="https://nextra.site" target="_blank" rel="noopener noreferrer">Nextra</a>
-          </>
-        )}
-      </span>
+      {siteConfig.footer && <span>{siteConfig.footer}</span>}
       {formatted && (
         <time className="site-footer-updated" dateTime={build_time}>Updated {formatted}</time>
+      )}
+      {siteConfig.credit && (
+        <a className="site-footer-credit" href="https://github.com/kotulc/mndsite"
+          target="_blank" rel="noopener noreferrer">Built with MndSite</a>
       )}
     </div>
   )

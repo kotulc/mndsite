@@ -47,7 +47,7 @@ theme:
   typeset: sans        # sans, serif, humanist, geometric, mono
   navbar: background   # none, primary (theme tint), background (match page), or any CSS color
   footer: background   # pair with navbar for matching chrome
-footer: Powered by MndSite · MIT Licensed
+footer: MIT Licensed
 related_links:
   - title: MndSite on GitHub
     url: https://github.com/kotulc/mndsite

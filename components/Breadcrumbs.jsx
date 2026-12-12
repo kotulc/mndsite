@@ -4,7 +4,9 @@ import { find_page } from './SectionContext'
 import siteConfig from '../site.config'
 
 function route_label(href, slug) {
-  return find_page(href)?.name || slug.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+  /** A folder's crumb: its index page's `folder_title`, else that page's name, else the slug. */
+  const page = find_page(href)
+  return page?.folder_title || page?.name || slug.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 }
 
 export default function Breadcrumbs({ heading }) {

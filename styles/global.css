@@ -278,9 +278,14 @@ html[data-chrome-footer="background"] footer {
 
 .site-logo img { flex: none; }
 
-/* Color the bundled mark from the page even when Safari chooses a different SVG fill. */
-.site-logo-monochrome { filter: brightness(0); }
-.dark .site-logo-monochrome { filter: brightness(0) invert(1); }
+/* A monochrome icon painted in the text colour (SiteIcon); Safari needs the -webkit- mask */
+.site-icon-mask {
+  display: inline-block;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: var(--site-icon) center / contain no-repeat;
+  mask: var(--site-icon) center / contain no-repeat;
+}
 
 /* Navbar icons group — wraps theme/feed/github icons */
 .navbar-icons { display: flex; align-items: center; gap: 0.5rem; }
@@ -424,6 +429,45 @@ body:has(.support-banner) {
 .nextra-search input:focus-visible {
   outline: 2px solid var(--site-primary-600);
 }
+
+/* All-sites search (components/GlobalSearch.jsx): a globe at the bar's end, lit while on */
+.search-has-global { position: relative; }
+.search-has-global input { padding-inline-end: 2.25rem; }
+.search-global {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: .3rem;
+  margin-block: auto;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: .375rem;
+  color: var(--site-gray-500);
+}
+.search-global:hover { color: var(--site-gray-900); }
+.search-global[aria-pressed=true] { color: var(--site-primary-600); }
+.search-global-told { outline: 2px solid var(--site-primary-600); outline-offset: 1px; }
+.search-global-tip {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + .4rem);
+  z-index: 30;
+  width: max-content;
+  max-width: 18rem;
+  padding: .45rem .6rem;
+  border: 1px solid var(--site-gray-200);
+  border-radius: .5rem;
+  background: var(--site-chrome-bg);
+  color: var(--site-gray-600);
+  font-size: .8rem;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .12);
+}
+.search-offer { margin: .5rem 0 0; font-size: .85rem; }
+.search-offer button { color: var(--site-gray-500); text-decoration: underline dotted; }
+.search-offer button:hover { color: var(--site-primary-600); }
+.search-source { font-size: .8rem !important; color: var(--site-gray-500) !important; }
 
 html:has(.published-feed) {
   --nextra-navbar-height: 3.25rem;
@@ -1039,13 +1083,16 @@ button.page-contents-toggle:hover {
 
 .site-footer a:hover { color: var(--site-primary-600); }
 
-.site-footer-updated {
+.site-footer-updated,
+.site-footer .site-footer-credit {
   font-size: 0.6875rem;
   font-weight: 400;
   color: var(--site-gray-400);
   opacity: 0.65;
   letter-spacing: 0.02em;
 }
+
+.site-footer .site-footer-credit { text-decoration: none; }
 
 
 /* Feed layout and controls */
@@ -1135,4 +1182,38 @@ body .mm-player {
   --mm-ink: var(--site-gray-900);
   --mm-dim: var(--site-gray-500);
   --mm-accent: var(--site-primary-600);
+}
+
+/* SVGs inlined from _assets/ (`"inline"` title): sized like images, colored by the theme */
+.inline-svg { display: inline-block; max-width: 100%; color: var(--site-gray-900); }
+.inline-svg svg { display: block; max-width: 100%; height: auto; }
+.inline-svg:has(> svg[width$="%"]) { display: block; }  /* a percent width needs the column */
+
+/* Wide figures (`"wide"` title): a frame spanning the article, past the text column */
+.nextra-content { container-type: inline-size; }
+.figure-wide {
+  width: calc(100cqi - 2rem);
+  margin: 1.5rem 0 1.5rem calc(50% - 50cqi + 1rem);
+  padding: 1rem;
+  box-sizing: border-box;
+  border: 1px solid var(--site-gray-200);
+  border-radius: 8px;
+}
+.figure-wide :is(.inline-svg, img) { display: block; width: 100%; }
+.figure-wide svg { width: 100%; }
+.figure-wide p { margin: 0; }
+
+/* From 768px main's end padding outweighs its start by 2rem; shift to stay centered */
+@media (min-width: 768px) {
+  .figure-wide { margin-left: calc(50% - 50cqi + 2rem); }
+}
+
+/* The description heading the wide sidebar, in Nextra's toc title */
+.nextra-toc .toc-description {
+  display: block;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--site-gray-200);
+  font-size: 0.8125rem;
+  font-weight: 400;
 }

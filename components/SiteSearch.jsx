@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import siteMeta from '../public/site-meta.json'
 import siteConfig from '../site.config'
 import { single } from './useListingSearch'
+import { GlobalToggle, useGlobalMode } from './GlobalSearch'
 
 const SiteSearchContext = createContext(null)
 const feedPath = siteConfig.feed?.path
@@ -26,6 +27,9 @@ export function SiteSearchProvider({ children }) {
   const navigation = useRef(null)
   const submitSearch = useRef(null)
   const text = draft ?? urlText
+  // All-sites search applies to the Pages listing, not the Feed's own search
+  const mode = useGlobalMode()
+  const global = { ...mode, available: mode.available && !onFeed, on: mode.on && !onFeed }
 
   useEffect(() => {
     const pending = navigation.current
@@ -79,13 +83,14 @@ export function SiteSearchProvider({ children }) {
 
   return <SiteSearchContext.Provider value={{
     basePath: router.basePath, query: router.query, searchPath, onListing, label, text, changeText, update, navbarInput,
+    global,
   }}>
     {children}
   </SiteSearchContext.Provider>
 }
 
 export default function NavbarSearch({ className = '' }) {
-  const { basePath, searchPath, onListing, label, text, changeText, update, navbarInput } = useSiteSearch()
+  const { basePath, searchPath, onListing, label, text, changeText, update, navbarInput, global } = useSiteSearch()
   const inNavbar = !!className
   const menuInput = useRef(null)
   const input = inNavbar ? navbarInput : menuInput
@@ -109,7 +114,9 @@ export default function NavbarSearch({ className = '' }) {
 
   if (onListing && !inNavbar) return null
 
-  return <form role="search" className={`nextra-search ${className}${onListing ? ' navbar-search-on-results' : ''}`}
+  const classes = ['nextra-search', className, onListing && 'navbar-search-on-results',
+    global.available && 'search-has-global'].filter(Boolean).join(' ')
+  return <form role="search" className={classes}
     action={basePath + (searchPath === '/' ? '/' : searchPath + '/')}
     onSubmit={event => {
       event.preventDefault()
@@ -125,5 +132,6 @@ export default function NavbarSearch({ className = '' }) {
       onChange={event => changeText(event.target.value, {
         source: input.current, composing: composition.current,
       })} />
+    {global.available && <GlobalToggle global={global} />}
   </form>
 }

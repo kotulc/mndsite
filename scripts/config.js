@@ -29,6 +29,12 @@ const FACET_DEFAULTS = {
   status:     { key: ['status'],     label: 'Status',     color: 'amber' },
 }
 
+// MndSite's all-sites search service, used unless a site names another or none
+const SEARCH = {
+  global: 'https://trendly-gamma-six.vercel.app/api/mndsearch',
+  ping:   'https://trendly-gamma-six.vercel.app/api/ping',
+}
+
 const DEFAULTS = {
   icon:           'none',
   icon_mono:      false,
@@ -38,6 +44,7 @@ const DEFAULTS = {
   landing_page:   'none',
   cards_view:     true,
   footer:         'default',
+  credit:         true,
   theme:          { default: DEFAULT_THEME, color: 'default', typeset: 'sans', navbar: 'none', footer: 'none' },
   display: {
     crumbs: true,
@@ -96,6 +103,29 @@ function resolve_rss(raw) {
     throw new Error("mndsite.yaml: 'rss.site_url' must be the absolute public HTTP(S) site URL")
   }
 }
+
+function resolve_search(raw) {
+  /** `search.global` (searched from the search bar) and `search.ping` (told the site's URL after
+   *  each deploy): absolute HTTP(S) URLs, MndSite's service unless named; `none` turns one off,
+   *  `search: none` both. */
+  if (raw === false || (typeof raw === 'string' && unset(raw))) return null
+  const search = { ...SEARCH, ...raw }
+  const urls = Object.entries(search).filter(([key, value]) => key in SEARCH && !unset(value))
+  return urls.length ? Object.fromEntries(urls.map(([key, value]) => [key, service_url(key, value)])) : null
+}
+
+
+function service_url(key, value) {
+  /** A search service's absolute HTTP(S) URL. */
+  try {
+    const url = new URL(value)
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error()
+    return url.href
+  } catch {
+    throw new Error(`mndsite.yaml: 'search.${key}' must be an absolute HTTP(S) URL or none`)
+  }
+}
+
 
 function resolve_feed(raw) {
   if (raw == null) return null
@@ -290,7 +320,9 @@ function load_config(yaml_path, { content, output } = {}) {
   cfg.support = resolve_support(raw.support)
   cfg.related_links = resolve_related_links(raw.related_links)
   cfg.feed = resolve_feed(raw.feed)
+  cfg.search = resolve_search(raw.search)
   cfg.cards_view = as_bool('cards_view', raw.cards_view, DEFAULTS.cards_view)
+  cfg.credit = as_bool('credit', raw.credit, DEFAULTS.credit)
   const readingCards = raw.reading_cards
   if (readingCards != null && readingCards !== false &&
     (typeof readingCards !== 'object' || ![2, 3].includes(readingCards.max_depth))) {
@@ -320,8 +352,8 @@ function load_config(yaml_path, { content, output } = {}) {
 function write_site_config(config, dest_dir) {
   const dir  = dest_dir || path.join(__dirname, '..')
   const keys = [
-    'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'landing_page', 'cards_view', 'rss',
-    'description', 'footer',
+    'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'search', 'landing_page', 'cards_view', 'rss',
+    'description', 'footer', 'credit',
     'support',
     'theme', 'nav_order', 'frontmatter',
     'display', 'related_links',

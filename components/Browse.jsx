@@ -5,6 +5,7 @@ import { group_chips } from './facets'
 import PageLabelFilter, { pageLabelOptions, pageLabelSelection } from './PageLabelFilter'
 import { usePageSearchIndex } from './useListingSearch'
 import { useSiteSearch } from './SiteSearch'
+import { GlobalOffer, GlobalResults, useNetworkSearch } from './GlobalSearch'
 import { highlight, matchesPageSearch, pageSearchMatch, searchHighlights, searchPhrase, sectionSearchLabel } from './searchExcerpt'
 
 const pages = siteMeta.pages.map(page => {
@@ -38,7 +39,7 @@ function SearchResult({ page, chips, body, phrase, highlights }) {
 }
 
 export default function Browse() {
-  const { basePath, query, text, update } = useSiteSearch()
+  const { basePath, query, text, update, global } = useSiteSearch()
   const term = text.trim()
   const searching = !!term
   const content = usePageSearchIndex(basePath, searching)
@@ -48,15 +49,34 @@ export default function Browse() {
   const matches = pages.filter(row => (!selection.key || row.filters.has(selection.key)) &&
     (!phrase || phrase.test(row.searchable) || matchesPageSearch(content?.[row.page.url], phrase)))
 
+  // All sites: the service's answer in place of this site's pages, which show until it comes
+  const network = useNetworkSearch(term, global.on && searching)
+  if (network.results) return <section aria-label="Pages">
+    <div className="feed-controls">
+      <button type="button" onClick={() => update({ q: '', facet: '', tag: '' })}>Clear</button>
+      <span role="status" className="feed-count">
+        {`${network.results.length} ${network.results.length === 1 ? 'result' : 'results'} from all sites`}
+      </span>
+    </div>
+    {!network.results.length && <p className="feed-empty">No matching pages on any site.</p>}
+    <GlobalResults results={network.results} highlights={highlights} />
+  </section>
+
+  const waiting = global.on && searching && !network.failed
+  const count = searching && content === null ? 'Searching…' : waiting ? 'Searching all sites…' :
+    `${matches.length} ${matches.length === 1 ? 'page' : 'pages'}`
   return <section aria-label="Pages">
     <div className="feed-controls">
       <PageLabelFilter options={options} selection={selection} update={update} />
       {(selection.key || text) && <button type="button" onClick={() =>
         update({ q: '', facet: '', tag: '' })}>Clear</button>}
-      <span role="status" className="feed-count">{searching && content === null ? 'Searching…' :
-        `${matches.length} ${matches.length === 1 ? 'page' : 'pages'}`}</span>
+      <span role="status" className="feed-count">{count}</span>
     </div>
     {searching && content === false && <p className="feed-empty">Page content is unavailable. Results use page details and labels.</p>}
+    {(network.late || network.failed) && <p className="feed-empty">
+      {network.failed ? 'Other sites can’t be searched right now' : 'Other sites are slow to answer'};
+      showing this site’s pages.</p>}
+    {searching && global.available && !global.on && <GlobalOffer global={global} />}
     {!matches.length && (!searching || content !== null) &&
       <p className="feed-empty">{pages.length ? 'No matching pages.' : 'No published pages yet.'}</p>}
     <ul className="browse-results">

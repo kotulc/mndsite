@@ -65,7 +65,7 @@ npm run ingest -- path/to/content
 
 1. **Mirrors pages.** `.md` becomes `.mdx`; `index` and `home` files become the folder's landing page. Frontmatter is kept for components.
 2. **Skips drafts.** Pages with `status: draft` are not built. A folder with only drafts is left out of navigation.
-3. **Copies assets.** `_assets/` becomes `public/_assets/`, and relative references to it are rewritten. SVG images get a base-path-aware image tag.
+3. **Copies assets.** `_assets/` becomes `public/_assets/`, and relative references to it are rewritten. SVG images get a base-path-aware image tag; titled `"inline"`, the SVG itself goes in the page; titled `"wide"`, it is framed wider than the text.
 4. **Writes navigation.** Each folder gets a `_meta.json`: an `index` page first, then `nav_order` slugs, then the rest alphabetically. A folder without an `index` page redirects to its first child.
 5. **Writes indexes.** `site-meta.json` (page records), `search-index.json` (searchable text and reading-card anchors), `cards.json` (the [cards view](/configuration#cards-view)'s deck), and, when configured, `post-feed.json`, `rss.xml`, `feed.json`, and `feeds.opml`.
 6. **Syncs extensions.** The `components` and `assets` folders are copied to `components/custom/` and `public/assets/`.
@@ -76,6 +76,9 @@ npm run ingest -- path/to/content
 - Link to `_assets/` files by URL. Ingest warns on MDX imports from `_assets/` and on links that end in `.md` or `.mdx`.
 - Only content-root `_assets/` is copied. Other non-Markdown files are ignored.
 - Asset files are copied whether or not the pages that use them are drafts.
+- `![alt](/_assets/x.svg "inline")` puts the SVG in the page, so `currentColor` follows the light and dark themes. IDs inside two inlined SVGs on one page must not clash.
+- `"wide"` (alone or as `"inline wide"`) frames the figure across the whole article, past the text column, for drawings too wide to read at column width.
+- Math is KaTeX: `$...$` inline, `$$...$$` or a ```` ```math ```` block on its own lines. Write a literal dollar sign as `\$`. Feed and card previews show the source, not the formula.
 
 ## Prepared content contract [#cross-project-contract]
 

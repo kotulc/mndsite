@@ -80,7 +80,7 @@ html.cards-open :has(>article.nextra-content) {
   height: 100%;
 }
 
-@media (max-width:980px) {
+@media (max-width:980px), (orientation:portrait) {
   .cards-deck {
     grid-template-columns: minmax(0,1fr);
     grid-template-rows: minmax(0,66%) minmax(0,34%);
@@ -547,7 +547,7 @@ li.cards-ghost {
   white-space: nowrap;
 }
 
-@media (max-width:980px) {
+@media (max-width:980px), (orientation:portrait) {
   .cards-panel {
     border-left: 0;
     border-top: 1px solid var(--cards-line);

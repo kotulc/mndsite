@@ -107,11 +107,35 @@ function rewrite_asset_refs(content) {
   let out = content
     .replace(/\]\(\.\.\/_assets\//g, '](/_assets/')
     .replace(/\]\(\.\/_assets\//g, '](/_assets/')
+  // Title words: `"inline"` puts the SVG itself in the page, so `currentColor` follows the
+  // theme (a missing file falls back to an <img>); `"wide"` frames it wider than the text
+  const titled = /!\[([^\]]*)\]\(\/_assets\/([^)\s]+\.svg)\s+"((?:inline|wide)(?:\s+(?:inline|wide))?)"\)/gi
+  out = out.replace(titled, (match, alt, file, title) => {
+    const words = title.toLowerCase().split(/\s+/)
+    let fig = `![${alt}](/_assets/${file})`
+    const svg = words.includes('inline') && inline_svg(file)
+    if (svg) {
+      fig = `<span className="inline-svg" role="img" aria-label={${JSON.stringify(alt)}} ` +
+        `dangerouslySetInnerHTML={{ __html: ${JSON.stringify(svg)} }} />`
+    } else if (words.includes('inline')) {
+      _warnings.push(`missing inline SVG → /_assets/${file} (only the content root's _assets/ is copied)`)
+    }
+    return words.includes('wide') ? `<figure className="figure-wide">\n\n${fig}\n\n</figure>` : fig
+  })
   // Nextra's image pipeline rejects SVG markdown images — emit an <img> instead. Raw tags
   // skip the pipeline's base-path handling, so resolve it from the build environment.
   out = out.replace(/!\[([^\]]*)\]\(\/_assets\/([^)]+\.svg)\)/gi,
     '<img src={`${process.env.NEXT_PUBLIC_BASE_PATH || \'\'}/_assets/$2`} alt="$1" />')
   return out
+}
+
+
+function inline_svg(file) {
+  /** An `_assets/` SVG's markup from its `<svg` tag on, or null when the file is missing. */
+  const source = path.join(TARGET.assets, file)
+  if (!fs.existsSync(source)) return null
+  const svg = fs.readFileSync(source, 'utf8')
+  return svg.slice(svg.search(/<svg[\s>]/i)).trim()
 }
 
 
@@ -125,8 +149,9 @@ function escape_svg_for_mdx(content) {
 
 function prepare_body(raw) {
   let body = strip_fm(raw)
-  body = rewrite_asset_refs(body)
+  // Escape the page's own SVG first: inlined files are already safe in a string
   body = escape_svg_for_mdx(body)
+  body = rewrite_asset_refs(body)
   return body
 }
 
@@ -265,7 +290,8 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
     slug,
     title,
     url,
-    content: body,
+    // The page as written: inlined SVGs and image tags are not part of its text
+    content: strip_fm(raw),
     source:  [rel, path.basename(src_entry)].filter(Boolean).join('/'),
     created: fs.statSync(src_entry).mtime.toISOString().slice(0, 10),
     fm,
@@ -531,7 +557,8 @@ async function generate(config) {
       delete page.reading_cards
     }
   }
-  const recent_posts = (config.feed?.path || config.rss ? entries : []).slice(0, 3)
+  // One spare, as a post's own sidebar leaves itself out
+  const recent_posts = (config.feed?.path || config.rss ? entries : []).slice(0, 4)
     .map(({ page }) => ({ href: page.url, name: page.name }))
   const metadata = { browse, pages, ...(recent_posts.length && { recent_posts }) }
   fs.writeFileSync(TARGET.meta, JSON.stringify(metadata, null, 2) + '\n')

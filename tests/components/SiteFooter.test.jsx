@@ -2,11 +2,12 @@ import { render, screen } from '@testing-library/react'
 import SiteFooter, { SiteFooterLayout } from '../../components/SiteFooter'
 import siteConfig from '../../site.config'
 
-jest.mock('../../site.config', () => ({ title: 'testsite', footer: '' }))
+jest.mock('../../site.config', () => ({ title: 'testsite', footer: '', credit: true }))
 
 
 afterEach(() => {
   siteConfig.footer = ''
+  siteConfig.credit = true
   delete siteConfig.icon
   delete siteConfig.support
   jest.restoreAllMocks()
@@ -18,19 +19,18 @@ test('the support banner renders its configured link text', () => {
   expect(screen.getByRole('link', { name: 'Support the project' })).toHaveAttribute('href', 'https://example.com/support')
 })
 
-test('test_site_footer_default_credits', () => {
-  /** Without a footer config value the default mndsite/Nextra credits render. */
+test.each([[true, 1], [false, 0]])('test_site_footer_credit_%s', (credit, count) => {
+  /** The MndSite credit links back unless `credit: false`. */
+  siteConfig.credit = credit
   render(<SiteFooter />)
-  expect(screen.getByText('mndsite')).toBeInTheDocument()
-  expect(screen.getByText('Nextra')).toBeInTheDocument()
+  expect(screen.queryAllByRole('link', { name: 'Built with MndSite' })).toHaveLength(count)
 })
 
 test('test_site_footer_custom_text', () => {
-  /** A configured footer string replaces the default credits. */
+  /** A configured footer string is shown. */
   siteConfig.footer = 'Custom credits'
   render(<SiteFooter />)
   expect(screen.getByText('Custom credits')).toBeInTheDocument()
-  expect(screen.queryByText('Nextra')).not.toBeInTheDocument()
 })
 
 test('the configured icon appears above the footer text and updated date', () => {
@@ -43,9 +43,9 @@ test('the configured icon appears above the footer text and updated date', () =>
 
   const { container } = render(<SiteFooter />)
   const [icon, text, updated] = container.firstElementChild.children
-  expect(icon).toHaveAttribute('src', '/project/assets/mnd.svg')
-  expect(icon).toHaveAttribute('width', '44')
-  expect(icon).toHaveClass('site-footer-icon', 'site-logo-monochrome')
+  expect(icon.style.getPropertyValue('--site-icon')).toBe('url("/project/assets/mnd.svg")')
+  expect(icon.style.width).toBe('44px')
+  expect(icon).toHaveClass('site-footer-icon', 'site-icon-mask')
   expect(text).toHaveTextContent(/^Custom credits$/)
   expect(updated).toHaveAttribute('datetime', buildTime)
   expect(updated).toHaveTextContent('Updated January 2, 2026')

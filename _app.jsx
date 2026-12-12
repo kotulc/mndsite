@@ -1,5 +1,6 @@
 /** Next.js custom App wrapper — imports global styles and any providers. */
 import 'nextra-theme-docs/style.css'
+import 'katex/dist/katex.min.css'
 import '../styles/global.css'
 import '../styles/cards.css'
 import '../components/feed/feed.css'
