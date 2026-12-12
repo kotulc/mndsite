@@ -69,30 +69,39 @@ Relative imports (`../components/custom/Widget`) still work, but break when a pa
 
 ### Example: an mndmap deck [#mndmap-deck]
 
-[mndmap](https://github.com/kotulc/mndmap) plays YAML slide decks. It ships with MndSite, so a
+[mndmap](https://github.com/kotulc/mndmap) plays slide decks. It ships with MndSite, so a
 site only wraps its `Player` in a component that loads a deck from the content's `_assets/`:
 
 ```jsx
 // site/components/Deck.jsx
+/**
+ * An mndmap deck played in a page: a YAML deck, or a Markdown page (`.md`) whose `##` sections
+ * are its slides. Sized by `site-deck`; `view` opens it full screen (default) or as the overview.
+ */
 import { useEffect, useState } from 'react'
-import { Player, Problems, read } from 'mndmap'
+import { Player, Problems, read, readPage } from 'mndmap'
 import 'mndmap/style.css'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
-export default function Deck({ src, start }) {
+
+export default function Deck({ src, start, view }) {
   const [shown, setShown] = useState(null)
 
   // Load and read the deck in the browser; a bad deck shows its problems instead
   useEffect(() => {
     fetch(BASE + src).then(r => r.text()).then(text => {
-      try { setShown({ deck: read(text) }) } catch (e) { setShown({ problems: e.problems ?? [e.message] }) }
+      try {
+        setShown({ deck: src.endsWith('.md') ? readPage(text) : read(text) })
+      } catch (e) {
+        setShown({ problems: e.problems ?? [e.message] })
+      }
     })
   }, [src])
 
   return (
     <div className="site-deck">
-      {shown?.deck && <Player deck={shown.deck} start={start} />}
+      {shown?.deck && <Player deck={shown.deck} start={start} view={view} />}
       {shown?.problems && <Problems problems={shown.problems} />}
     </div>
   )
@@ -105,7 +114,9 @@ import Deck from '@site/Deck'
 <Deck src="/_assets/build.deck.yaml" start={2} />
 ```
 
-- `start` opens the player at that slide, counted from 1.
+- `src` is a YAML deck, or a Markdown page (`.md`) whose `##` sections are the slides.
+- `start` opens the player at that slide, counted from 1; `view="overview"` opens the overview.
+- [Presentations](/features/presentations) plays one.
 - `site-deck` sizes the player to the reader's screen: 16:10, or 3:4 under 640px, never taller
   than 85% of the screen.
 - Players take the site's theme from the suite tokens (`--mnd-*`); set `--mm-*` on `.mm-player`

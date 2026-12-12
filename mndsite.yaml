@@ -14,7 +14,7 @@ output: ./dist
 # Navigation and discovery. Author nav_order here or supply it in upstream YAML.
 nav_order:
   "": [about, getting-started, configuration, frontmatter]
-  features: [overview, site-projects, content-pipeline, publishing, components, styling, deployment]
+  features: [overview, site-projects, content-pipeline, publishing, components, presentations, styling, deployment]
   specifications: [format]
 landing_page: /about/  # Route opened from /; use the feed path to open the Feed.
 

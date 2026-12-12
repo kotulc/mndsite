@@ -1150,7 +1150,7 @@ article:has(.published-feed) h1 {
 }
 
 /* Targets: every control reaches the suite's --mnd-target (40px on a coarse pointer). Buttons
-   grow; text links and chips keep their look and grow an invisible hit area around them. */
+   grow; text links keep their look and grow an invisible hit area (theme.css gives chips theirs). */
 :is(.reading-controls button, .nextra-button, .nextra-sidebar-container li > :is(a, button)) {
   min-height: var(--mnd-target);
 }
@@ -1159,13 +1159,13 @@ article:has(.published-feed) h1 {
 
 .nextra-search input { min-height: var(--mnd-target); }
 
-:is(.mnd-chip, .page-crumbs a, .related-link a, .page-contents-list a, .site-footer a,
+:is(.page-crumbs a, .related-link a, .page-contents-list a, .site-footer a,
   .feed-subscribe, .cards-go, a.cards-label, a.cards-read, .nextra-toc a, .subheading-anchor,
   .nextra-nav-container nav > a:first-child, .nextra-content > main > .nx-border-t > a[title]) {
   position: relative;
 }
 
-:is(.mnd-chip, .page-crumbs a, .related-link a, .page-contents-list a, .site-footer a,
+:is(.page-crumbs a, .related-link a, .page-contents-list a, .site-footer a,
   .feed-subscribe, .cards-go, a.cards-label, a.cards-read, .nextra-toc a, .subheading-anchor,
   .nextra-nav-container nav > a:first-child, .nextra-content > main > .nx-border-t > a[title])::before {
   content: '';
