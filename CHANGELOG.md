@@ -17,7 +17,7 @@ sections describe the behavior at the time of each release. The
 - Printing opens every collapsed section and leaves out the navigation, controls, decks and cards view.
 - On a phone held sideways the cards view hides the page sidebar and keeps the panel beside the cards.
 - Asset references inside code spans and fences are left as written, not rewritten into images.
-- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.8.tgz`.
+- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.9.tgz`.
 
 
 ## 0.6.0 — 2026-12-05
