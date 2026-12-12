@@ -1142,8 +1142,18 @@ article:has(.published-feed) h1 {
 }
 
 /* An embedded mndmap player (`<div className="site-deck">`): the reader's shape, wide or upright,
-   never taller than the screen */
-.site-deck { width: 100%; aspect-ratio: 16 / 10; max-height: 85vh; }
+   never taller than the screen, framed as a suite surface a step off the page */
+.site-deck {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 85vh;
+  margin-top: var(--mnd-space-5);
+  overflow: hidden;
+  border: 1px solid var(--mnd-line);
+  border-radius: var(--mnd-radius-lg);
+}
+
+.site-deck .mm-player { --mm-ground: var(--mnd-fill); }
 
 @media (max-width: 639px) {
   .site-deck { aspect-ratio: 3 / 4; }

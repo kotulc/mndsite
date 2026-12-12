@@ -117,8 +117,8 @@ import Deck from '@site/Deck'
 - `src` is a YAML deck, or a Markdown page (`.md`) whose `##` sections are the slides.
 - `start` opens the player at that slide, counted from 1; `view="overview"` opens the overview.
 - [Presentations](/features/presentations) plays one.
-- `site-deck` sizes the player to the reader's screen: 16:10, or 3:4 under 640px, never taller
-  than 85% of the screen.
+- `site-deck` frames the player as a card a step off the page and sizes it to the reader's
+  screen: 16:10, or 3:4 under 640px, never taller than 85% of the screen.
 - Players take the site's theme from the suite tokens (`--mnd-*`); set `--mm-*` on `.mm-player`
   to change one player.
 - A player owns the arrow keys only once clicked or focused.
