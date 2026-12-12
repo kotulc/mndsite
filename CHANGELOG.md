@@ -14,7 +14,7 @@ sections describe the behavior at the time of each release. The
 - `site-deck` sizes an embedded player to the screen (16:10, 3:4 under 640px, at most 85vh); the Site Projects `Deck` example uses it in place of a fixed height and no longer installs mndmap itself.
 - `"wide"` frames an `_assets/` SVG across the whole article, past the text column, alone or as `"inline wide"`. Inlined SVGs with a percent width fill the column.
 - Asset references inside code spans and fences are left as written, not rewritten into images.
-- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.3.tgz`.
+- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.4.tgz`.
 
 
 ## 0.6.0 — 2026-12-05
