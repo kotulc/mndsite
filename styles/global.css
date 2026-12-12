@@ -1178,7 +1178,9 @@ article:has(.published-feed) h1 {
 body .mm-player {
   --mm-ground: var(--site-chrome-bg);
   --mm-fill: color-mix(in oklab,var(--site-gray-900) 6%,var(--site-chrome-bg));
+  --mm-node: color-mix(in oklab,var(--site-gray-900) 8%,var(--site-chrome-bg));
   --mm-line: color-mix(in oklab,var(--site-gray-900) 24%,var(--site-chrome-bg));
+  --mm-stroke: color-mix(in oklab,var(--site-gray-900) 32%,var(--site-chrome-bg));
   --mm-ink: var(--site-gray-900);
   --mm-dim: var(--site-gray-500);
   --mm-accent: var(--site-primary-600);

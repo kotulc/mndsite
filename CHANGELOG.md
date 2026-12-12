@@ -8,10 +8,17 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
-- A folder's breadcrumb uses its `folder_title`. Page excerpts and word counts come from the page as written, not from inlined SVG markup.
 - `"wide"` frames an `_assets/` SVG across the whole article, past the text column, alone or as `"inline wide"`. Inlined SVGs with a percent width fill the column.
+- Asset references inside code spans and fences are left as written, not rewritten into images.
+- mndmap 0.3.1 is a dependency, vendored as `vendor/mndmap-0.3.1.tgz`. Embedded players map its node fill and border (`--mm-node`, `--mm-stroke`) from the site theme, so nodes stay readable in dark themes.
+
+
+## 0.6.0 — 2026-12-05
+
+- A folder's breadcrumb uses its `folder_title`. Page excerpts and word counts come from the page as written, not from inlined SVG markup.
 - A missing `"inline"` SVG is reported as a build warning. Site Projects' `Deck` example takes `start`, the slide to open at.
 - `search.global` and the new `search.ping` default to MndSite's search service; `none` turns either off, `search: none` both. The Pages workflows ping `search.ping` from the config, replacing the `ping_url` input and the `PING_URL` repository variable.
+
 
 ## 0.5.2 — 2026-12-05
 

@@ -151,8 +151,9 @@ function prepare_body(raw) {
   let body = strip_fm(raw)
   // Escape the page's own SVG first: inlined files are already safe in a string
   body = escape_svg_for_mdx(body)
-  body = rewrite_asset_refs(body)
-  return body
+  // Code fences and spans show references as written; odd parts of the split are code
+  return body.split(/(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]*`)/)
+    .map((part, i) => i % 2 ? part : rewrite_asset_refs(part)).join('')
 }
 
 
