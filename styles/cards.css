@@ -525,6 +525,25 @@ li.cards-ghost {
   }
 }
 
+/* A phone held sideways: too short for a tray, so the panel stays beside the deck and the page
+   sidebar steps aside while the cards are open */
+@media (orientation:landscape) and (max-height:500px) {
+  .cards-deck {
+    grid-template-columns: minmax(0,1fr) minmax(0,42%);
+    grid-template-rows: minmax(0,1fr);
+  }
+  .cards-panel {
+    border-top: 0;
+    border-left: 1px solid var(--cards-line);
+  }
+  html.cards-open .nextra-sidebar-container {
+    display: none;
+  }
+  html.cards-open div:has(> .nextra-sidebar-container) {
+    padding-inline-start: 0;
+  }
+}
+
 .cards-panel h3 {
   margin: 22px 0 8px;
   font-size: var(--mnd-text-xs);

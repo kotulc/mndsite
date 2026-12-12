@@ -13,8 +13,11 @@ sections describe the behavior at the time of each release. The
 - Every control reaches the suite's target size (40px on touch screens): buttons grow, and links and chips get a larger hit area. Chip tooltips show on tap and keyboard focus; heading anchors show on touch screens.
 - `site-deck` frames an embedded player (a bordered, rounded surface a step off the page) and sizes it to the screen (16:10, 3:4 under 640px, at most 85vh); the Site Projects `Deck` example uses it in place of a fixed height and no longer installs mndmap itself.
 - `"wide"` frames an `_assets/` SVG across the whole article, past the text column, alone or as `"inline wide"`. Inlined SVGs with a percent width fill the column.
+- Small text (footer meta, loading notes) and Nextra's links meet WCAG AA contrast in every theme. Reduced motion turns off animations and smooth scrolling.
+- Printing opens every collapsed section and leaves out the navigation, controls, decks and cards view.
+- On a phone held sideways the cards view hides the page sidebar and keeps the panel beside the cards.
 - Asset references inside code spans and fences are left as written, not rewritten into images.
-- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.6.tgz`.
+- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.8.tgz`.
 
 
 ## 0.6.0 — 2026-12-05

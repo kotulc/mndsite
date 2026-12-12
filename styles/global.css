@@ -740,7 +740,7 @@ img {
 }
 
 .post-index-loading {
-  color: var(--site-gray-400);
+  color: var(--site-gray-500);
   font-style: italic;
 }
 
@@ -1018,10 +1018,9 @@ button.page-contents-toggle:hover {
 
 .site-footer-updated,
 .site-footer .site-footer-credit {
-  font-size: 0.6875rem;
+  font-size: var(--mnd-text-xs);
   font-weight: 400;
-  color: var(--site-gray-400);
-  opacity: 0.65;
+  color: var(--site-gray-500);
   letter-spacing: 0.02em;
 }
 
@@ -1199,3 +1198,31 @@ html .nx-bg-white, html.dark .dark\:nx-bg-dark { background-color: var(--mnd-gro
 html.dark .dark\:nx-bg-neutral-900 { background-color: var(--mnd-surface); }
 html.dark .dark\:nx-bg-neutral-800 { background-color: var(--mnd-raised); }
 html.dark .dark\:nx-border-neutral-800 { border-color: var(--mnd-line); }
+html .nx-text-primary-600, html.dark .dark\:nx-text-primary-600 { color: var(--mnd-accent); }  /* Nextra links: AA accent */
+
+/* Reduced motion: transitions and animations finish at once (JS-driven motion checks it itself) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print: the article alone, dark ink on white paper whatever the theme */
+@media print {
+  .nextra-nav-container, .nextra-sidebar-container, .nextra-toc, footer, .reading-controls,
+  .reading-continue, .nextra-content > main > .nx-border-t:has(> a[title]), .subheading-anchor,
+  .site-deck, .cards-view, .feed-subscribe { display: none !important; }
+
+  *, *::before, *::after {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  a { text-decoration: underline; }
+  pre, figure, img, svg, tr, .mnd-chip { break-inside: avoid; }
+  h1, h2, h3, summary { break-after: avoid; }
+}

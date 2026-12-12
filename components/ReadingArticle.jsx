@@ -230,6 +230,20 @@ export default function ReadingArticle({ children, summaries }) {
     setOpen(expand ? ids : [])
   }
 
+  // A printout shows every section: open them all before printing, then restore the reader's
+  const idKey = ids.join(' ')
+  useEffect(() => {
+    let before = null
+    const expandAll = () => flushSync(() => setOpen(previous => { before = previous; return idKey.split(' ') }))
+    const restore = () => setOpen(before)
+    window.addEventListener('beforeprint', expandAll)
+    window.addEventListener('afterprint', restore)
+    return () => {
+      window.removeEventListener('beforeprint', expandAll)
+      window.removeEventListener('afterprint', restore)
+    }
+  }, [idKey])
+
   if (!cards.length) return children
 
   function renderCard(content, ancestors = []) {
