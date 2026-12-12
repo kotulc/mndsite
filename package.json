@@ -21,7 +21,7 @@
     "js-yaml": "^4.2.0",
     "katex": "^0.16.33",
     "marked": "^15.0.12",
-    "mndmap": "file:vendor/mndmap-0.4.0-unify.5.tgz",
+    "mndmap": "file:vendor/mndmap-0.4.0-unify.6.tgz",
     "next": "^14.2.0",
     "next-themes": "^0.2.1",
     "nextra": "^2.13.4",
