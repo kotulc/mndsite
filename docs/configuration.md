@@ -177,6 +177,7 @@ with the current page picked, in the site's theme.
 | Space, Shift+Space | The next or previous card in reading order |
 | Home, Esc held | Back to the overview |
 
+- The panel tells the card in focus in brief: its place, labels, an excerpt, its pages, sections and related cards, and **Read the page** between the back and next steps.
 - Once the cards have been opened, Esc or Backspace on a page opens them again at the card it was read from.
 - The address follows the card in focus, so a card can be linked: `/about/#/about#rules`.
 - Cards follow the page: its title, description, labels, sections, links, code, images and [consumer components](/features/components#consumer-components).

@@ -40,15 +40,20 @@ export function described(deck, id) {
 
 
 export function excerpt(deck, id) {
-  /** A card's text in brief, for a list to cut where its room ends: its description when it has
-   *  one, else its meaning and detail as running text, else its parts' names. */
-  const { face, summary, body, kids } = deck.cards[id]
+  /** A card's text in brief, for a list to cut where its room ends: its gist, else its parts' names. */
+  return gist(deck, id) || deck.cards[id].kids.map(k => esc(deck.cards[k].title)).join(' · ')
+}
+
+
+export function gist(deck, id) {
+  /** A card's own text as one run: its description when it has one, else its meaning and detail,
+   *  leaving out code, tables and figures; empty when it has none. */
+  const { face, summary, body } = deck.cards[id]
   if (described(deck, id)) return face
   // Each block ends as a sentence, since they run on as one
-  const text = `${summary} ${body}`.replace(/<(pre|table|svg)\b[\s\S]*?<\/\1>/g, ' ')
+  return `${summary} ${body}`.replace(/<(pre|table|svg)\b[\s\S]*?<\/\1>/g, ' ')
     .replace(/([\w)])((?:<[^>]+>)*<\/(?:p|li|h\d)>)/g, '$1.$2').replace(/<\/(p|li|h\d)>/g, ' ')
     .replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
-  return text || kids.map(k => esc(deck.cards[k].title)).join(' · ')
 }
 
 

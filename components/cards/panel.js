@@ -1,14 +1,18 @@
 /**
- * The deck's narration: the card in focus as text, beside the stage. Its trail up to the site, its
- * header (labels, date, reading time) and description, its detail, its pages and sections (in
- * reading order, each with an excerpt) and the cards related to it; then the steps before and
- * after it in reading order. Every card named in it moves the focus there.
+ * The deck's narration: the card in focus in brief, beside the stage. Its trail up to the site
+ * and place in it, its header (labels, date, reading time) and an excerpt; its pages and sections
+ * (in reading order, each with an excerpt) and the cards related to it; then the steps before and
+ * after it in reading order, with its page between. Every card named in it moves the focus there;
+ * the full text stays on the page.
  */
-import { bare, beside, described, esc, excerpt, kind, tally, tint } from './blocks'
+import { bare, beside, esc, excerpt, gist, kind, tally, tint } from './blocks'
 
 
 // The text each panel is turning to, so a turn overtaken by a newer one leaves the panel to it
 const turning = new WeakMap()
+
+// The most an excerpt says, in characters, cut at a word
+const BRIEF = 280
 
 
 export function panel(deck, id, shown = l => ({ text: l.term })) {
@@ -61,18 +65,20 @@ export function panel(deck, id, shown = l => ({ text: l.term })) {
     : deck.cards[card.parent].kids.filter(k => kind(k) === mine)
   const place = card.parent && peers.includes(id) ? `${mine} ${peers.indexOf(id) + 1} of ${peers.length}` : ''
 
-  return `<nav class="cards-crumbs">${trail.join('<span class="cards-sep">/</span>') || tally(deck, id)}</nav>`
+  // The card's own text, cut short at a word
+  const text = gist(deck, id)
+  const lead = text.length > BRIEF ? `${text.slice(0, text.lastIndexOf(' ', BRIEF))} …` : text
+
+  const crumbs = [trail.join('<span class="cards-sep">/</span>') || tally(deck, id), place].filter(Boolean)
+  return `<nav class="cards-crumbs">${crumbs.join('<span class="cards-sep">·</span>')}</nav>`
     + '<div class="cards-told">'
-    + `<div class="cards-title-row"><h2 class="cards-heading cards-h${tint(card.hue)}">${esc(card.title)}</h2>`
-    + `${reading(deck, id)}</div>`
-    + header() + (described(deck, id) && card.parent ? `<div class="cards-desc">${card.face}</div>` : '')
-    + (card.summary ? `<div class="cards-lead cards-md">${card.summary}</div>` : '')
-    + (card.body.trim() ? `<div class="cards-body cards-md">${card.body}</div>` : '')
+    + `<h2 class="cards-heading cards-h${tint(card.hue)}">${esc(card.title)}</h2>`
+    + header() + (lead ? `<p class="cards-lead">${lead}</p>` : '')
     + group('page', 'Pages') + group('section', 'Sections')
     + (out.length || into.length ? `<h3>Related</h3><ul class="cards-rel">${[...out, ...into].join('')}</ul>` : '')
     + '</div><nav class="cards-steps" aria-label="Reading order">'
     + `<button class="cards-step" data-card="${prev ?? ''}" ${prev ? '' : 'disabled'} aria-label="Previous card">←</button>`
-    + `<span class="cards-count-text">${place}</span>`
+    + reading(deck, id)
     + `<button class="cards-step" data-card="${next ?? ''}" ${next ? '' : 'disabled'} aria-label="Next card">→</button></nav>`
 }
 

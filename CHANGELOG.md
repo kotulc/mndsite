@@ -15,6 +15,7 @@ sections describe the behavior at the time of each release. The
 - `"wide"` frames an `_assets/` SVG across the whole article, past the text column, alone or as `"inline wide"`. Inlined SVGs with a percent width fill the column.
 - Small text (footer meta, loading notes) and Nextra's links meet WCAG AA contrast in every theme. Reduced motion turns off animations and smooth scrolling.
 - Printing opens every collapsed section and leaves out the navigation, controls, decks and cards view.
+- The cards view's panel is brief, like mndmap's overview panel: the card's place in its crumbs, an excerpt (cut at 280 characters) in place of the full text, its pages, sections and related cards, and **Read the page** between the back and next steps.
 - On a phone held sideways the cards view hides the page sidebar and keeps the panel beside the cards.
 - Asset references inside code spans and fences are left as written, not rewritten into images.
 - mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.11.tgz`.
