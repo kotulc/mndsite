@@ -19,7 +19,7 @@ sections describe the behavior at the time of each release. The
 - On a phone held sideways the cards view hides the page sidebar and keeps the panel beside the cards.
 - A section whose `[#anchor]` equals the page title's slug no longer hangs the build; two sections with one anchor fail it, naming the page and the anchor.
 - Asset references inside code spans and fences are left as written, not rewritten into images.
-- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.22.tgz`.
+- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.23.tgz`.
 
 
 ## 0.6.0 — 2026-12-05
