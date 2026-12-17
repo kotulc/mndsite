@@ -1,4 +1,4 @@
-# Configuration for the MndSite docs and a worked example of the 0.3 contract.
+# Configuration for the MndSite docs and a worked example of the 0.6 contract.
 # Start your own site with `npx github:kotulc/mndsite init`.
 
 # Site identity
@@ -37,8 +37,6 @@ display:
   header: [date, reading_time, facets]
   toc: [description, sections, related]
   navbar: [browse, feed, github, theme]
-reading_cards:
-  max_depth: 2
 
 # Appearance and site-wide links
 theme:

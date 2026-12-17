@@ -14,6 +14,7 @@ related:
   - title: Deployment
     url: /features/deployment
 status: stable
+reading_cards: [navigation-order, pages-and-search, cards-view, frontmatter-mappings, display, reading-cards, theme, related-links, support-banner, build-options]
 ---
 
 # Configuration
@@ -104,7 +105,7 @@ How feeds work: [Publishing and versions](/features/publishing#feed).
 | `display.header` | `[date, reading_time, facets]` | Items under the title, in order |
 | `display.toc` | `[description, sections, related]` | Right sidebar blocks to show |
 | `display.navbar` | `[browse, feed, github, theme]` | Navbar icons, left to right |
-| `reading_cards` | per page | `{ max_depth: 2 or 3 }` or `false`. [Reading cards](#reading-cards) |
+| `reading_cards` | off | `{ max_depth: 2 or 3 }` folds every page; `false` turns cards off everywhere. [Reading cards](#reading-cards) |
 
 ### Theme [#theme-settings]
 
@@ -141,7 +142,6 @@ and label filters. Navbar search and label chips open it.
 - A result can open the matching reading card directly.
 - Searches and filters are shareable: `/browse/?q=deployment`, `/browse/?facet=status&tag=stable`.
 - If your content already has a `browse` page, the listing moves to `/browse-pages/`.
-- A folder's label is its `index` page's `folder_title`, else its `title`, else the folder name.
 
 ### All-sites search [#all-sites-search]
 
@@ -248,15 +248,23 @@ to hide it, or use `[]` to hide them all. `crumbs` is `true` or `false`.
 Reading cards fold a long article into sections. The introduction stays visible, the
 first card starts open, and **[Continue reading]** marks the next one.
 
+Cards suit long reference pages, so a page usually asks for them in its own frontmatter:
+
 ```yaml
-reading_cards:
-  max_depth: 2    # 2 folds ## sections; 3 also folds ### subsections
+reading_cards: [settings, theme]   # fold only these ## sections; the rest read in place
+reading_cards_depth: 3             # optional: also fold their ### subsections
 ```
 
-- Set `reading_cards: false` to turn cards off everywhere, even where pages ask for them.
-- Without a site setting, only pages with `reading_cards_depth` or a `reading_cards` map get cards.
-- Pages can opt out with `reading_cards: false`. [Frontmatter keys](/frontmatter#keys)
-- Heading links and search results open the matching card.
+| Page frontmatter | Folds |
+|---|---|
+| `reading_cards: [anchor, …]` | Only the listed `##` sections, by heading anchor |
+| `reading_cards: { anchor: preview }` | Every `##` section, with a preview line under the listed ones |
+| `reading_cards_depth: 2` or `3` | Every `##` section, and with `3` their `###` subsections |
+| `reading_cards: false` | Nothing |
+
+- The site setting `reading_cards: { max_depth: 2 }` folds every page that doesn't say otherwise.
+- The site setting `reading_cards: false` turns cards off everywhere, even where pages ask for them.
+- Heading links and search results open the matching card. [Frontmatter keys](/frontmatter#keys)
 
 ## Theme [#theme]
 
@@ -298,7 +306,7 @@ URL or a path starting with `/`. Set `enabled: false` or `support: false` to hid
 
 | Option | Description |
 |---|---|
-| `--config <path>` | Site YAML (required) |
+| `--config <path>` | Site YAML; defaults to `./mndsite.yaml` |
 | `--content <path>` | Override `content`; relative to the current folder |
 | `--output <path>` | Override `output`; relative to the current folder |
 | `BASE_PATH` | Environment variable for a subpath host, such as `/project` |

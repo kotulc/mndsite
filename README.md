@@ -1,45 +1,54 @@
 # MndSite
 
-MndSite turns a folder of Markdown or MDX into a static website with navigation,
-search, label filters, and optional feeds. Publish the exported folder on any
-static host.
+**Static sites from a folder of Markdown.** MndSite turns Markdown or MDX into a website with
+navigation, search, a cards view of the whole site, slide decks, and optional feeds. The output
+is plain static files for any host.
 
-## Quick start
+MndSite is the publisher of the mnd suite, alongside [mndmap](https://github.com/kotulc/mndmap)
+(decks and the shared look) and mndflow (modelling).
 
-Requires Node.js 18.17 or later.
+- **Docs:** <https://kotulc.github.io/mndsite/>
+- **Requires:** Node.js 20 or later
+
+
+## Start a site
 
 ```bash
-npm ci
-node scripts/cli.js build --config mndsite.yaml
-npm run preview
+npx github:kotulc/mndsite init     # write mndsite.yaml, docs/index.md and a Pages workflow
+npx github:kotulc/mndsite dev      # serve it, rebuilding on save
+npx github:kotulc/mndsite build    # export the static site to dist/
 ```
 
-This builds the repository's `docs/` into `dist/`. For your own site, run
-`npx github:kotulc/mndsite init` in its folder, then `npx github:kotulc/mndsite dev`.
-[Getting Started](docs/getting-started.md) · [Site Projects](docs/features/site-projects.md)
+Push to `main` and the workflow from `init` publishes to GitHub Pages.
+[Getting Started](docs/getting-started.md)
+
+
+## What you get
+
+| Feature | In short |
+|---|---|
+| Navigation | Sidebar, breadcrumbs and page sections, all from the folder tree |
+| Pages and search | Search with label filters and shareable URLs; optionally across every MndSite site |
+| Cards view | The whole site as cards, from folders down to sections |
+| Reading cards | Long articles folded into the sections you choose |
+| Presentations | mndmap decks played inside a page |
+| Feed | Dated posts, RSS, JSON Feed, and an OPML blogroll |
+| Themes | Light, Dark, Modern and Neo, plus your own MDX components |
+
 
 ## Core rules
 
 | Rule | In practice |
 |---|---|
-| Folders are the site structure | URLs and navigation follow the content tree. `nav_order` only orders siblings. |
+| Folders are the site structure | URLs and navigation follow the tree; `nav_order` only orders siblings |
 | Frontmatter holds facts about one page | `title`, `description`, `date`, `status`, `tags`, `categories`, `related` |
-| Site config holds site-wide settings | `mndsite.yaml`: paths, navigation order, label types, display, feed selection, theme |
+| Site config holds site-wide settings | `mndsite.yaml`: paths, order, labels, display, feed, theme |
 | `status: draft` unpublishes a page | Remove it to publish; the URL never changes |
-| Dated pages can join the feed | A valid `date` plus a path under `feed.include` |
-| Labels are authored, never generated | No keyword extraction, tagging, or related-page scoring |
+| Labels are authored, never generated | No keyword extraction, tagging or related-page scoring |
 | Releases live in the changelog | `MAJOR.MINOR` is the config contract; retired keys are ignored |
 
-Details: [About](docs/about.md#rules).
+[All rules](docs/about.md#rules)
 
-## Features
-
-- Navigation, breadcrumbs, and per-page section links from the folder tree.
-- **Pages**: site-wide search and label filters with shareable URLs.
-- **Reading cards** that fold long articles into sections and open from search results.
-- **Feed** of dated posts, plus RSS, JSON Feed, and an optional OPML blogroll.
-- Four themes, configurable page chrome, and custom MDX components and assets.
-- One build command for local, container, and CI use.
 
 ## Documentation
 
@@ -47,34 +56,37 @@ Details: [About](docs/about.md#rules).
 |---|---|
 | [Getting Started](docs/getting-started.md) | Install, build, and local development |
 | [Configuration](docs/configuration.md) | Every `mndsite.yaml` setting |
-| [Frontmatter](docs/frontmatter.md) | Every page-level key, including `status` |
-| [Publishing and versions](docs/features/publishing.md) | Drafts, the Feed, subscriptions, releases, and the changelog |
+| [Frontmatter](docs/frontmatter.md) | Every page-level key |
 | [Site Projects](docs/features/site-projects.md) | A site in its own repository: CLI, components, packages |
 | [Content Pipeline](docs/features/content-pipeline.md) | How folders become pages, navigation, and indexes |
+| [Publishing and versions](docs/features/publishing.md) | Drafts, the Feed, subscriptions, releases |
+| [Presentations](docs/features/presentations.md) | Playing mndmap decks in a page |
 | [Deployment](docs/features/deployment.md) | Hosting, `BASE_PATH`, containers, and CI |
 | [Specifications](docs/specifications/format.md) | Contracts and the tests that verify them |
 | [CHANGELOG](CHANGELOG.md) | Changes and migrations by release |
 
+
 ## Commands
 
-| Command | Purpose |
+| Command | Does |
 |---|---|
 | `npx github:kotulc/mndsite init` | Start a site project in the current folder |
-| `npx github:kotulc/mndsite build [--config <path>] [--content <dir>] [--output <dir>]` | Full static build of the site in the current folder |
+| `npx github:kotulc/mndsite build [--config <path>] [--content <dir>] [--output <dir>]` | Export the site; `--config` defaults to `./mndsite.yaml` |
 | `npx github:kotulc/mndsite dev [--config <path>] [-p <port>]` | Development server, rebuilding on save |
-| `npm run build`, `npm run dev` | The same, for MndSite's own docs in a checkout |
-| `npm run ingest` | Regenerate pages from the repository's `mndsite.yaml` |
-| `npm test` | Tests; build the docs first, since the smoke tests read `dist/` |
+| `docker run --rm -v "${PWD}:/workspace" ghcr.io/kotulc/mndsite build` | The same build in a container |
 
-## Container and publishing
+Pin a release with a tag: `npx github:kotulc/mndsite#v0.6.0 build`.
+
+
+## Working on MndSite
 
 ```bash
-docker run --rm -v "${PWD}:/workspace" ghcr.io/kotulc/mndsite:latest build
+npm ci
+npm run build      # build these docs into dist/
+npm run preview    # serve dist/
+npm test           # after a build: the smoke tests read dist/
 ```
 
-- The deploy workflow builds the docs on pushes to `main` and uploads `dist/` to the static host.
-- Pushing a `v*` tag publishes the container image as that tag and `latest`.
-- For a subpath host, set `BASE_PATH` (for example `/mndsite`) and include it in `rss.site_url`.
-- Other repositories publish to Pages with the reusable workflow `init` writes.
-
-See [Deployment](docs/features/deployment.md).
+- `npm run dev` serves the docs and rebuilds on save; `npm run ingest` regenerates pages only.
+- mndmap is vendored as a tarball in `vendor/`.
+- Pushes to `main` deploy the docs. A `v*` tag publishes the container image as that tag and `latest`.

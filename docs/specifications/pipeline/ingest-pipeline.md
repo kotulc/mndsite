@@ -18,6 +18,7 @@ The supplied tree defines organization and route intent. Authors and upstream to
 3. REQ-3: Sort order: `nav_order[dir]` slug array pins listed slugs first in declared order; remaining pages sort alphabetically by slug
 4. REQ-4: The `index` slug is always placed first in a directory listing
 5. REQ-5: Content-root `_assets/` is copied to `public/_assets/` with path rewriting for static export
+6. REQ-6: `public/cards.json` holds the cards view's deck when `cards_view` is on and the navbar lists `browse`; two headings on one page with the same anchor fail the build
 7. REQ-7: `public/site-meta.json` carries a flat page list, the Pages route, and optional recent-post fields
 8. REQ-8: `extract_content()` strips frontmatter, imports, and leading H1 for utilities; imports inside code fences are preserved
 9. REQ-9: Inline SVG blocks are preserved with MDX-safe brace escaping

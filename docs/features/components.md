@@ -1,10 +1,12 @@
 ---
 title: Components
+description: The components that draw each page, and how to add your own from MDX
 categories:
   - development
 tags:
   - components
   - customization
+reading_cards: [component-reference]
 reading_cards_depth: 3
 related:
   - title: Styling
@@ -58,7 +60,8 @@ Returns null when neither value is present.
 ### ReadingArticle
 
 The first section opens by default. **[Continue reading]** marks the next card in
-reading order, and fragment links open the target card and its parent. Enable cards
+reading order, and fragment links open the target card and its parent. Sections a page
+leaves out of its `reading_cards` list read in place between the cards. Enable cards
 or change their depth in YAML or page frontmatter. [Reading cards](/configuration#reading-cards)
 
 ### CardsView
@@ -118,7 +121,7 @@ Components may import packages the site installs itself. [Site Projects](/featur
 
 **1.** Create the component file under `components/`.
 
-**2.** Add styles to `styles/global.css` using `--site-*` variables where colors should
+**2.** Add styles to `styles/global.css` using the suite's `--mnd-*` tokens where colors should
 adapt to theme — see [Styling](/features/styling).
 
 **3.** Wire into `theme.config.jsx` for site-wide use, or import from MDX / the `components:`

@@ -16,11 +16,17 @@ status: stable
 
 # About MndSite
 
-MndSite turns a folder of Markdown or MDX into a static website with navigation,
-search, labels, and optional feeds. Give it a content folder and an `mndsite.yaml`,
-then publish the exported folder on any static host.
+import Deck from '@site/Deck'
 
-![Build pipeline. Resolve site settings, ingest Markdown and assets, index pages, prepare optional feeds, and export the static site.](./_assets/pipeline.svg)
+MndSite turns a folder of Markdown or MDX into a static website: navigation, search,
+labels, a cards view of the whole site, and optional feeds. Give it a content folder and an
+`mndsite.yaml`, then publish the exported folder on any static host.
+
+<Deck src="/_assets/decks/about.md" />
+
+MndSite is the publisher of the **mnd suite**. It shares its look, cards and slide player with
+[mndmap](https://github.com/kotulc/mndmap), so the decks on these pages play the same way they
+do in mndmap and mndflow.
 
 ## Core rules [#rules]
 
@@ -39,19 +45,23 @@ These rules hold for every site. The rest of the documentation builds on them.
 
 ## What you get [#features]
 
-- **Navigation** from the folder tree, with breadcrumbs and per-page section links.
-- **Pages**: site-wide search and label filters with shareable URLs. [Pages and search](/configuration#pages-and-search)
-- **Reading cards** that fold long articles into sections and open from search results. [Reading cards](/configuration#reading-cards)
-- **A Feed** of dated posts, plus RSS, JSON Feed, and an optional OPML blogroll. [Publishing](/features/publishing)
-- **Four themes** (Dark, Light, Modern, Neo), configurable page chrome, and custom MDX components. [Styling](/features/styling)
-- **One build command** for local, container, and CI use. [Deployment](/features/deployment)
+| Feature | Guide |
+|---|---|
+| Navigation from the folder tree, with breadcrumbs and per-page sections | [Content Pipeline](/features/content-pipeline) |
+| **Pages**: search and label filters with shareable URLs; optionally every MndSite site at once | [Pages and search](/configuration#pages-and-search) |
+| **Cards view**: the whole site as cards, from folders down to sections | [Cards view](/configuration#cards-view) |
+| **Reading cards**: long articles folded into sections you choose | [Reading cards](/configuration#reading-cards) |
+| **Presentations**: mndmap decks played inside a page | [Presentations](/features/presentations) |
+| **Feed** of dated posts, plus RSS, JSON Feed, and an OPML blogroll | [Publishing](/features/publishing) |
+| Four themes (Light, Dark, Modern, Neo) and your own MDX components | [Styling](/features/styling) |
+| One build command for local, container, and CI use | [Deployment](/features/deployment) |
 
-## Deployment flow [#pipeline-split]
+## Publishing [#pipeline-split]
 
-Decide where the site will be served before building. For a subpath, set
-`BASE_PATH`. For subscriptions, set `rss.site_url` to the full public URL.
+Decide where the site will be served before building, then upload the output folder.
 
-![Deployment pipeline. Choose the public URL, run the production build, upload the output directory, and serve pages, assets, and feeds.](./_assets/deployment.svg)
+<Deck src="/_assets/decks/publish.md" />
 
-Upload the whole output folder, `dist/` by default. Feed readers fetch the
-subscription files from the same site. [Deployment](/features/deployment)
+- For a subpath, such as `example.org/project/`, set `BASE_PATH=/project`.
+- For subscriptions, set `rss.site_url` to the full public URL.
+- Upload the whole output folder, `dist/` by default. [Deployment](/features/deployment)

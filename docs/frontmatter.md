@@ -49,7 +49,7 @@ related:
 | `tags`, `categories` | list | Label chips and Pages filters. Tags are lowercased and normalized. |
 | `reading_time` | number | Minutes shown under the title. Shown only when supplied. |
 | `related` | list | **Related Pages** in the sidebar: `{ title, url }` entries or bare URLs |
-| `reading_cards` | `false` or map | `false` shows the whole article. A map of heading anchor → preview text adds card previews. |
+| `reading_cards` | list, map, or `false` | A list of heading anchors folds only those sections; a map of anchor → preview folds every section with previews; `false` shows the whole article. |
 | `reading_cards_depth` | `2` or `3` | Fold `##` sections (2) or also `###` subsections (3). [Reading cards](/configuration#reading-cards) |
 | `site`, `sources`, `cover` | text / list / map | Feed card source label, cited sources and media, and cover image. See [Feed cards](/features/publishing#feed-cards). |
 

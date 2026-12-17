@@ -14,6 +14,7 @@ related:
   - title: Deployment
     url: /features/deployment
 status: stable
+reading_cards: [components, workspace]
 ---
 
 # Site Projects
@@ -43,7 +44,7 @@ Run from the site's folder; `--config` defaults to `./mndsite.yaml`.
 | `npx github:kotulc/mndsite build` | Export the static site to `output` |
 | `npx github:kotulc/mndsite dev [-p 3001]` | Serve the site and rebuild on every change |
 
-- Pin a version with a tag: `npx github:kotulc/mndsite#v0.4.0 build`.
+- Pin a version with a tag: `npx github:kotulc/mndsite#v0.6.0 build`.
 - From a MndSite checkout, `node <checkout>/scripts/cli.js build` is the same command.
 - `--content` and `--output` override the config's folders.
 - The container runs the same CLI: `docker run --rm -v "$PWD:/workspace" ghcr.io/kotulc/mndsite build`.

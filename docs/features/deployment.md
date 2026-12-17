@@ -1,11 +1,12 @@
 ---
 title: Deployment
+description: Publish the static export to GitHub Pages, any static host, or from a container
 categories:
   - features
 tags:
   - static-hosting
   - containers
-reading_cards_depth: 3
+reading_cards: [full-pipeline-in-ci, included-deployment-workflow, container-build, local-build]
 related:
   - title: Configuration
     url: /configuration
@@ -16,9 +17,13 @@ status: stable
 
 # Deployment
 
+import Deck from '@site/Deck'
+
 Build a static export locally or in a container, then publish it with your hosting
 workflow. This guide covers the included workflow, deployment subpaths, and the public
 URLs used by feeds. The output defaults to `dist/` beside the YAML config.
+
+<Deck src="/_assets/decks/publish.md" />
 
 ## Publish a site project [#publish-a-site-project]
 
@@ -41,8 +46,7 @@ jobs:
 | `base_path` | `auto` | Route prefix; `auto` uses the Pages site's own, none for a custom domain |
 
 - After deploying, it pings the config's [`search.ping`](/configuration#all-sites-search), unless that is `none`.
-
-- It builds with the MndSite commit it is called at: `@v0.4.0` pins a release.
+- It builds with the MndSite commit it is called at: `@v0.6.0` pins a release.
 - It installs the site's own packages when the repository has a `package.json`.
 - With subscriptions on, set `rss.site_url` to the published address.
 

@@ -1,5 +1,6 @@
 ---
 title: Styling
+description: Themes, the suite's design tokens, and where MndSite's CSS lives
 categories:
   - features
 tags:
@@ -41,7 +42,8 @@ imported first), shared with mndmap's players and mndflow. They adapt to Dark, L
 and Neo. Light and Dark take their accent from `theme.color`; Modern and Neo bring their own.
 `theme.typeset` sets `--mnd-font`.
 
-`styles/global.css` keeps its `--site-*` names as aliases of them:
+Prefer the `--mnd-*` tokens in new styles. `styles/global.css` keeps its older `--site-*` names
+as aliases of them:
 
 ```css
 /* Gray scale */
@@ -61,7 +63,7 @@ and Neo. Light and Dark take their accent from `theme.color`; Modern and Neo bri
 Use these variables in component styles so colors adapt to the active theme.
 
 ```css
-.my-element { color: var(--site-gray-600); }
+.my-element { color: var(--mnd-dim); border-color: var(--mnd-line); }
 ```
 
 The suite's parts are available too: `.mnd-tool` (icon buttons), `.mnd-chip` and `.mnd-card`.
@@ -84,7 +86,7 @@ Inspect the rendered page to find the element and prefer scoped rules.
 ## Adding custom styles
 
 1. Open `styles/global.css` and add your CSS at the end.
-2. Use `--site-*` variables for any color that should adapt to dark mode.
+2. Use `--mnd-*` tokens for any color that should follow the theme.
 3. Restart the dev server (`npm run dev`) if a newly added class does not apply.
 
 ## Page layout structure

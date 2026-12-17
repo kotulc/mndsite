@@ -20,9 +20,8 @@ This page walks through what happens between the folder and the site.
 
 One build turns a folder of Markdown and one YAML file into pages.
 
-The folder is the site's content: its files become pages, its subfolders become sections of the
-sidebar, and a number at the start of a name (`01-`) sets the order. `mndsite.yaml` holds
-everything else: the site's name, its theme, where it is served from.
+The folder is the site's content: its files become pages and its subfolders sections of the
+sidebar. `mndsite.yaml` holds everything else: the site's name, its theme, the sidebar's order.
 
 ```mndmap
 nodes:

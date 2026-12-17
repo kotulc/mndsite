@@ -44,6 +44,12 @@ import Deck from '@site/Deck'
 | `start` | The slide to open at, from 1 |
 | `view` | `overview` opens the slide overview; full screen by default |
 
+## The overview [#overview]
+
+The bar's overview button shows every slide at once: as a **grid** with the picked slide told
+below, or as a **stack** beside the picked slide drawn large. A wide player opens the stack, an
+upright one the grid; the reader can switch in a player 600px wide or more.
+
 ## On a phone [#phone]
 
 - The player takes the screen's shape: 16:10 when wide, 3:4 under 640px.

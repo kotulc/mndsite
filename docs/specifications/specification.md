@@ -28,11 +28,13 @@ each stage runs and how the generated files support navigation, search, and feed
 | Path | Role |
 |---|---|
 | `mndsite.yaml` | Authored renderer settings |
-| `scripts/` | Config resolution, ingest, indexes, subscriptions, and build/watch entry points |
+| `scripts/` | Config resolution, ingest, indexes (`cards.mjs` writes the cards view's deck), subscriptions, and build/watch entry points |
 | `pages/` | Generated MDX, navigation, and framework entry files |
 | `public/` | Generated metadata, search, subscription outputs, and copied assets |
-| `theme.config.jsx`, `components/` | Page layout and renderer UI |
-| `styles/global.css`, `components/feed/feed.css` | Theme and card styles |
+| `theme.config.jsx`, `components/` | Page layout and renderer UI; `components/cards/` draws the cards view |
+| `site/` | This site's own components (`Deck`, `Since`) and assets, as a site project keeps them |
+| `vendor/` | mndmap, vendored as a tarball: the suite's tokens (`--mnd-*`) and the deck player |
+| `styles/global.css`, `styles/cards.css`, `components/feed/feed.css` | Theme, cards view and feed card styles |
 | `dist/` | Default static export from the repository config |
 
 ## Content and discovery
