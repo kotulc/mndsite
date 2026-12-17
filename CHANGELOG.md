@@ -8,6 +8,7 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- The right sidebar's lower block takes the page background in the modern and neo themes, not Nextra's fixed white or #111.
 - A section whose `[#anchor]` equals the page title's slug no longer hangs the build; two sections with one anchor fail it, naming the page and the anchor.
 - A folder's breadcrumb uses its `folder_title`. Page excerpts and word counts come from the page as written, not from inlined SVG markup.
 - `"wide"` frames an `_assets/` SVG across the whole article, past the text column, alone or as `"inline wide"`. Inlined SVGs with a percent width fill the column.

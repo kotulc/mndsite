@@ -247,6 +247,9 @@ html:is([data-theme="neo"], [data-theme="modern"]):is(:not([data-chrome-footer])
   }
 }
 
+/* Nextra's fixed white/#111 fills (the TOC footer) take the page background in every theme. */
+html .nx-bg-white, html.dark .dark\:nx-bg-dark { background-color: var(--site-chrome-bg); }
+
 html[data-chrome-navbar="primary"] .nextra-nav-container-blur {
   background-color: hsl(var(--site-hs) 94%) !important;
 }
