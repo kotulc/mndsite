@@ -20,7 +20,7 @@ export function esc(text) {
 export function stage() {
   /** The deck's stage and narration panel, empty until the deck draws them, and the line that
    *  tells a screen reader the card picked. */
-  return '<div class="cards-deck"><div class="cards-viewport"><div class="cards-world"></div>'
+  return '<div class="cards-deck"><div class="cards-viewport"><div class="cards-world mm-motion"><div class="mm-cards"></div></div>'
     + '<div class="cards-hint">← ↑ ↓ → pick · Enter open · Esc out · Home overview · Space next</div></div>'
     + '<aside class="cards-panel" aria-label="Card"></aside><div class="cards-status" role="status"></div></div>'
 }
@@ -78,6 +78,19 @@ export function beside(deck, id, by) {
   let at = deck.order.indexOf(id) + by
   while (deck.order[at] !== undefined && bare(deck, deck.order[at])) at += by
   return deck.order[at]
+}
+
+
+export function tree(deck) {
+  /** The deck as mndmap's card tree (`table`): each card's words its description, meaning and
+   *  detail, its hue the suite's identity colour, and how much it holds. */
+  const entry = card => ({
+    id: card.id, title: card.title, parent: card.parent ?? undefined, kids: card.kids,
+    said: (described(deck, card.id) ? `<p>${card.face}</p>` : '') + card.summary + card.body,
+    tally: tally(deck, card.id),
+    colour: card.hue ? `var(--mnd-id-${tint(card.hue)})` : undefined,
+  })
+  return { root: deck.root, entries: new Map(Object.values(deck.cards).map(c => [c.id, entry(c)])) }
 }
 
 

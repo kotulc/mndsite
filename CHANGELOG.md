@@ -17,10 +17,11 @@ sections describe the behavior at the time of each release. The
 - Printing opens every collapsed section and leaves out the navigation, controls, decks and cards view.
 - The cards view's panel is brief, like mndmap's overview panel: the card's place in its crumbs, an excerpt (cut at 280 characters) in place of the full text, its pages, sections and related cards, and **Read the page** between the back and next steps.
 - On a phone held sideways the cards view hides the page sidebar and keeps the panel beside the cards.
+- The cards view draws its cards with mndmap's card code (`table`), in the suite's one card look: pages as filled tiles with a coloured edge, their sections and pages as outlined chips. A chip no longer shows its card's description.
 - A section whose `[#anchor]` equals the page title's slug no longer hangs the build; two sections with one anchor fail it, naming the page and the anchor.
 - Asset references inside code spans and fences are left as written, not rewritten into images.
 - A page's `reading_cards` can list heading anchors: only those `##` sections fold into cards, and the rest read in place between them.
-- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.24.tgz`.
+- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.27.tgz`.
 
 
 ## 0.6.0 — 2026-12-05
