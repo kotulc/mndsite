@@ -21,7 +21,7 @@ sections describe the behavior at the time of each release. The
 - A section whose `[#anchor]` equals the page title's slug no longer hangs the build; two sections with one anchor fail it, naming the page and the anchor.
 - Asset references inside code spans and fences are left as written, not rewritten into images.
 - A page's `reading_cards` can list heading anchors: only those `##` sections fold into cards, and the rest read in place between them.
-- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.27.tgz`.
+- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.28.tgz`.
 
 
 ## 0.6.0 — 2026-12-05

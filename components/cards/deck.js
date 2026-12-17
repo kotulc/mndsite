@@ -56,8 +56,8 @@ export function mount(host, data, { start, picked, signal, focused, label } = {}
     return out
   }
 
-  // Mark the tile picked; nothing, while none is
-  const mark = () => cards.light(new Map(pick ? [[pick, { className: 'mm-marked', now: false }]] : []))
+  // Mark the tile picked; the card in focus, its scene ringed, while none is
+  const mark = () => cards.light(new Map([[pick ?? focus, { className: 'mm-marked', now: false }]]))
 
   // The scene shown, once a zoom has landed
   const scene = () => viewport.querySelector(`.mm-scene[data-scene="${CSS.escape(staged(focus))}"]`)
