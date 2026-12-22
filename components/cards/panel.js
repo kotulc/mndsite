@@ -73,9 +73,8 @@ export function panel(deck, id, shown = l => ({ text: l.term })) {
   const lead = text.length > BRIEF ? `${text.slice(0, text.lastIndexOf(' ', BRIEF))} …` : text
 
   // What the cards' colours mean: never a colour without its name
-  const rows = legend_rows([...ruled(deck).values()])
-  const legend = rows.length ? '<h3>Colours</h3><ul class="cards-legend">' + rows.map(r =>
-    `<li><span class="cards-swatch" style="--chip-map:${esc(r.css)}"></span>${esc(r.name)}</li>`).join('') + '</ul>' : ''
+  const rows = key_rows(deck)
+  const legend = rows.length ? `<h3>Colours</h3>${legend_list(rows, 'cards-legend')}` : ''
 
   const crumbs = [trail.join('<span class="cards-sep">/</span>') || tally(deck, id), place].filter(Boolean)
   return `<nav class="cards-crumbs">${crumbs.join('<span class="cards-sep">·</span>')}</nav>`
@@ -88,6 +87,25 @@ export function panel(deck, id, shown = l => ({ text: l.term })) {
     + `<button class="cards-step" data-card="${prev ?? ''}" ${prev ? '' : 'disabled'} aria-label="Previous card">←</button>`
     + reading(deck, id)
     + `<button class="cards-step" data-card="${next ?? ''}" ${next ? '' : 'disabled'} aria-label="Next card">→</button></nav>`
+}
+
+
+export function key_rows(deck) {
+  /** The colormap's legend for the rules the site's pages use; none without a colormap. */
+  return legend_rows([...ruled(deck).values()])
+}
+
+
+export function legend_list(rows, cls) {
+  /** A legend: a swatch and a name a row. */
+  return `<ul class="mm-legend ${cls}">` + rows.map(r =>
+    `<li><span class="mm-swatch" style="background:${esc(r.css)}"></span>${esc(r.name)}</li>`).join('') + '</ul>'
+}
+
+
+export function key(rows) {
+  /** The stage's Key, as the player's: a pill beside the scene's ×, opening the legend under it. */
+  return `<details class="mm-key cards-key"><summary title="What the colours mean">Key</summary>${legend_list(rows, '')}</details>`
 }
 
 

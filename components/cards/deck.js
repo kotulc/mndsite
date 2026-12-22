@@ -17,7 +17,7 @@
 import { table } from 'mndmap'
 import 'mndmap/style.css'
 import { bare, beside, kind, stage as markup, tree } from './blocks'
-import { panel, reading, turn } from './panel'
+import { key, key_rows, panel, reading, turn } from './panel'
 
 
 export function mount(host, data, { start, picked, signal, focused, label } = {}) {
@@ -28,6 +28,10 @@ export function mount(host, data, { start, picked, signal, focused, label } = {}
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const viewport = host.querySelector('.cards-viewport')
   const cards = table(viewport.querySelector('.mm-cards'), tree(data), reduce)
+
+  // With a colormap, the Key at the end of the hint row, saying what the colours mean
+  const rows = key_rows(data)
+  if (rows.length) viewport.insertAdjacentHTML('beforeend', key(rows))
   const side = host.querySelector('.cards-panel')
   const status = host.querySelector('.cards-status')
 
@@ -125,8 +129,8 @@ export function mount(host, data, { start, picked, signal, focused, label } = {}
   // Moving: tiles and named cards focus; the ground goes up; links to cards focus them
   const named = e => e.target.closest('[data-card]')
   host.addEventListener('click', e => {
-    // A label leads out of the deck, though it is drawn in a card's entry
-    if (e.target.closest('a.cards-label')) return
+    // A label leads out of the deck, though it is drawn in a card's entry; the Key opens itself
+    if (e.target.closest('a.cards-label, .cards-key')) return
     const at = named(e)
     if (at?.dataset.card) {
       e.preventDefault()

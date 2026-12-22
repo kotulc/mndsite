@@ -86,7 +86,11 @@ html.cards-open :has(>article.nextra-content) {
 .cards-hint {
   position: absolute;
   left: 12px;
+  right: 80px;
   bottom: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--cards-dim);
   font-size: var(--mnd-text-xs);
   pointer-events: none;
@@ -318,28 +322,45 @@ a.cards-label:hover {
   font-size: var(--mnd-text-xs);
 }
 
-/* The colormap's legend: each colour the cards wear, with its name */
-.cards-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin: 0;
-  padding: 0;
+/* The colormap's legend, at the panel's end and in the stage's Key (mndmap's .mm-key): a swatch
+   and a name a row */
+.cards-view ul.mm-legend {
+  display: grid;
+  gap: 6px;
   list-style: none;
+  color: var(--mnd-ink);
   font-size: var(--mnd-text-sm);
 }
 
-.cards-legend li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.cards-view ul.cards-legend {
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
 }
 
-.cards-swatch {
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--chip-map);
-  border-radius: 3px;
+/* The Key at the right of the hint row, out of the stage; its rows open upward */
+.cards-viewport > .cards-key {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  z-index: 3;
+  font-size: var(--mnd-text-sm);
+}
+
+.cards-viewport > .cards-key summary {
+  padding: 1px 10px;
+  background: var(--mnd-surface);
+  color: var(--mnd-dim);
+}
+
+.cards-viewport > .cards-key > .mm-legend {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+/* A touch-sized pill needs a taller row */
+@media (pointer: coarse) {
+  .cards-viewport:has(> .cards-key) > .cards-world > .mm-cards { bottom: 52px; }
 }
 
 /* Back, the card's page and next, kept in reach under a long list */

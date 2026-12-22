@@ -24,7 +24,7 @@ export function esc(text) {
 export function stage() {
   /** The deck's stage and narration panel, empty until the deck draws them, and the line that
    *  tells a screen reader the card picked. */
-  return '<div class="cards-deck"><div class="cards-viewport"><div class="cards-world mm-motion"><div class="mm-cards"></div></div>'
+  return '<div class="cards-deck"><div class="cards-viewport mm-motion"><div class="cards-world"><div class="mm-cards"></div></div>'
     + '<div class="cards-hint">← ↑ ↓ → pick · Enter open · Esc out · Home overview · Space next</div></div>'
     + '<aside class="cards-panel" aria-label="Card"></aside><div class="cards-status" role="status"></div></div>'
 }
