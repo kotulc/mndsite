@@ -13,6 +13,7 @@ import Link from 'next/link'
 import Router from 'next/router'
 import siteConfig from '../site.config'
 import siteMeta from '../public/site-meta.json'
+import { label_colour } from './colormap'
 import { browseFilter, group_chips, header_field_keys } from './facets'
 
 
@@ -90,7 +91,7 @@ function label({ key, term }) {
   if (!chip) return null
   const filter = browseFilter(chip.group, chip.term, chip.facet)
   const href = filter && siteMeta.browse ? `${BASE}${siteMeta.browse}?${new URLSearchParams(filter)}` : undefined
-  return { text: chip.term, href, cls: `chip-${key}` }
+  return { text: chip.term, href, cls: `chip-${key}`, colour: label_colour(chip.facet, chip.term) }
 }
 
 

@@ -606,6 +606,12 @@ async function generate(config) {
 }
 
 async function run(config) {
+  // A colormap's rules are checked before anything is written
+  if (config.colormap) {
+    const { problems } = await import('mndmap/colormap')
+    const found = problems(config.colormap.map)
+    if (found.length) throw new Error(`theme.colormap: ${found.join(' ')}`)
+  }
   const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'mndsite-stage-'))
   const live = build_targets(config.root || ROOT)
   TARGET = build_targets(staging)

@@ -5,7 +5,8 @@
  * after it in reading order, with its page between. Every card named in it moves the focus there;
  * the full text stays on the page.
  */
-import { bare, beside, esc, excerpt, gist, kind, tally, tint } from './blocks'
+import { legend_rows } from '../colormap'
+import { bare, beside, esc, excerpt, gist, kind, ruled, tally, tint } from './blocks'
 
 
 // The text each panel is turning to, so a turn overtaken by a newer one leaves the panel to it
@@ -16,8 +17,9 @@ const BRIEF = 280
 
 
 export function panel(deck, id, shown = l => ({ text: l.term })) {
-  /** The panel's text for `id`, its labels as `shown` gives them (`{ text, href, cls }`, or null
-   *  to leave one out); cards linking to it are listed with those it links to. */
+  /** The panel's text for `id`, its labels as `shown` gives them (`{ text, href, cls, colour }`, or
+   *  null to leave one out); cards linking to it are listed with those it links to; and, with a
+   *  colormap, the legend of the colours the site's cards wear. */
   const card = deck.cards[id]
   const go = (to, text = deck.cards[to].title) => `<button class="cards-go" data-card="${to}">${esc(text)}</button>`
 
@@ -37,9 +39,10 @@ export function panel(deck, id, shown = l => ({ text: l.term })) {
   // What a page's header says under its title
   const header = () => {
     const { labels = [], date, minutes } = card.head ?? {}
-    const chips = labels.map(shown).filter(l => l !== null).map(({ text, href, cls = '' }) => {
+    const chips = labels.map(shown).filter(l => l !== null).map(({ text, href, cls = '', colour }) => {
       const [open, close] = href ? [`a href="${esc(href)}"`, 'a'] : ['span', 'span']
-      return `<${open} class="mnd-chip cards-label ${cls}">${esc(text)}</${close}>`
+      const mapped = colour ? ` chip-mapped" style="--chip-map:${esc(colour)}` : ''
+      return `<${open} class="mnd-chip cards-label ${cls}${mapped}">${esc(text)}</${close}>`
     })
     const when = date && new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
     const line = [when, minutes && `${minutes} min read`].filter(Boolean).join(' · ')
@@ -69,6 +72,11 @@ export function panel(deck, id, shown = l => ({ text: l.term })) {
   const text = gist(deck, id)
   const lead = text.length > BRIEF ? `${text.slice(0, text.lastIndexOf(' ', BRIEF))} …` : text
 
+  // What the cards' colours mean: never a colour without its name
+  const rows = legend_rows([...ruled(deck).values()])
+  const legend = rows.length ? '<h3>Colours</h3><ul class="cards-legend">' + rows.map(r =>
+    `<li><span class="cards-swatch" style="--chip-map:${esc(r.css)}"></span>${esc(r.name)}</li>`).join('') + '</ul>' : ''
+
   const crumbs = [trail.join('<span class="cards-sep">/</span>') || tally(deck, id), place].filter(Boolean)
   return `<nav class="cards-crumbs">${crumbs.join('<span class="cards-sep">·</span>')}</nav>`
     + '<div class="cards-told">'
@@ -76,7 +84,7 @@ export function panel(deck, id, shown = l => ({ text: l.term })) {
     + header() + (lead ? `<p class="cards-lead">${lead}</p>` : '')
     + group('page', 'Pages') + group('section', 'Sections')
     + (out.length || into.length ? `<h3>Related</h3><ul class="cards-rel">${[...out, ...into].join('')}</ul>` : '')
-    + '</div><nav class="cards-steps" aria-label="Reading order">'
+    + legend + '</div><nav class="cards-steps" aria-label="Reading order">'
     + `<button class="cards-step" data-card="${prev ?? ''}" ${prev ? '' : 'disabled'} aria-label="Previous card">←</button>`
     + reading(deck, id)
     + `<button class="cards-step" data-card="${next ?? ''}" ${next ? '' : 'disabled'} aria-label="Next card">→</button></nav>`

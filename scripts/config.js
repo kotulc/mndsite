@@ -301,6 +301,20 @@ function resolve_frontmatter(raw) {
 }
 
 
+function resolve_colormap(value, dir) {
+  /** `theme.colormap`: a colormap file (`colors.yaml`) or `{ file, facet }`, read beside the config;
+   *  the facet whose labels it colours defaults to `tags`. Its rules are checked at ingest. */
+  if (value == null || value === 'none') return null
+  const { file, facet = 'tags' } = typeof value === 'string' ? { file: value } : value
+  if (typeof file !== 'string' || !file) throw new Error("mndsite.yaml: 'theme.colormap' needs a file")
+  const map = yaml.load(fs.readFileSync(path.resolve(dir, file), 'utf8'))
+  if (!map || typeof map !== 'object' || !Array.isArray(map.rules) || !['tag', 'kind', 'folder'].includes(map.by)) {
+    throw new Error(`${file}: a colormap needs 'by' (tag, kind or folder) and a list of 'rules'`)
+  }
+  return { facet, map }
+}
+
+
 function load_config(yaml_path, { content, output } = {}) {
   const abs  = path.resolve(yaml_path)
   const dir  = path.dirname(abs)
@@ -329,7 +343,8 @@ function load_config(yaml_path, { content, output } = {}) {
     throw new Error("mndsite.yaml: 'reading_cards.max_depth' must be 2 or 3")
   }
 
-  const theme = { ...DEFAULTS.theme, ...(raw.theme || {}) }
+  const { colormap, ...theme } = { ...DEFAULTS.theme, ...(raw.theme || {}) }
+  cfg.colormap = resolve_colormap(colormap, dir)
   theme.navbar = optional(theme.navbar)
   theme.footer = optional(theme.footer)
 
@@ -355,7 +370,7 @@ function write_site_config(config, dest_dir) {
     'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'search', 'landing_page', 'cards_view', 'rss',
     'description', 'footer', 'credit',
     'support',
-    'theme', 'nav_order', 'frontmatter',
+    'theme', 'colormap', 'nav_order', 'frontmatter',
     'display', 'related_links',
     ...(config.reading_cards != null ? ['reading_cards'] : []),
   ]

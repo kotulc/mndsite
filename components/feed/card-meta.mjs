@@ -1,3 +1,6 @@
+import { tag } from 'mndmap/colormap'
+
+
 const defaults = {
   status: { key: 'status', label: 'Status', color: 'amber' },
   categories: { key: 'categories', label: 'Category', color: 'blue' },
@@ -11,8 +14,8 @@ function label(value) {
 }
 
 export function normalize_tags(tags) {
-  return [...new Set(tags.map(tag => tag.normalize('NFKC').toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()).filter(Boolean))]
+  /** Tags as the whole suite writes them (`Risk / Critical` → `risk/critical`), once each. */
+  return [...new Set(tags.map(value => tag(String(value))).filter(Boolean))]
 }
 
 export function card_meta(frontmatter, config) {

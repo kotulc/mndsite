@@ -7,6 +7,10 @@
  */
 
 
+import siteConfig from '../../site.config'
+import { colormap_facet, paint_css, rule_of } from '../colormap'
+
+
 // Identity hues for top-level folders, in turn; past eight they repeat
 export const HUES = 8
 
@@ -81,14 +85,38 @@ export function beside(deck, id, by) {
 }
 
 
+const rules = new WeakMap()
+
+export function ruled(deck) {
+  /** The colormap rule each page takes, by its id: from its labels of the colormap's facet, else
+   *  its folder; none without a colormap. */
+  if (!rules.has(deck)) {
+    const keys = colormap_facet ? siteConfig.frontmatter.facets[colormap_facet]?.key ?? [] : []
+    const pages = colormap_facet ? Object.values(deck.cards).filter(c => kind(c.id) === 'page') : []
+    rules.set(deck, new Map(pages.map(c => {
+      const labels = (c.head?.labels ?? []).filter(l => keys.includes(l.key)).map(l => l.term)
+      const folder = (c.kids.some(k => kind(k) === 'page') ? c.id : c.parent ?? '').replace(/^\/+/, '')
+      return [c.id, rule_of({ labels, folder })]
+    }).filter(([, hit]) => hit)))
+  }
+  return rules.get(deck)
+}
+
+
 export function tree(deck) {
   /** The deck as mndmap's card tree (`table`): each card's words its description, meaning and
-   *  detail, its hue the suite's identity colour, and how much it holds. */
+   *  detail, and how much it holds. Its colour is its page's colormap rule (a section wears its
+   *  page's), else its folder's identity hue. */
+  const page = id => id.split('#')[0]
+  const colour = card => {
+    const hit = ruled(deck).get(page(card.id))
+    return hit ? paint_css(hit.paint) : card.hue ? `var(--mnd-id-${tint(card.hue)})` : undefined
+  }
   const entry = card => ({
     id: card.id, title: card.title, parent: card.parent ?? undefined, kids: card.kids,
     said: (described(deck, card.id) ? `<p>${card.face}</p>` : '') + card.summary + card.body,
     tally: tally(deck, card.id),
-    colour: card.hue ? `var(--mnd-id-${tint(card.hue)})` : undefined,
+    colour: colour(card),
   })
   return { root: deck.root, entries: new Map(Object.values(deck.cards).map(c => [c.id, entry(c)])) }
 }

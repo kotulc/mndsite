@@ -318,6 +318,30 @@ a.cards-label:hover {
   font-size: var(--mnd-text-xs);
 }
 
+/* The colormap's legend: each colour the cards wear, with its name */
+.cards-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mnd-text-sm);
+}
+
+.cards-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cards-swatch {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--chip-map);
+  border-radius: 3px;
+}
+
 /* Back, the card's page and next, kept in reach under a long list */
 .cards-steps {
   position: sticky;

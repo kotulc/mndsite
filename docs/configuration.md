@@ -14,7 +14,7 @@ related:
   - title: Deployment
     url: /features/deployment
 status: stable
-reading_cards: [navigation-order, pages-and-search, cards-view, frontmatter-mappings, display, reading-cards, theme, related-links, support-banner, build-options]
+reading_cards: [navigation-order, pages-and-search, cards-view, frontmatter-mappings, display, reading-cards, theme, colormaps, related-links, support-banner, build-options]
 ---
 
 # Configuration
@@ -116,6 +116,7 @@ How feeds work: [Publishing and versions](/features/publishing#feed).
 | `theme.typeset` | `sans` | Body font stack. [Theme](#theme) |
 | `theme.navbar` | `none` | Navbar background: `none`, `primary`, `background`, or a CSS color |
 | `theme.footer` | `none` | Footer background, same values as `theme.navbar` |
+| `theme.colormap` | none | A colormap file, or `{ file, facet }`: colours pages and their labels by rule. [Colormaps](#colormaps) |
 
 ## Navigation order [#navigation-order]
 
@@ -277,6 +278,37 @@ also uses a monospace font.
 | `theme.color` | `default`, `slate`, `gray`, `blue`, `indigo`, `violet`, `rose`, `orange`, `amber`, `emerald`, `teal`, `cyan` |
 | `theme.typeset` | `sans` (system UI), `serif`, `humanist`, `geometric`, `mono`. All use installed system fonts. |
 | `theme.navbar`, `theme.footer` | `none` (built-in), `primary` (accent tint), `background` (match page), or any CSS color |
+
+## Colormaps [#colormaps]
+
+A colormap gives pages a colour by their labels, in the mnd suite's shared format (the same file
+works in mndflow and mndmap). Without one, each top-level folder wears its own identity colour.
+
+```yaml
+# mndsite.yaml
+theme:
+  colormap: colors.yaml          # or { file: colors.yaml, facet: topics }; the facet defaults to tags
+```
+
+```yaml
+# colors.yaml, beside mndsite.yaml
+name: Risk
+by: tag                          # tag, kind or folder
+rules:
+  - match: risk/critical
+    colour: 6                    # an identity colour 1-8, which follows the theme
+    name: Critical risk
+  - match: risk                  # also matches risk/low, risk/medium, …
+    hue: 30                      # or an exact hue, 0-360
+    name: Other risk
+```
+
+- A tag may be a path: `risk/critical` matches a rule for `risk/critical` or `risk`, segment by segment.
+- A page takes the **first** rule, in the file's order, that any of its labels match. Its sections wear its colour.
+- That facet's chips are outlined in their rule's colour, and the cards view colours each page's card.
+- A page no rule matches keeps its folder's identity colour.
+- The cards view's panel lists the colours in use with their names, so no colour goes unexplained.
+- A rule with no colour, two colours, or one out of range fails the build.
 
 ## Related links [#related-links]
 

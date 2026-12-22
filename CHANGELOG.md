@@ -20,8 +20,10 @@ sections describe the behavior at the time of each release. The
 - The cards view draws its cards with mndmap's card code (`table`), in the suite's one card look: pages as filled tiles with a coloured edge, their sections and pages as outlined chips. A chip no longer shows its card's description.
 - A section whose `[#anchor]` equals the page title's slug no longer hangs the build; two sections with one anchor fail it, naming the page and the anchor.
 - Asset references inside code spans and fences are left as written, not rewritten into images.
+- `theme.colormap` colours pages by their labels with a colormap file in the mnd suite's shared format: the first matching rule wins, that facet's chips are outlined in its colour, the cards view colours each page's card, and the panel lists the colours in use by name. Without one, nothing changes.
+- Tags keep `/` as a path separator (`Risk / Critical` → `risk/critical`), normalized as mndflow and mndmap do. A tag already holding `/` now filters as `?tag=risk%2Fcritical`, so older `?tag=risk%20critical` links to it no longer match.
 - A page's `reading_cards` can list heading anchors: only those `##` sections fold into cards, and the rest read in place between them.
-- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.29.tgz`.
+- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.31.tgz`.
 
 
 ## 0.6.0 — 2026-12-05

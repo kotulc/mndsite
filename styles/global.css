@@ -671,6 +671,13 @@ img {
 
 :is(html[class~="dark"]) .chip-custom { background: hsl(150 30% 18%); color: hsl(150 55% 70%); }
 
+/* A label the site's colormap names: outlined in its rule's colour, never filled */
+html body :is(.chip, .mnd-feed-facet, .cards-label).chip-mapped {
+  border: 1px solid var(--chip-map);
+  background: transparent;
+  color: var(--mnd-ink);
+}
+
 /* Tooltip from data-tooltip (not title, so the browser adds none), shown on hover and on focus,
    so a tap or a Tab shows it too */
 .chip[data-tooltip] {

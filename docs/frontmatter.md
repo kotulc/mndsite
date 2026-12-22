@@ -46,7 +46,7 @@ related:
 | `description` (or `desc`) | text | Summary in the sidebar, cards, search results, and `<meta name="description">` |
 | `date` | `YYYY-MM-DD` | Publication date under the title. Required for the [Feed](/features/publishing#feed). |
 | `status` | text | Status chip. `draft` unpublishes the page; see [Status](#status). |
-| `tags`, `categories` | list | Label chips and Pages filters. Tags are lowercased and normalized. |
+| `tags`, `categories` | list | Label chips and Pages filters. Tags are lowercased and normalized; a `/` keeps a path (`risk/critical`). |
 | `reading_time` | number | Minutes shown under the title. Shown only when supplied. |
 | `related` | list | **Related Pages** in the sidebar: `{ title, url }` entries or bare URLs |
 | `reading_cards` | list, map, or `false` | A list of heading anchors folds only those sections; a map of anchor → preview folds every section with previews; `false` shows the whole article. |
