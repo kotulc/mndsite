@@ -354,7 +354,7 @@ a.cards-label:hover {
   color: var(--mnd-dim);
 }
 
-.cards-viewport > .cards-key > .mm-legend {
+.cards-view .cards-viewport > .cards-key > .mm-legend {
   top: auto;
   bottom: calc(100% + 6px);
 }
