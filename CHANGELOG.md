@@ -23,7 +23,7 @@ sections describe the behavior at the time of each release. The
 - `theme.colormap` colours pages by their labels with a colormap file in the mnd suite's shared format: the first matching rule wins, that facet's chips are outlined in its colour, the cards view colours each page's card, the panel lists the colours in use by name, and a Key pill at the end of the cards view's hint row opens the same list. Without one, nothing changes.
 - Tags keep `/` as a path separator (`Risk / Critical` → `risk/critical`), normalized as mndflow and mndmap do. A tag already holding `/` now filters as `?tag=risk%2Fcritical`, so older `?tag=risk%20critical` links to it no longer match.
 - A page's `reading_cards` can list heading anchors: only those `##` sections fold into cards, and the rest read in place between them.
-- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.34.tgz`.
+- mndmap is a dependency, vendored as `vendor/mndmap-0.4.0-unify.35.tgz`.
 
 
 ## 0.6.0 — 2026-12-05
