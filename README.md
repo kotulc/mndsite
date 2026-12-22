@@ -88,5 +88,5 @@ npm test           # after a build: the smoke tests read dist/
 ```
 
 - `npm run dev` serves the docs and rebuilds on save; `npm run ingest` regenerates pages only.
-- mndmap is vendored as a tarball in `vendor/`.
+- mndmap is a git dependency, pinned to a full commit sha in `package.json`.
 - Pushes to `main` deploy the docs. A `v*` tag publishes the container image as that tag and `latest`.

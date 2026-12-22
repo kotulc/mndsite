@@ -33,7 +33,6 @@ each stage runs and how the generated files support navigation, search, and feed
 | `public/` | Generated metadata, search, subscription outputs, and copied assets |
 | `theme.config.jsx`, `components/` | Page layout and renderer UI; `components/cards/` draws the cards view |
 | `site/` | This site's own components (`Deck`, `Since`) and assets, as a site project keeps them |
-| `vendor/` | mndmap, vendored as a tarball: the suite's tokens (`--mnd-*`) and the deck player |
 | `styles/global.css`, `styles/cards.css`, `components/feed/feed.css` | Theme, cards view and feed card styles |
 | `dist/` | Default static export from the repository config |
 
