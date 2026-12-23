@@ -23,6 +23,9 @@ sections describe the behavior at the time of each release. The
 - `theme.colormap` colours pages by their labels with a colormap file in the mnd suite's shared format: the first matching rule wins, that facet's chips are outlined in its colour, the cards view colours each page's card, the panel lists the colours in use by name, and a Key pill at the end of the cards view's hint row opens the same list. Without one, nothing changes.
 - Tags keep `/` as a path separator (`Risk / Critical` → `risk/critical`), normalized as mndflow and mndmap do. A tag already holding `/` now filters as `?tag=risk%2Fcritical`, so older `?tag=risk%20critical` links to it no longer match.
 - A page's `reading_cards` can list heading anchors: only those `##` sections fold into cards, and the rest read in place between them.
+- The search box is an outline on the bar, with one × that clears the search and its filters in place of the listings' Clear buttons. Its text says whether it searches this site or all sites.
+- All-sites search lists other sites' results above this site's instead of replacing them, leaves out this site's own from the service, and loads in the background: the service is woken as the box is focused, asked as the reader types on any page, and its answers are kept for the visit. The **Search all sites** link under results is gone; the globe does it.
+- The Pages listing and the cards view have a **List | Cards** switch between them. A search made from the cards opens its results.
 - mndmap is a git dependency pinned to a full commit (`0.4.0-unify.39`, `35bf66e`), built by its `prepare` on install, in place of the vendored tarball.
 
 

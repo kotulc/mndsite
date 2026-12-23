@@ -377,13 +377,16 @@ body:has(.support-banner) {
   flex: none;
 }
 
+/* The search box: the bar's own ground, told by its outline alone */
+.nextra-search { position: relative; }
 .nextra-search input {
   display: block;
   width: 100%;
   padding: .5rem .75rem;
-  border: 1px solid transparent;
+  padding-inline-end: 2.25rem;
+  border: 1px solid var(--site-gray-200);
   border-radius: .5rem;
-  background: var(--site-gray-100);
+  background: transparent;
   color: var(--site-gray-900);
   line-height: 1.25;
 }
@@ -392,16 +395,18 @@ body:has(.support-banner) {
   outline: 2px solid var(--site-primary-600);
 }
 
-/* All-sites search (components/GlobalSearch.jsx): a globe at the bar's end, lit while on */
-.search-has-global { position: relative; }
-.search-has-global input { padding-inline-end: 2.25rem; }
-/* The all-sites toggle: a .mnd-tool set inside the search box's end */
-.search-global {
+/* The box's own × in place of the browser's, which not every browser draws */
+.nextra-search input::-webkit-search-cancel-button { display: none; }
+
+/* Set inside the box's end: ×, and the all-sites globe (components/GlobalSearch.jsx), lit while on */
+.search-has-global input { padding-inline-end: calc(2 * var(--mnd-target) + .4rem); }
+:is(.search-clear, .search-global) {
   position: absolute;
   inset-block: 0;
   inset-inline-end: .1rem;
   margin-block: auto;
 }
+.search-has-global .search-clear { inset-inline-end: calc(var(--mnd-target) + .1rem); }
 .search-global-told { outline: 2px solid var(--site-primary-600); outline-offset: 1px; }
 .search-global-tip {
   position: absolute;
@@ -419,9 +424,21 @@ body:has(.support-banner) {
   line-height: 1.35;
   box-shadow: 0 4px 14px rgb(0 0 0 / .12);
 }
-.search-offer { margin: .5rem 0 0; font-size: .85rem; }
-.search-offer button { color: var(--site-gray-500); text-decoration: underline dotted; }
-.search-offer button:hover { color: var(--site-primary-600); }
+.search-group { margin: 1.5rem 0 0; font-size: .8rem; font-weight: 650; color: var(--site-gray-600); }
+.search-group + .browse-results { margin-top: 0; }
+.search-more { min-height: var(--mnd-target); font-size: .85rem; color: var(--site-primary-600); }
+
+/* List | Cards: the Pages listing's controls and the cards view's hint row */
+.view-switch {
+  display: inline-flex;
+  border: 1px solid var(--site-gray-200);
+  border-radius: 999px;
+  font-size: var(--mnd-text-sm);
+}
+.view-switch > * { position: relative; padding: .2rem .75rem; border-radius: 999px; color: var(--site-gray-600); }
+.view-switch a:hover { color: var(--site-primary-600); }
+.view-switch a::before { content: ""; position: absolute; inset: -8px 0; }
+.view-switch [aria-current] { background: var(--site-gray-100); color: var(--site-gray-900); }
 .search-source { font-size: .8rem !important; color: var(--site-gray-500) !important; }
 
 html:has(.published-feed) {

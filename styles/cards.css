@@ -83,9 +83,23 @@ html.cards-open :has(>article.nextra-content) {
   margin: 0;
 }
 
-.cards-hint {
+/* List | Cards at the left of the hint row, as the Key is at its right */
+.cards-viewport > .view-switch {
   position: absolute;
   left: 12px;
+  bottom: 4px;
+  z-index: 3;
+  line-height: 20px;
+  background: var(--mnd-surface);
+}
+
+.cards-viewport > .view-switch > * {
+  padding-block: 1px;
+}
+
+.cards-hint {
+  position: absolute;
+  left: 132px;
   right: 80px;
   bottom: 10px;
   overflow: hidden;

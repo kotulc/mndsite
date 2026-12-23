@@ -20,11 +20,11 @@ import { bare, beside, kind, stage as markup, tree } from './blocks'
 import { key, key_rows, panel, reading, turn } from './panel'
 
 
-export function mount(host, data, { start, picked, signal, focused, label } = {}) {
+export function mount(host, data, { start, picked, signal, focused, label, list } = {}) {
   /** Run the deck in `host`, which it fills. It opens at `start` (else the url's hash, else the
    *  root) with `picked` picked; tells `focused` of each card it focuses; shows a page's label as
-   *  `label` gives it; and stops listening when `signal` is aborted. */
-  host.innerHTML = markup()
+   *  `label` gives it; leads to the pages' listing at `list`; and stops listening when `signal` is aborted. */
+  host.innerHTML = markup(list)
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const viewport = host.querySelector('.cards-viewport')
   const cards = table(viewport.querySelector('.mm-cards'), tree(data), reduce)
@@ -130,7 +130,7 @@ export function mount(host, data, { start, picked, signal, focused, label } = {}
   const named = e => e.target.closest('[data-card]')
   host.addEventListener('click', e => {
     // A label leads out of the deck, though it is drawn in a card's entry; the Key opens itself
-    if (e.target.closest('a.cards-label, .cards-key')) return
+    if (e.target.closest('a.cards-label, .cards-key, .view-switch')) return
     const at = named(e)
     if (at?.dataset.card) {
       e.preventDefault()

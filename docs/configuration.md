@@ -141,6 +141,8 @@ and label filters. Navbar search and label chips open it.
 
 - Search covers titles, paths, descriptions, labels, headings, and body text.
 - A result can open the matching reading card directly.
+- **List** and **Cards** switch between the page list and the [cards view](#cards-view).
+- The × in the search box clears the search and any filters.
 - Searches and filters are shareable: `/browse/?q=deployment`, `/browse/?facet=status&tag=stable`.
 - If your content already has a `browse` page, the listing moves to `/browse-pages/`.
 
@@ -156,10 +158,10 @@ search:
 
 `search: none` turns both off.
 
-- A globe at the end of the search bar switches between this site and all sites; it lights while on.
-- Search stays local until a reader turns it on; their choice is remembered in their browser.
-- Local results offer **Search all sites**, which turns it on and says that searches go to the service.
-- If the service is down or slow, this site's results show with a quiet note.
+- A globe in the search box switches between this site and all sites; it lights while on, and the box reads **Search all sites**.
+- Search stays local until a reader turns it on, when it says that searches go to the service. Their choice is remembered in their browser.
+- Other sites' results come first, this site's under them. This site's show at once; the others load in the background.
+- If other sites have nothing, or the service is down, this site's results stand alone with a quiet note.
 - Any service answering the [global search contract](/specifications/global-search) can be named.
 - After a deploy, the Pages workflows post `{"url": <site URL>}` to `search.ping`. The service then re-reads the feed of a site it indexes; a failed ping doesn't fail the deploy.
 

@@ -5,6 +5,7 @@
  * address (and with it the sidebar) follows the card opened, while the page loaded stays; loaded
  * with a card's address, a page opens there. The button again, or any link out of the deck, leaves
  * it; once opened, Esc (or Backspace) on a page opens it again, at the card read (else the page's).
+ * The Pages listing's List and Cards switch between it and the deck.
  * Consumer components a page uses (`components/custom/`) are drawn in its cards as on the page.
  */
 import { createElement, useEffect, useRef, useState } from 'react'
@@ -159,9 +160,13 @@ export default function CardsView({ children, ...props }) {
     }
     const arrived = (_, { shallow }) => { if (!shallow) arrive() }
     arrive()
-    const close = (_, { shallow }) => { if (!shallow) setOn(false) }
+    // A search is the listing's, which it may open over without leaving the page loaded
+    const close = (url, { shallow }) => { if (!shallow || /[?&]q=/.test(url)) setOn(false) }
+    // A link to a card (the listing's Cards), where the deck is not already following the address
+    const turned = () => { if (!document.documentElement.classList.contains('cards-open')) arrive() }
     Router.events.on('routeChangeStart', close)
     Router.events.on('routeChangeComplete', arrived)
+    Router.events.on('hashChangeComplete', turned)
     Router.beforePopState(({ url, as }) => {
       if (bare(url) === bare(as)) return true
       Router.replace(bare(as))
@@ -170,6 +175,7 @@ export default function CardsView({ children, ...props }) {
     return () => {
       Router.events.off('routeChangeStart', close)
       Router.events.off('routeChangeComplete', arrived)
+      Router.events.off('hashChangeComplete', turned)
       Router.beforePopState(() => true)
     }
   }, [])
@@ -190,7 +196,8 @@ export default function CardsView({ children, ...props }) {
     load().then(([{ mount }, deck]) => {
       if (signal.aborted) return
       const focused = id => show(`${address(id, deck.hrefs)}#${id}`)
-      mount(view, deck, { start: start.current, picked: bare(back.current), signal, focused, label })
+      mount(view, deck, { start: start.current, picked: bare(back.current), signal, focused, label,
+        list: `${BASE}${siteMeta.browse}` })
     }, missing)
     const out = e => {
       const a = e.target.closest?.('a[href]')

@@ -1,9 +1,9 @@
 /**
  * Global search (docs/specifications/global-search.md). With `search.global` set, readers can
- * search other sites from the search bar through that service: a toggle in the bar, a quiet
- * offer under local results, and the service's results in the Pages listing. The mode is
- * remembered in the browser. Local search always works: a service that fails or is slow leaves
- * the local results, and a late answer still replaces them while the text is unchanged.
+ * search other sites from the search bar through that service: a toggle in the bar, and the
+ * service's results above this site's in the Pages listing. The mode is remembered in the
+ * browser. The service is asked in the background: this site's results never wait for it, and
+ * stand alone when it fails or finds nothing.
  */
 import { useEffect, useState } from 'react'
 import siteConfig from '../site.config'
@@ -14,13 +14,37 @@ const SERVICE = siteConfig.search?.global || ''
 const HOST = SERVICE && new URL(SERVICE).host
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
-// The remembered mode, the typing pause before asking, how long before the service is noted
-// slow, how long the toggle's explanation stays, and how many results are asked for
+// This site's addresses, whose results its own search already lists
+const OWN = siteConfig.rss?.site_url
+
+// The remembered mode, the typing pause before asking, how long before the service is noted slow,
+// how long the toggle's explanation stays, how many results are asked for, and shown at first
 const STORE = 'mndsite-search-global'
 const PAUSE = 300
 const LATE = 3000
 const TOLD = 8000
 const LIMIT = 20
+const BRIEF = 5
+
+// The visit's answers by text, and whether the service has been woken
+const answers = new Map()
+let woken = false
+
+
+function address(term) {
+  /** The service's address for a search. */
+  const url = new URL(SERVICE)
+  url.searchParams.set('q', term)
+  url.searchParams.set('limit', LIMIT)
+  return url
+}
+
+
+function elsewhere(result) {
+  /** Is a result another site's? */
+  const own = [OWN, `${location.origin}${BASE}/`].filter(Boolean)
+  return !own.some(site => result.url.startsWith(site))
+}
 
 
 function valid(result) {
@@ -33,7 +57,7 @@ function valid(result) {
 
 export function useGlobalMode() {
   /** Whether search covers all sites, as the reader last chose; `told` while the toggle explains
-   *  itself after the reader turned it on from the offer. */
+   *  itself after the reader turned it on. */
   const [on, setOn] = useState(false)
   const [told, setTold] = useState(false)
 
@@ -51,28 +75,37 @@ export function useGlobalMode() {
 }
 
 
+export function wake() {
+  /** Start the service ahead of the first search, once a visit: an empty search, which sends no
+   *  text and finds nothing. */
+  if (woken) return
+  woken = true
+  fetch(address(''), { credentials: 'omit' }).catch(() => { /* the search itself tells */ })
+}
+
+
 export function useNetworkSearch(term, on) {
-  /** The service's answer for `term` while `on`: its `results` once answered, `late` once it is
-   *  slow, `failed` when it cannot answer. */
-  const [state, setState] = useState({ term: '' })
+  /** Other sites' answer for `term` while `on`: their `results`, the last ones staying while the
+   *  next are `waiting`; `late` once the service is slow, `failed` when it cannot answer. */
+  const [state, setState] = useState({})
 
   useEffect(() => {
-    if (!on || !term) return
+    if (!on || !term) { setState({}); return }
+    if (answers.has(term)) { setState({ results: answers.get(term) }); return }
     const stop = new AbortController()
     let late
-    setState({ term })
+    setState(now => ({ results: now.results, waiting: true }))
     const ask = setTimeout(() => {
-      const url = new URL(SERVICE)
-      url.searchParams.set('q', term)
-      url.searchParams.set('limit', LIMIT)
-      late = setTimeout(() => setState(now => now.term === term ? { ...now, late: true } : now), LATE)
-      fetch(url, { credentials: 'omit', signal: stop.signal })
+      late = setTimeout(() => setState(now => ({ ...now, late: true })), LATE)
+      fetch(address(term), { credentials: 'omit', signal: stop.signal })
         .then(response => response.ok ? response.json() : Promise.reject(new Error(response.status)))
         .then(body => {
           if (body?.version !== 1 || !Array.isArray(body.results)) throw new Error('version')
-          setState({ term, results: body.results.filter(valid) })
+          if (stop.signal.aborted) return
+          answers.set(term, body.results.filter(valid).filter(elsewhere))
+          setState({ results: answers.get(term) })
         })
-        .catch(() => { if (!stop.signal.aborted) setState({ term, failed: true }) })
+        .catch(() => { if (!stop.signal.aborted) setState({ failed: true }) })
         .finally(() => clearTimeout(late))
     }, PAUSE)
     return () => {
@@ -82,13 +115,13 @@ export function useNetworkSearch(term, on) {
     }
   }, [term, on])
 
-  return on && state.term === term ? state : { term }
+  return on && term ? state : {}
 }
 
 
 export function GlobalToggle({ global }) {
-  /** The search bar's all-sites toggle, lit while on; after the offer turned it on, it says what
-   *  it does for a moment. */
+  /** The search bar's all-sites toggle, lit while on; turned on, it says what it does for a
+   *  moment. */
   const { on, told, set, dismiss } = global
   useEffect(() => {
     if (!told) return
@@ -100,7 +133,7 @@ export function GlobalToggle({ global }) {
     <button type="button" className={`mnd-tool search-global${told ? ' search-global-told' : ''}`}
       aria-pressed={on} aria-label="Search all sites"
       title={on ? `Searching all sites through ${HOST}` : 'Search all sites'}
-      onClick={() => set(!on)}>
+      onClick={() => { set(!on, { tell: true }); if (!on) wake() }}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         strokeWidth="1.75" aria-hidden="true">
         <circle cx="12" cy="12" r="9" />
@@ -114,28 +147,22 @@ export function GlobalToggle({ global }) {
 }
 
 
-export function GlobalOffer({ global }) {
-  /** The quiet line under local results that all-sites search exists. */
-  return <p className="search-offer">
-    <button type="button" onClick={() => global.set(true, { tell: true })}>Search all sites</button>
-  </p>
-}
-
-
 export function GlobalResults({ results, highlights }) {
-  /** The service's results, in its order; the current site's marked as this site's. */
-  const own = typeof location === 'undefined' ? '' : `${location.origin}${BASE}/`
+  /** Other sites' results, in the service's order: the first few, so this site's stay in reach
+   *  under them, and the rest when asked. */
+  const [all, setAll] = useState(false)
   const mark = value => highlight(value, highlights)
-  return <ul className="browse-results">
-    {results.map(result => {
+  return <><ul className="browse-results">
+    {(all ? results : results.slice(0, BRIEF)).map(result => {
       const tags = (Array.isArray(result.tags) ? result.tags : []).filter(tag => typeof tag === 'string')
-      const from = result.url.startsWith(own) ? 'This site' : result.site.title
       return <li key={result.url} className="browse-result">
         <a href={result.url}>{mark(result.title)}</a>
-        <p className="search-source">{from}{typeof result.date === 'string' && ` · ${result.date}`}</p>
+        <p className="search-source">{result.site.title}{typeof result.date === 'string' && ` · ${result.date}`}</p>
         {typeof result.summary === 'string' && <p>{mark(result.summary)}</p>}
         {tags.length > 0 && <p className="search-source">{tags.join(' · ')}</p>}
       </li>
     })}
   </ul>
+  {!all && results.length > BRIEF && <button type="button" className="search-more"
+    onClick={() => setAll(true)}>Show all {results.length} from other sites</button>}</>
 }

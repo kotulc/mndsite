@@ -3,10 +3,13 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import siteMeta from '../public/site-meta.json'
 import siteConfig from '../site.config'
 import { single } from './useListingSearch'
-import { GlobalToggle, useGlobalMode } from './GlobalSearch'
+import { GlobalToggle, useGlobalMode, useNetworkSearch, wake } from './GlobalSearch'
 
 const SiteSearchContext = createContext(null)
 const feedPath = siteConfig.feed?.path
+
+// What narrows a listing besides its text
+const FILTERS = ['facet', 'tag', 'media']
 
 export function useSiteSearch() {
   return useContext(SiteSearchContext)
@@ -18,7 +21,6 @@ export function SiteSearchProvider({ children }) {
   const onFeed = pathname === feedPath
   const searchPath = onFeed ? pathname : siteMeta.browse
   const onListing = pathname === searchPath
-  const label = onFeed ? 'Search feed' : 'Search site'
   const urlText = onListing ? single(router.query.q) : ''
   const [draft, setDraft] = useState(null)
   const navbarInput = useRef(null)
@@ -30,6 +32,10 @@ export function SiteSearchProvider({ children }) {
   // All-sites search applies to the Pages listing, not the Feed's own search
   const mode = useGlobalMode()
   const global = { ...mode, available: mode.available && !onFeed, on: mode.on && !onFeed }
+  const label = onFeed ? 'Search feed' : global.on ? 'Search all sites' : 'Search site'
+  // Asked from here, so other sites are on their way before the listing opens
+  const network = useNetworkSearch(text.trim(), global.on)
+  const filtered = !!text || (onListing && FILTERS.some(key => single(router.query[key])))
 
   useEffect(() => {
     const pending = navigation.current
@@ -52,11 +58,13 @@ export function SiteSearchProvider({ children }) {
     const pending = { path: searchPath, text: query.q || '' }
     navigation.current = pending
     const moveFocus = !onListing && document.activeElement === source
+    // A card's address (`#/...`) goes with the cards view, which a search closes
+    const hash = onListing && !location.hash.startsWith('#/') ? location.hash : ''
 
     let navigated
     try {
       navigated = await router[replace && urlText ? 'replace' : 'push'](
-        { pathname: searchPath, query, hash: onListing ? window.location.hash : '' },
+        { pathname: searchPath, query, hash },
         undefined,
         { shallow: onListing, scroll: !onListing },
       )
@@ -81,16 +89,22 @@ export function SiteSearchProvider({ children }) {
     }, 250)
   }
 
+  /** Empty the box and, on a listing, drop its filters. */
+  function clear() {
+    if (onListing) update({ q: '', ...Object.fromEntries(FILTERS.map(key => [key, ''])) })
+    else changeText('')
+  }
+
   return <SiteSearchContext.Provider value={{
     basePath: router.basePath, query: router.query, searchPath, onListing, label, text, changeText, update, navbarInput,
-    global,
+    global, network, filtered, clear,
   }}>
     {children}
   </SiteSearchContext.Provider>
 }
 
 export default function NavbarSearch({ className = '' }) {
-  const { basePath, searchPath, onListing, label, text, changeText, update, navbarInput, global } = useSiteSearch()
+  const { basePath, searchPath, onListing, label, text, changeText, update, navbarInput, global, filtered, clear } = useSiteSearch()
   const inNavbar = !!className
   const menuInput = useRef(null)
   const input = inNavbar ? navbarInput : menuInput
@@ -123,7 +137,7 @@ export default function NavbarSearch({ className = '' }) {
       if (!composition.current) update({ q: text }, { replace: onListing && !!text, source: input.current })
     }}>
     <input ref={input} type="search" name="q" aria-label={label} placeholder={label}
-      spellCheck={false} value={text}
+      spellCheck={false} value={text} onFocus={() => { if (global.on) wake() }}
       onCompositionStart={() => { composition.current = true }}
       onCompositionEnd={event => {
         composition.current = false
@@ -132,6 +146,11 @@ export default function NavbarSearch({ className = '' }) {
       onChange={event => changeText(event.target.value, {
         source: input.current, composing: composition.current,
       })} />
+    {filtered && <button type="button" className="mnd-tool search-clear" aria-label="Clear search and filters"
+      title="Clear" onClick={() => { clear(); input.current?.focus({ preventScroll: true }) }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>}
     {global.available && <GlobalToggle global={global} />}
   </form>
 }

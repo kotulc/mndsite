@@ -1,11 +1,12 @@
 import Link from 'next/link'
 import siteMeta from '../public/site-meta.json'
+import siteConfig from '../site.config'
 import TagList from './TagList'
 import { group_chips } from './facets'
 import PageLabelFilter, { pageLabelOptions, pageLabelSelection } from './PageLabelFilter'
 import { usePageSearchIndex } from './useListingSearch'
 import { useSiteSearch } from './SiteSearch'
-import { GlobalOffer, GlobalResults, useNetworkSearch } from './GlobalSearch'
+import { GlobalResults } from './GlobalSearch'
 import { highlight, matchesPageSearch, pageSearchMatch, searchHighlights, searchPhrase, sectionSearchLabel } from './searchExcerpt'
 
 const pages = siteMeta.pages.map(page => {
@@ -17,6 +18,13 @@ const pages = siteMeta.pages.map(page => {
 })
 const options = pageLabelOptions(pages.map(row => row.chips))
 pages.sort((a, b) => a.page.name.localeCompare(b.page.name))
+
+// The cards view opens from the navbar's Browse button, so it is there when that is
+const has_cards = siteConfig.cards_view && siteConfig.display.navbar.includes('browse')
+
+function counted(n, word) {
+  return `${n} ${word}${n === 1 ? '' : 's'}`
+}
 
 function SearchResult({ page, chips, body, phrase, highlights }) {
   const match = pageSearchMatch(body, phrase)
@@ -39,7 +47,7 @@ function SearchResult({ page, chips, body, phrase, highlights }) {
 }
 
 export default function Browse() {
-  const { basePath, query, text, update, global } = useSiteSearch()
+  const { basePath, query, text, update, global, network, filtered } = useSiteSearch()
   const term = text.trim()
   const searching = !!term
   const content = usePageSearchIndex(basePath, searching)
@@ -49,34 +57,28 @@ export default function Browse() {
   const matches = pages.filter(row => (!selection.key || row.filters.has(selection.key)) &&
     (!phrase || phrase.test(row.searchable) || matchesPageSearch(content?.[row.page.url], phrase)))
 
-  // All sites: the service's answer in place of this site's pages, which show until it comes
-  const network = useNetworkSearch(term, global.on && searching)
-  if (network.results) return <section aria-label="Pages">
-    <div className="feed-controls">
-      <button type="button" onClick={() => update({ q: '', facet: '', tag: '' })}>Clear</button>
-      <span role="status" className="feed-count">
-        {`${network.results.length} ${network.results.length === 1 ? 'result' : 'results'} from all sites`}
-      </span>
-    </div>
-    {!network.results.length && <p className="feed-empty">No matching pages on any site.</p>}
-    <GlobalResults results={network.results} highlights={highlights} />
-  </section>
+  // All sites: other sites' results over this site's, which never wait for them
+  const all = searching && global.on
+  const others = all && network.results?.length ? network.results : null
+  const count = searching && content === null ? 'Searching…' : counted(matches.length, 'page')
+  const beyond = !all ? '' : network.failed ? 'other sites can’t be searched right now' :
+    network.late ? 'other sites are slow to answer' : network.waiting ? 'searching other sites…' :
+    others ? `${others.length} from other sites` : 'none from other sites'
 
-  const waiting = global.on && searching && !network.failed
-  const count = searching && content === null ? 'Searching…' : waiting ? 'Searching all sites…' :
-    `${matches.length} ${matches.length === 1 ? 'page' : 'pages'}`
   return <section aria-label="Pages">
     <div className="feed-controls">
+      {has_cards && !filtered && <nav className="view-switch" aria-label="View">
+        <span aria-current="true">List</span><Link href="#/">Cards</Link>
+      </nav>}
       <PageLabelFilter options={options} selection={selection} update={update} />
-      {(selection.key || text) && <button type="button" onClick={() =>
-        update({ q: '', facet: '', tag: '' })}>Clear</button>}
-      <span role="status" className="feed-count">{count}</span>
+      <span role="status" className="feed-count">{[count, beyond].filter(Boolean).join(' · ')}</span>
     </div>
     {searching && content === false && <p className="feed-empty">Page content is unavailable. Results use page details and labels.</p>}
-    {(network.late || network.failed) && <p className="feed-empty">
-      {network.failed ? 'Other sites can’t be searched right now' : 'Other sites are slow to answer'};
-      showing this site’s pages.</p>}
-    {searching && global.available && !global.on && <GlobalOffer global={global} />}
+    {others && <>
+      <h2 className="search-group">Other sites</h2>
+      <GlobalResults key={term} results={others} highlights={highlights} />
+      <h2 className="search-group">This site</h2>
+    </>}
     {!matches.length && (!searching || content !== null) &&
       <p className="feed-empty">{pages.length ? 'No matching pages.' : 'No published pages yet.'}</p>}
     <ul className="browse-results">

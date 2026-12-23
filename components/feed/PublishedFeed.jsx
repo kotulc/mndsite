@@ -45,8 +45,6 @@ export default function PublishedFeed() {
         onChange={event => update({ sort: event.target.value })}>
         <option value="">Newest first</option><option value="oldest">Oldest first</option>
       </select>
-      {(text || selection.key || media || oldest) && <button type="button" onClick={() =>
-        update({ q: '', facet: '', tag: '', media: '', sort: '' })}>Clear</button>}
       <span className="feed-count" role="status">{visible.length} {visible.length === 1 ? 'post' : 'posts'}</span>
     </div>
     {!visible.length && <p className="feed-empty">{posts.length ? 'No posts match these filters.' : 'No published posts yet.'}</p>}
