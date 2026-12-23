@@ -20,7 +20,7 @@
     "js-yaml": "^4.2.0",
     "katex": "^0.16.33",
     "marked": "^15.0.12",
-    "mndmap": "git+https://github.com/kotulc/mndmap.git#35bf66ee79c4290c31973441e6d395a434854284",
+    "mndmap": "git+https://github.com/kotulc/mndmap.git#d5c06306fe617d0907571ea2fe45bb14741b0045",
     "next": "^14.2.0",
     "next-themes": "^0.2.1",
     "nextra": "^2.13.4",

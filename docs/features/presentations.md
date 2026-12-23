@@ -23,7 +23,7 @@ motion. A deck can be a YAML file or a Markdown page: each `##` section is a sli
 paragraph the slide's line, and a fenced `mndmap` block its drawing and builds.
 
 The deck below is a Markdown page in this site's `_assets/decks/`. Step through it with the
-arrows, swipe on a phone, or open the overview from the player's bar.
+arrows, swipe on a phone, or press **Present** to open it over the whole window.
 
 <Deck src="/_assets/decks/mndsite.md" />
 
@@ -35,24 +35,26 @@ Add a `Deck` component to the site's `site/components/` (see
 ```mdx
 import Deck from '@site/Deck'
 
-<Deck src="/_assets/decks/mndsite.md" view="overview" />
+<Deck src="/_assets/decks/mndsite.md" />
 ```
 
 | Prop | Value |
 |---|---|
 | `src` | The deck under `_assets/`: `.yaml` for a deck file, `.md` for a Markdown page |
 | `start` | The slide to open at, from 1 |
-| `view` | `overview` opens the slide overview; full screen by default |
 
-## The overview [#overview]
+## Presenting [#presenting]
 
-The bar's overview button shows every slide at once: as a **grid** with the picked slide told
-below, or as a **stack** beside the picked slide drawn large. A wide player opens the stack, an
-upright one the grid; the reader can switch in a player 600px wide or more.
+In a page the deck shows one slide at a time. **Present** opens it over the whole window;
+**Close** or Esc returns to the page where it was left. While presenting, the bar also shows
+every slide at once:
+
+- **Grid**: every slide as a tile, the picked one told below.
+- **Stack**: the slides beside the picked one, drawn large.
 
 ## On a phone [#phone]
 
 - The player takes the screen's shape: 16:10 when wide, 3:4 under 640px.
 - A laid-out drawing turns to run down an upright stage. A drawing with given positions keeps
   them; pinch or double-tap zooms it.
-- Swipe moves between slides; the bar's buttons pick the overview or full screen.
+- Swipe moves between slides; **Present** fills the screen.

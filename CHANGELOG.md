@@ -8,7 +8,8 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
-- A Presentations page plays an mndmap deck written as a Markdown page; the Site Projects `Deck` example reads `.md` decks with `readPage` and takes `view`.
+- A Presentations page plays an mndmap deck written as a Markdown page; the Site Projects `Deck` example reads `.md` decks with `readPage`.
+- A deck in a page shows its stage alone; **Present** opens it over the whole window with its grid and stack, and **Close** or Esc returns to the page. A `Deck` written from the example passes `embed` to `Player` for this.
 - Takes the mnd suite's look from `mndmap/theme.css`: `--site-*` are aliases of `--mnd-*`, `theme.color` sets the accent and `theme.typeset` sets `--mnd-font`. Nextra's chrome, the cards view, chips (`.mnd-chip`) and navbar tools (`.mnd-tool`) follow it in every theme; embedded players follow it on their own.
 - Every control reaches the suite's target size (40px on touch screens): buttons grow, and links and chips get a larger hit area. Chip tooltips show on tap and keyboard focus; heading anchors show on touch screens.
 - `site-deck` frames an embedded player (a bordered, rounded surface a step off the page) and sizes it to the screen (16:10, 3:4 under 640px, at most 85vh); the Site Projects `Deck` example uses it in place of a fixed height and no longer installs mndmap itself.
@@ -26,7 +27,7 @@ sections describe the behavior at the time of each release. The
 - The search box is an outline on the bar, with one × that clears the search and its filters in place of the listings' Clear buttons. Its text says whether it searches this site or all sites.
 - All-sites search lists other sites' results above this site's instead of replacing them, leaves out this site's own from the service, and loads in the background: the service is woken as the box is focused, asked as the reader types on any page, and its answers are kept for the visit. The **Search all sites** link under results is gone; the globe does it.
 - The Pages listing and the cards view have a **List | Cards** switch between them. A search made from the cards opens its results.
-- mndmap is a git dependency pinned to a full commit (`0.4.0-unify.39`, `35bf66e`), built by its `prepare` on install, in place of the vendored tarball.
+- mndmap is a git dependency pinned to a full commit (`0.4.0-unify.40`, `d5c0630`), built by its `prepare` on install, in place of the vendored tarball.
 
 
 ## 0.6.0 — 2026-12-05

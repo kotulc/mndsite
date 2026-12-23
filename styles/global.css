@@ -1176,7 +1176,8 @@ article:has(.published-feed) h1 {
   border-radius: var(--mnd-radius-lg);
 }
 
-.site-deck .mm-player { --mm-ground: var(--mnd-fill); }
+/* Presented, it is the page: the suite's own ground, which its tiles stand off */
+.site-deck :not(:modal) > .mm-player { --mm-ground: var(--mnd-fill); }
 
 @media (max-width: 639px) {
   .site-deck { aspect-ratio: 3 / 4; }

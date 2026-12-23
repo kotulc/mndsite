@@ -1,6 +1,6 @@
 /**
  * An mndmap deck played in a page: a YAML deck, or a Markdown page (`.md`) whose `##` sections
- * are its slides. Sized by `site-deck`; `view` opens it full screen (default) or as the overview.
+ * are its slides. Sized by `site-deck`; its Present button opens it over the whole window.
  */
 import { useEffect, useState } from 'react'
 import { Player, Problems, read, readPage } from 'mndmap'
@@ -9,7 +9,7 @@ import 'mndmap/style.css'
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
 
-export default function Deck({ src, start, view }) {
+export default function Deck({ src, start }) {
   const [shown, setShown] = useState(null)
 
   // Load and read the deck in the browser; a bad deck shows its problems instead
@@ -25,7 +25,7 @@ export default function Deck({ src, start, view }) {
 
   return (
     <div className="site-deck">
-      {shown?.deck && <Player deck={shown.deck} start={start} view={view} />}
+      {shown?.deck && <Player deck={shown.deck} start={start} embed />}
       {shown?.problems && <Problems problems={shown.problems} />}
     </div>
   )

@@ -2,7 +2,6 @@
 title: Publishing a site
 description: Build for the address it will live at, upload the folder, and readers follow.
 pace: 2
-transition: shift
 ---
 
 # Publishing a site

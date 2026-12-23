@@ -229,7 +229,7 @@ export default function CardsView({ children, ...props }) {
     const up = e => {
       if (!['Escape', 'Backspace'].includes(e.key) || e.repeat || e.defaultPrevented) return
       if (e.altKey || e.ctrlKey || e.metaKey || !opened()) return
-      if (e.target.closest?.('input, textarea, select, [contenteditable], [role=dialog]')) return
+      if (e.target.closest?.('input, textarea, select, [contenteditable], [role=dialog], :modal')) return
       const here = bare(Router.asPath)
       open(read.current?.split('#')[0] === here ? read.current : here)
     }
