@@ -16,6 +16,10 @@ on:
         description: The site's config, relative to its repository
         type: string
         default: mndsite.yaml
+      prepare:
+        description: A command run before the build, with the site's packages installed
+        type: string
+        default: ''
       base_path:
         description: Route prefix; `auto` takes the Pages site's own (none for a custom domain)
         type: string
@@ -51,6 +55,13 @@ jobs:
           if [ -f package-lock.json ]; then npm ci
           elif [ -f package.json ]; then npm install
           fi
+
+      # What the site serves but does not keep: an app built into its assets, say
+      - name: Prepare
+        if: inputs.prepare != ''
+        run: eval "$PREPARE"
+        env:
+          PREPARE: ${{ inputs.prepare }}
 
       - id: pages
         uses: actions/configure-pages@v5

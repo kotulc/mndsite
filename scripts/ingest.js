@@ -10,6 +10,7 @@
  * - Copies the content-root _assets/ tree to public/_assets/
  * - With cards_view and the navbar's browse button, writes the site as a deck to public/cards.json
  * - Auto-generates _meta.json at each level; sort order: nav_order > alpha
+ * - Puts a site's web app in a page of its own (`layout: app`)
  * - Generates missing landing pages and the root landing_page redirect
  *
  * Does not extract keywords, run embeddings, flatten directories, or rewrite links.
@@ -90,6 +91,18 @@ function set_fm_title(block, title) {
 function is_landing(fm) {
   /** Does the page ask for the landing layout: its own components alone, edge to edge? */
   return fm.layout === 'landing'
+}
+
+
+function app_markup(text, fm, title, source, importPath) {
+  /** An app page's body: its app, then any words of its own but the title. */
+  const app = String(fm.app ?? '')
+  if (!/^\/[^/]/.test(app)) throw new Error(`${source}: 'layout: app' needs 'app', the app's address in the site (/assets/app/)`)
+  const words = text.trim().replace(/^# .*\n?/, '').trim()
+  return [`import AppFrame from ${JSON.stringify(importPath)}`, '',
+    `<h1 className="site-unseen">{${JSON.stringify(title)}}</h1>`,
+    `<AppFrame src={${JSON.stringify(app)}} title={${JSON.stringify(title)}} />`,
+    ...(words ? ['', '<div className="site-app-words">', '', words, '', '</div>'] : []), ''].join('\n')
 }
 
 
@@ -298,16 +311,18 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
   const dest = path.join(dest_dir, `${slug}.mdx`)
   const source = [rel, path.basename(src_entry)].filter(Boolean).join('/')
   const text = prepare_body(raw)
-  const body = is_landing(fm) && fm.sections ? landing_markup(text, fm, source) : text
   const parts = [...(rel ? rel.split('/') : []), ...(slug === 'index' ? [] : [slug])]
   const url   = '/' + parts.join('/') || '/'
   const listing = config.feed?.path && url === config.feed.path
-  const landing = is_landing(fm)
-  const depth = listing || landing ? 0 : readingDepth(fm, config)
-  const importPath = path.relative(dest_dir, path.join(TARGET.custom, '..', 'ReadingArticle')).split(path.sep).join('/')
+  const app = fm.layout === 'app'
+  const bare = app || is_landing(fm)
+  const depth = listing || bare ? 0 : readingDepth(fm, config)
+  const component = name => path.relative(dest_dir, path.join(TARGET.custom, '..', name)).split(path.sep).join('/')
+  const body = app ? app_markup(text, fm, title, source, component('AppFrame'))
+    : is_landing(fm) && fm.sections ? landing_markup(text, fm, source) : text
   // Nextra calls a page without its columns `raw`
-  const block = landing ? fm_block(raw).replace(/^layout:.*$/m, 'layout: raw') : fm_block(raw)
-  fs.writeFileSync(dest, set_fm_title(block, title) + readingMarkup(body, depth, fm.reading_cards, importPath))
+  const block = bare ? fm_block(raw).replace(/^layout:.*$/m, 'layout: raw') : fm_block(raw)
+  fs.writeFileSync(dest, set_fm_title(block, title) + readingMarkup(body, depth, fm.reading_cards, component('ReadingArticle')))
   check_refs(body, url)
 
   const page = meta.build_page({
