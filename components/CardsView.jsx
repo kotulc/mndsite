@@ -54,8 +54,10 @@ async function draw(deck) {
   /** The deck with its cards' consumer components drawn as static markup, as the page draws
    *  them; one that does not load is left out. */
   if (!deck.components?.length) return deck
+  // Scripts alone: the folder may hold fonts, licences or notes, which webpack cannot read
+  const load = name => import(/* webpackInclude: /\.[jt]sx?$/ */ `./custom/${name}`).catch(() => null)
   const [{ renderToStaticMarkup }, ...modules] = await Promise.all([import('react-dom/server'),
-    ...deck.components.map(name => import(`./custom/${name}`).catch(() => null))])
+    ...deck.components.map(load)])
   const drawn = Object.fromEntries(deck.components.map((name, i) => [name, modules[i]?.default]))
   const markup = (_, name, props) => {
     const values = JSON.parse(props.replace(/&#(\d+);/g, (__, n) => String.fromCharCode(n)))

@@ -8,10 +8,12 @@ const withNextra = require('nextra')({
 
 const path = require('path')
 
-// A site's own components, importable from MDX as `@site/Widget`; React is always mndsite's, so
+// A site's own components, importable from MDX as `@site/Widget`; the page index they may read
+// (`@mndsite/meta`: every page's title, url, date and labels, as ingest wrote it); React is always mndsite's, so
 // a library the site installs shares it
 const ALIAS = {
   '@site': path.join(__dirname, 'components', 'custom'),
+  '@mndsite/meta': path.join(__dirname, 'public', 'site-meta.json'),
   react: path.dirname(require.resolve('react/package.json')),
   'react-dom': path.dirname(require.resolve('react-dom/package.json')),
 }

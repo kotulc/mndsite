@@ -239,7 +239,7 @@ to hide it, or use `[]` to hide them all. `crumbs` is `true` or `false`.
 |---|---|
 | `header` | `date`, `reading_time`, `facets` (all remaining facets), or a facet name to place it |
 | `toc` | `description`, `sections`, `related` |
-| `navbar` | `browse`, `feed`, `github`, `theme` |
+| `navbar` | `browse`, `feed`, `github`, `theme`, or a text link: `{ title: Blog, url: /blog/ }` |
 
 - Below 1280px wide, the **Page contents** button beside the title opens the `toc` content inline.
 - The sidebar always runs Description, Page sections, Related Pages, Recent Posts; `toc` only chooses which appear. Empty blocks are left out.

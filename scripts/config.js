@@ -214,6 +214,17 @@ function resolve_related_links(raw) {
 }
 
 
+function resolve_navbar_link(item, index) {
+  /** A `display.navbar` text link: `{ title, url }` becomes `{ name, href }`. */
+  const name = typeof item.title === 'string' ? item.title.trim() : ''
+  const href = resolve_link_url(item.url)
+  if (!name || !href) {
+    throw new Error(`mndsite.yaml: 'display.navbar[${index}]' link requires a title and an HTTP(S) URL or site-relative path starting with /`)
+  }
+  return { name, href }
+}
+
+
 function normalize_key_list(key, path_label) {
   if (key == null || key === '') throw new Error(`mndsite.yaml: ${path_label} requires a 'key'`)
   const list = Array.isArray(key) ? key : [key]
@@ -273,11 +284,16 @@ function resolve_display(raw, facets) {
   for (const [list, allowed] of Object.entries(DISPLAY_ELEMENTS)) {
     const items = cfg[list]
     if (!Array.isArray(items)) throw new Error(`mndsite.yaml: display.${list} must be a list`)
+    // The navbar also takes text links, among its icons
+    if (list === 'navbar') {
+      cfg.navbar = items.map((item, i) => item && typeof item === 'object' ? resolve_navbar_link(item, i) : item)
+    }
 
     const valid = list === 'header'
       ? [...allowed, ...Object.keys(facets), ...field_keys]
       : allowed
-    for (const item of items) {
+    for (const item of cfg[list]) {
+      if (typeof item === 'object' && list === 'navbar') continue
       if (!valid.includes(item)) {
         throw new Error(`mndsite.yaml: unknown display.${list} element '${item}' — use ${valid.join(', ')}`)
       }

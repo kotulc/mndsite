@@ -14,7 +14,7 @@ related:
   - title: Deployment
     url: /features/deployment
 status: stable
-reading_cards: [components, workspace]
+reading_cards: [components, landing, workspace]
 ---
 
 # Site Projects
@@ -124,6 +124,27 @@ import Deck from '@site/Deck'
 - Players take the site's theme from the suite tokens (`--mnd-*`); set `--mm-*` on `.mm-player`
   to change one player.
 - A player owns the arrow keys only once clicked or focused.
+
+## Landing pages [#landing]
+
+A home page often wants the whole window. `layout: landing` gives a page its own components and
+nothing else, under the site's navbar and above its footer:
+
+```mdx
+---
+title: My Project
+layout: landing
+---
+
+import Home from '@site/Home'
+
+<Home />
+```
+
+- Name it `docs/index.mdx` to make it the site's front page, and leave `landing_page` unset.
+- The components bring their own `<h1>`; style them with CSS modules and the `--mnd-*` tokens, so they follow every theme.
+- `import meta from '@mndsite/meta'` gives components the page index, `{ pages: [{ name, url, desc, published, facets }] }`, to list posts or pages at build time.
+- Link sections of the site from the navbar with [`display.navbar`](/configuration#display).
 
 ## Workspace [#workspace]
 

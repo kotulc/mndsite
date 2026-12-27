@@ -8,6 +8,11 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- `layout: landing` in a page's frontmatter gives it the whole width under the navbar: no sidebar, title, contents or page links, only its own components. Navbar, footer, search and the cards view are unchanged.
+- `display.navbar` takes text links, `{ title, url }`, among its icons. They show from 768px; a phone has the pages in its menu.
+- Outside links to one host are told apart in **Related Pages**: `mndmap (github.com)` in place of `github.com` several times.
+- Fixed: a font, text file or any other non-script in a site's `components` folder no longer fails the build.
+- A site's components can import the page index as `@mndsite/meta`, to list posts or pages at build time.
 - A Presentations page plays an mndmap deck written as a Markdown page; the Site Projects `Deck` example reads `.md` decks with `readPage`.
 - A deck in a page shows its stage alone; **Present** opens it over the whole window with its grid and stack, and **Close** or Esc returns to the page. A `Deck` written from the example passes `embed` to `Player` for this.
 - Takes the mnd suite's look from `mndmap/theme.css`: `--site-*` are aliases of `--mnd-*`, `theme.color` sets the accent and `theme.typeset` sets `--mnd-font`. Nextra's chrome, the cards view, chips (`.mnd-chip`) and navbar tools (`.mnd-tool`) follow it in every theme; embedded players follow it on their own.

@@ -252,6 +252,30 @@ html[data-chrome-footer="background"] footer {
 /* Navbar icons group — wraps theme/feed/github icons */
 .navbar-icons { display: flex; align-items: center; gap: 0.5rem; }
 
+/* Text links among the navbar's icons (`display.navbar`); a phone finds the pages in its menu */
+.navbar-link {
+  display: none;
+  align-items: center;
+  min-height: var(--mnd-target);
+  padding-inline: .5rem;
+  border-radius: var(--mnd-radius-sm);
+  color: var(--mnd-dim);
+  font-size: .875rem;
+  white-space: nowrap;
+  transition: color .15s;
+}
+
+.navbar-link:is(:hover, [aria-current]) { color: var(--mnd-ink); }
+.navbar-link:focus-visible { outline: 2px solid var(--mnd-accent); outline-offset: 1px; }
+
+@media (min-width: 768px) {
+  .navbar-link { display: inline-flex; }
+}
+
+/* A landing page (`layout: landing`): its own components, edge to edge. Clipped, not hidden, so
+   what is sticky inside still sticks to the window */
+.site-landing { width: 100%; overflow-x: clip; }
+
 
 /* The navbar and page share Nextra's centered 90rem container. */
 .nextra-content > main {
@@ -534,7 +558,7 @@ html:has(.published-feed) {
   }
 
   .navbar-icons {
-    width: calc(var(--sidebar-width) - 1.5rem);
+    min-width: calc(var(--sidebar-width) - 1.5rem);
   }
 
 }
