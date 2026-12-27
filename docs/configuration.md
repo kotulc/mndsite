@@ -60,7 +60,7 @@ theme:
 | `title` | *(required)* | Site name in the navbar and browser titles |
 | `description` | `none` | Site description and fallback page description |
 | `icon` | `none` | Site-relative image for the navbar mark and favicon, such as `/assets/mnd.svg` |
-| `icon_mono` | `false` | Recolor the icon to the theme's text color; transparent areas stay cutouts |
+| `icon_mono` | `false` | Recolor the icon to the theme's text color, or with `accent` to its accent; transparent areas stay cutouts |
 | `repo_url` | `none` | Repository link in the navbar |
 | `footer` | none | Footer text |
 | `credit` | `true` | A "Built with MndSite" link at the bottom of the footer; `false` removes it |
@@ -105,6 +105,7 @@ How feeds work: [Publishing and versions](/features/publishing#feed).
 | `display.header` | `[date, reading_time, facets]` | Items under the title, in order |
 | `display.toc` | `[description, sections, related]` | Right sidebar blocks to show |
 | `display.navbar` | `[browse, feed, github, theme]` | Navbar icons, left to right |
+| `display.ribbon` | `none` | Links to the main sections, in a row under the navbar: `pages`, or a list. [Display](#display) |
 | `reading_cards` | off | `{ max_depth: 2 or 3 }` folds every page; `false` turns cards off everywhere. [Reading cards](#reading-cards) |
 
 ### Theme [#theme-settings]
@@ -241,7 +242,9 @@ to hide it, or use `[]` to hide them all. `crumbs` is `true` or `false`.
 | `header` | `date`, `reading_time`, `facets` (all remaining facets), or a facet name to place it |
 | `toc` | `description`, `sections`, `related` |
 | `navbar` | `browse`, `feed`, `github`, `theme`, or a text link: `{ title: Blog, url: /blog/ }` |
+| `ribbon` | A row of links under the navbar: `pages` for the content's top level, or a list of `{ title, url }`. Off by default |
 
+- `ribbon` keeps the navbar to search and icons on a site with several main sections. It shows on every page, centred, and scrolls sideways where it does not fit. Its links open in the same tab, so it can lead to sister sites. A link to `/` is the current one wherever no other is.
 - Below 1280px wide, the **Page contents** button beside the title opens the `toc` content inline.
 - The sidebar always runs Description, Page sections, Related Pages, Recent Posts; `toc` only chooses which appear. Empty blocks are left out.
 - **Related Pages** lists linked and `related` pages, then outside links and `related_links`. Up to three **Recent Posts** follow. Neither lists the page being read.

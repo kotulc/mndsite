@@ -214,14 +214,23 @@ function resolve_related_links(raw) {
 }
 
 
-function resolve_navbar_link(item, index) {
-  /** A `display.navbar` text link: `{ title, url }` becomes `{ name, href }`. */
+function resolve_navbar_link(item, index, list = 'navbar') {
+  /** A text link of `display.navbar` or `display.ribbon`: `{ title, url }` becomes `{ name, href }`. */
   const name = typeof item.title === 'string' ? item.title.trim() : ''
   const href = resolve_link_url(item.url)
   if (!name || !href) {
-    throw new Error(`mndsite.yaml: 'display.navbar[${index}]' link requires a title and an HTTP(S) URL or site-relative path starting with /`)
+    throw new Error(`mndsite.yaml: 'display.${list}[${index}]' link requires a title and an HTTP(S) URL or site-relative path starting with /`)
   }
   return { name, href }
+}
+
+
+function resolve_ribbon(raw) {
+  /** `display.ribbon`: `pages` for the content's top level, or the links to show; none by default. */
+  if (unset(raw) || raw === false) return []
+  if (raw === 'pages') return raw
+  if (!Array.isArray(raw)) throw new Error("mndsite.yaml: 'display.ribbon' must be 'pages', none, or a list of { title, url } links")
+  return raw.map((item, i) => resolve_navbar_link(item || {}, i, 'ribbon'))
 }
 
 
@@ -268,16 +277,18 @@ function header_field_keys(facets) {
 function resolve_display(raw, facets) {
   const raw_display = { ...raw }
   for (const list of Object.keys(raw_display)) {
-    if (list === 'crumbs') continue
+    if (list === 'crumbs' || list === 'ribbon') continue
     if (!DISPLAY_ELEMENTS[list]) {
       throw new Error(
-        `mndsite.yaml: unknown display list '${list}' — use ${Object.keys(DISPLAY_ELEMENTS).join(', ')}`
+        `mndsite.yaml: unknown display list '${list}' — use ${[...Object.keys(DISPLAY_ELEMENTS), 'ribbon', 'crumbs'].join(', ')}`
       )
     }
   }
 
   const cfg = { ...DEFAULTS.display, ...raw_display }
   cfg.crumbs = as_bool('display.crumbs', raw_display.crumbs, DEFAULTS.display.crumbs)
+
+  cfg.ribbon = resolve_ribbon(raw_display.ribbon)
 
   const field_keys = header_field_keys(facets)
 
@@ -344,7 +355,8 @@ function load_config(yaml_path, { content, output } = {}) {
   }
   const icon = optional(cfg.icon)
   cfg.icon = icon ? '/' + icon.replace(/^\/+/, '') : ''
-  cfg.icon_mono = as_bool('icon_mono', raw.icon_mono, DEFAULTS.icon_mono)
+  cfg.icon_mono = raw.icon_mono === 'accent' ? 'accent'
+    : as_bool('icon_mono', raw.icon_mono, DEFAULTS.icon_mono)
   cfg.landing_page = resolve_landing_page(cfg.landing_page)
   cfg.rss = resolve_rss(raw.rss)
   cfg.support = resolve_support(raw.support)

@@ -10,7 +10,9 @@ import SiteIcon from './components/SiteIcon'
 import GitHubLink from './components/GitHubLink'
 import FeedLink, { FeedSubscription } from './components/FeedLink'
 import ThemeToggle from './components/ThemeToggle'
+import { Navbar } from 'nextra-theme-docs'
 import NavbarLink from './components/NavbarLink'
+import Ribbon, { ribbon_links } from './components/Ribbon'
 import NavbarSearch from './components/SiteSearch'
 import { group_chips, header_field_keys } from './components/facets'
 import { PageHeading } from './components/PageChrome'
@@ -18,6 +20,7 @@ import { useSection } from './components/SectionContext'
 import siteConfig from './site.config'
 import { token_css } from './scripts/theme'
 import siteMeta from './public/site-meta.json'
+import topLevel from './pages/_meta.json'
 
 
 function strip_trailing_slash(path) {
@@ -79,6 +82,8 @@ function chip_rules(groups) {
 }
 
 
+const RIBBON = ribbon_links(siteConfig.display.ribbon, topLevel, siteMeta.pages || [])
+
 const TOC_HAS_SECTIONS = siteConfig.display.toc.includes('sections')
 
 // Browse Pages opens the cards view when it is on, else the Browse page
@@ -136,6 +141,7 @@ export default {
   darkMode: false,   // the navbar toggle is ours; Nextra's sidebar copy is never used
   search: { component: NavbarSearch },
   navbar: {
+    ...(RIBBON.length && { component: props => <><Navbar {...props} /><Ribbon links={RIBBON} /></> }),
     extraContent: (
       <div className="navbar-icons">
         {siteConfig.display.navbar.map(item => {
