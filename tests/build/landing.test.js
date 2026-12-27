@@ -47,3 +47,61 @@ test('test_navbar_link_needs_a_title_and_a_safe_url', () => {
   expect(() => site('title: t\ndisplay:\n  navbar: [{ title: x, url: "javascript:1" }]\n')).toThrow(/display\.navbar\[0\]/)
   expect(() => site('title: t\ndisplay:\n  header: [{ title: x, url: /x/ }]\n')).toThrow(/display\.header/)
 })
+
+
+describe('landing pages written in Markdown', () => {
+  const HOME = ['---', 'title: Home', 'layout: landing', 'sections: home/Landing', 'parts: [_parts/more.md]', '---', '',
+    '# Welcome', '', 'Hello.', '', '```section', 'shape: loose', '```', '', '## One [#first]', '', 'Words.', '',
+    '```md', '## Not a section', '```'].join('\n')
+
+  async function build(home, more) {
+    fs.mkdirSync(path.join(root, 'docs/_parts'), { recursive: true })
+    if (more != null) fs.writeFileSync(path.join(root, 'docs/_parts/more.md'), more)
+    const config = site('title: t\n', { 'index.md': home })
+    await ingest.run({ ...config, root: path.join(root, 'out') })
+    const read = file => fs.readFileSync(path.join(root, 'out', file), 'utf8')
+    return { page: read('pages/index.mdx'), read }
+  }
+
+  test('test_sections_reach_the_component_with_their_settings', async () => {
+    const { page, read } = await build(HOME, "---\ntitle: x\n---\nimport Deck from '@site/Deck'\n\n## Two\n\n```section\nkind: gallery\nlimit: 3\n```\n")
+    expect(page).toContain("import LandingSections from '@site/home/Landing'\nimport Deck from '@site/Deck'")
+    expect(page).toContain('sections={[{"shape":"loose","title":"Welcome"},{"title":"One"},{"kind":"gallery","limit":3,"title":"Two"}]}')
+    expect(page.match(/^<div>$/gm)).toHaveLength(3)
+    expect(page).toContain('## Not a section')
+    expect(page).not.toContain('```section')
+
+    // The parts are read as the page's own words, and are no page of their own
+    const pages = JSON.parse(read('public/site-meta.json')).pages
+    expect(pages.map(p => p.url)).toEqual(['/'])
+    expect(pages[0].sections.map(s => s.name)).toEqual(['One', 'Two'])
+    expect(read('public/search-index.json')).not.toContain('gallery')
+    expect(read('public/cards.json')).not.toContain('loose')
+  })
+
+  test('test_landing_problems_name_their_place', async () => {
+    await expect(build(HOME)).rejects.toThrow(/index\.md: no part '_parts\/more\.md'/)
+    await expect(build(HOME, '## Two\n\n```section\na: [\n```\n')).rejects.toThrow(/index\.md: 'Two':/)
+    await expect(build(HOME, '## Two\n\n```section\njust words\n```\n')).rejects.toThrow(/'Two': a section block holds/)
+    await expect(build(HOME.replace('home/Landing', '"../x"'), '')).rejects.toThrow(/'sections' names a component/)
+  })
+})
+
+
+describe('theme.tokens', () => {
+  const { token_css } = require('../../scripts/theme')
+
+  test('test_tokens_become_css_for_their_theme', () => {
+    const { tokens } = site('title: t\ntheme:\n  tokens:\n    dark: { ground: "#0b0d10" }\n    all: { radius: 2px }\n').theme
+    expect(token_css(tokens)).toBe('html:root:root{--mnd-radius:2px}html:root[data-theme="dark"]{--mnd-ground:#0b0d10}')
+    expect(token_css(undefined)).toBe('')
+  })
+
+  test('test_bad_tokens_fail_the_build', () => {
+    const tokens = text => () => site(`title: t\ntheme:\n  tokens:\n    ${text}\n`)
+    expect(tokens('dusk: { ink: red }')).toThrow(/unknown theme 'dusk'/)
+    expect(tokens('dark: { inc: red }')).toThrow(/unknown token 'inc'/)
+    expect(tokens('dark: { ink: "red;}" }')).toThrow(/must be a CSS value/)
+    expect(tokens('dark: { ink: }')).toThrow(/must be a CSS value/)
+  })
+})

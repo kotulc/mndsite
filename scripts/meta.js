@@ -87,6 +87,13 @@ function parse_related(fm, frontmatter) {
 }
 
 
+function parse_cover(fm) {
+  /** `cover: /_assets/x.jpg` or `{ url, alt }`, as feed cards read it. */
+  const url = typeof fm?.cover === 'string' ? fm.cover : fm?.cover?.url
+  return typeof url === 'string' && url.trim() ? { url: url.trim(), alt: String(fm.cover.alt || '') } : null
+}
+
+
 function build_sections(section_nodes) {
   return (section_nodes || []).map(node => ({
     name: node.name.replace(/\s+\[#[^\]]+\]$/, ''),
@@ -109,6 +116,7 @@ function build_page({ slug, title, url, content, source, created, fm }, config) 
   const metrics = { word_count: word_count(body) }
   if (mins != null) metrics.reading_time = mins
 
+  const cover = parse_cover(fm)
   return {
     name: title,
     url,
@@ -118,6 +126,7 @@ function build_page({ slug, title, url, content, source, created, fm }, config) 
     created:   created || '',
     desc:      parse_desc(fm, frontmatter),
     excerpt:   excerpt || '',
+    ...(cover && { cover }),
     metrics,
     links:     extract_links(content),
     related:   parse_related(fm, frontmatter),

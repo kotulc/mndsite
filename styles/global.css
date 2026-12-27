@@ -40,9 +40,8 @@ html:is([data-theme="neo"], [data-theme="modern"]) :is(body, .nextra-content, .p
   color: var(--site-gray-900);
 }
 
-html:is([data-theme="neo"], [data-theme="modern"]) body {
-  background-color: var(--site-chrome-bg);
-}
+/* The page is the ground in every theme, a site's own (`theme.tokens`) included */
+html:root body { background-color: var(--site-chrome-bg); }
 
 html:is([data-theme="neo"], [data-theme="modern"]) :is(.theme-toggle, a.nx-text-primary-600:not([data-reading-open])) {
   color: var(--site-primary-600);

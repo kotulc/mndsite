@@ -8,6 +8,9 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- A landing page can be written in Markdown: `sections: home/Landing` hands each `##` section to the site's own component, with the settings in its fenced `section` block. `parts` lists more files whose sections follow; a `_parts/` folder holds them and is not published as pages.
+- `theme.tokens` sets the suite's colours and corner radii, for every theme or one of them.
+- A page's `cover` is in the page index, and a site's components can import the resolved config as `@mndsite/config`.
 - `layout: landing` in a page's frontmatter gives it the whole width under the navbar: no sidebar, title, contents or page links, only its own components. Navbar, footer, search and the cards view are unchanged.
 - `display.navbar` takes text links, `{ title, url }`, among its icons. They show from 768px; a phone has the pages in its menu.
 - Outside links to one host are told apart in **Related Pages**: `mndmap (github.com)` in place of `github.com` several times.

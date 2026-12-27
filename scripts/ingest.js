@@ -6,6 +6,7 @@
  * - Renames .md → .mdx (home.md or index.md at any level → index.mdx)
  * - Skips pages whose status is `draft`; folders left empty are dropped
  * - Preserves frontmatter on output pages; renderer metadata mirrors to site-meta.json
+ * - Lays out landing pages written in Markdown (`landing.js`); `_parts/` folders hold their pieces
  * - Copies the content-root _assets/ tree to public/_assets/
  * - With cards_view and the navbar's browse button, writes the site as a deck to public/cards.json
  * - Auto-generates _meta.json at each level; sort order: nav_order > alpha
@@ -24,6 +25,7 @@ const yaml = require('js-yaml')
 const { DEFAULT_CONFIG_PATH, load_config, write_site_config } = require('./config')
 const meta = require('./meta')
 const { plain_text } = require('./text')
+const { PARTS, landing_markup, with_parts, without_settings } = require('./landing')
 const { readingDepth, readingMarkup } = require('./reading-cards')
 const { feed_entries, write_rss, SUBSCRIPTION_FILES } = require('./rss')
 
@@ -274,9 +276,19 @@ function copy_content_assets(src_dir) {
 }
 
 
+function page_text(file) {
+  /** What a page says, for search, excerpts and cards: a landing page with its parts, without
+   *  its section settings. */
+  const raw = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n')
+  const fm = parse_fm(raw)
+  return is_landing(fm) ? without_settings(with_parts(raw, fm, file)) : raw
+}
+
+
 function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
-  const raw = fs.readFileSync(src_entry, 'utf8').replace(/\r\n?/g, '\n')
-  const fm  = parse_fm(raw)
+  const own = fs.readFileSync(src_entry, 'utf8').replace(/\r\n?/g, '\n')
+  const fm  = parse_fm(own)
+  const raw = with_parts(own, fm, src_entry)
 
   const frontmatter = config.frontmatter || {}
   // A null mapping disables the field, so no frontmatter key names the title at all.
@@ -284,7 +296,9 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
   const title = (key && meta.field_value(fm, key)) || fallback_title(src_entry, rel, slug, base, config.title)
 
   const dest = path.join(dest_dir, `${slug}.mdx`)
-  const body = prepare_body(raw)
+  const source = [rel, path.basename(src_entry)].filter(Boolean).join('/')
+  const text = prepare_body(raw)
+  const body = is_landing(fm) && fm.sections ? landing_markup(text, fm, source) : text
   const parts = [...(rel ? rel.split('/') : []), ...(slug === 'index' ? [] : [slug])]
   const url   = '/' + parts.join('/') || '/'
   const listing = config.feed?.path && url === config.feed.path
@@ -301,8 +315,8 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
     title,
     url,
     // The page as written: inlined SVGs and image tags are not part of its text
-    content: strip_fm(raw),
-    source:  [rel, path.basename(src_entry)].filter(Boolean).join('/'),
+    content: strip_fm(page_text(src_entry)),
+    source,
     created: fs.statSync(src_entry).mtime.toISOString().slice(0, 10),
     fm,
   }, config)
@@ -328,7 +342,7 @@ function ingest_dir(src_dir, dest_dir, rel, config) {
   for (const entry of fs.readdirSync(src_dir).sort()) {
     const src_entry = path.join(src_dir, entry)
     const stat = fs.statSync(src_entry)
-    if (entry === '_assets') continue
+    if (entry === '_assets' || entry === PARTS) continue
 
     if (stat.isDirectory()) {
       const sub_rel = rel ? `${rel}/${entry}` : entry
@@ -573,8 +587,7 @@ async function generate(config) {
   const metadata = { browse, pages, ...(recent_posts.length && { recent_posts }) }
   fs.writeFileSync(TARGET.meta, JSON.stringify(metadata, null, 2) + '\n')
   const search = Object.fromEntries(pages.map(page => {
-    const raw = fs.readFileSync(path.join(src, page.source), 'utf8')
-    const body = extract_content(raw)
+    const body = extract_content(page_text(path.join(src, page.source)))
     const text = toSearchText(body)
     const cards = sectionsByPage.get(page.url)
     return [page.url, cards ? { text, cards } : text]
@@ -646,7 +659,7 @@ async function run(config) {
 
 
 module.exports = {
-  parse_fm, strip_fm, fm_block, set_fm_title, fallback_title, auto_index, sort_entries, extract_content,
+  parse_fm, strip_fm, page_text, fm_block, set_fm_title, fallback_title, auto_index, sort_entries, extract_content,
   norm_path, slug_to_title, sync_assets, sync_components, sync_output, set_target_root, run,
 }
 
