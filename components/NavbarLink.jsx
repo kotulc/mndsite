@@ -17,14 +17,14 @@ export function is_current(asPath, href) {
 }
 
 
-export default function NavbarLink({ name, href, current, stay = false }) {
+export default function NavbarLink({ name, href, current, stay = false, onClick }) {
   /** `current` decides it for a row of links; `stay` opens an outside link in this tab. */
   const { asPath } = useRouter()
   const outside = OUTSIDE.test(href) && !stay
   current ??= is_current(asPath, href)
 
   return (
-    <Link href={href} className="navbar-link" aria-current={current ? 'page' : undefined}
+    <Link href={href} className="navbar-link" aria-current={current ? 'page' : undefined} onClick={onClick}
       {...(outside && { target: '_blank', rel: 'noopener noreferrer' })}>{name}</Link>
   )
 }

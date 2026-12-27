@@ -1,6 +1,9 @@
-import { render } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useRouter } from 'next/router'
 import Ribbon, { ribbon_links } from '../../components/Ribbon'
+
+const wide = matches => { window.matchMedia = () => ({ matches, addEventListener() {}, removeEventListener() {} }) }
+beforeEach(() => wide(true))
 
 jest.mock('next/router', () => ({ useRouter: jest.fn() }))
 
@@ -28,4 +31,33 @@ test('test_ribbon_marks_one_link_and_opens_sister_sites_here', () => {
   }
   expect(current('/blog/first/')).toEqual(['Blog'])
   expect(current('/guide/')).toEqual(['This'])
+})
+
+test('test_ribbon_is_steered_by_the_page', () => {
+  useRouter.mockReturnValue({ asPath: '/' })
+  const { container } = render(<Ribbon links={[{ name: 'Home', href: '/' }, { name: 'One', href: '/one/' }]} />)
+  act(() => { window.dispatchEvent(new CustomEvent('site:ribbon', { detail: { at: '/one/' } })) })
+  expect(container.querySelector('[aria-current]').textContent).toBe('One')
+
+  const picked = []
+  const hold = e => { picked.push(e.detail.href); e.preventDefault() }
+  window.addEventListener('site:ribbon-pick', hold)
+  expect(fireEvent.click(screen.getByText('One'))).toBe(false)
+  window.removeEventListener('site:ribbon-pick', hold)
+  expect(picked).toEqual(['/one/'])
+})
+
+test('test_ribbon_draws_the_bar_of_the_app_alone', () => {
+  useRouter.mockReturnValue({ asPath: '/app/' })
+  const { container } = render(<><Ribbon links={[{ name: 'Home', href: '/' }]} /><div className="site-app"><iframe title="app" /></div></>)
+  const app = container.querySelector('iframe').contentWindow
+  const said = jest.spyOn(app, 'postMessage').mockImplementation(() => {})
+  const say = source => act(() => { window.dispatchEvent(new MessageEvent('message', { origin: window.location.origin, source,
+    data: { type: 'mnd:bar', title: 'Deck', tools: [{ id: 'edit', label: 'Edit', icon: 'M0 0' }] } })) })
+  say(window)
+  expect(screen.queryByText('Deck')).toBeNull()
+  say(app)
+  expect(screen.getByText('Deck')).toBeTruthy()
+  fireEvent.click(screen.getByLabelText('Edit'))
+  expect(said).toHaveBeenCalledWith({ type: 'mnd:press', id: 'edit' }, window.location.origin)
 })

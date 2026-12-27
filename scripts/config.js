@@ -214,14 +214,22 @@ function resolve_related_links(raw) {
 }
 
 
+// The icons a navbar link may be drawn as (components/IconLink.jsx)
+const LINK_ICONS = ['docs', 'app', 'home']
+
+
 function resolve_navbar_link(item, index, list = 'navbar') {
-  /** A text link of `display.navbar` or `display.ribbon`: `{ title, url }` becomes `{ name, href }`. */
+  /** A link of `display.navbar` or `display.ribbon`: `{ title, url }` becomes `{ name, href }`. In the
+   *  navbar it may be an `icon`, its title the tooltip. */
   const name = typeof item.title === 'string' ? item.title.trim() : ''
   const href = resolve_link_url(item.url)
   if (!name || !href) {
     throw new Error(`mndsite.yaml: 'display.${list}[${index}]' link requires a title and an HTTP(S) URL or site-relative path starting with /`)
   }
-  return { name, href }
+  if (item.icon != null && (list !== 'navbar' || !LINK_ICONS.includes(item.icon))) {
+    throw new Error(`mndsite.yaml: 'display.${list}[${index}].icon' must be one of ${LINK_ICONS.join(', ')}, in the navbar`)
+  }
+  return { name, href, ...(item.icon && { icon: item.icon }) }
 }
 
 

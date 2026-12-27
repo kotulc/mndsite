@@ -3,6 +3,7 @@
  *  change after (`{ type: 'mnd:theme', theme }`); the page's own query and hash go to it too. */
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
+import { ROOM } from './AppBar'
 import siteConfig from '../site.config'
 import { DEFAULT_THEME, THEME_MODES } from '../scripts/theme'
 
@@ -19,6 +20,8 @@ export default function AppFrame({ src, title }) {
   useEffect(() => {
     const query = new URLSearchParams(window.location.search)
     query.set('theme', theme)
+    // The ribbon draws the app's bar where it has room, so the app opens without its own
+    if (document.querySelector('.site-ribbon') && window.matchMedia(ROOM).matches) query.set('bar', 'host')
     setAddress(`${BASE}${src.replace(/\/$/, '/index.html')}?${query}${window.location.hash}`)
   }, [src])
 

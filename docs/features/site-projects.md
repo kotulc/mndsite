@@ -221,6 +221,30 @@ addEventListener('message', e => {
 })
 ```
 
+### The app's bar in the ribbon [#app-bar]
+
+On a site with a [ribbon](/configuration#display), an app can hand over its title and controls, so the page
+has one row of them and not two. The app opens with `?bar=host` in its address, leaves out its own bar, and
+says what is in it:
+
+```js
+parent.postMessage({ type: 'mnd:bar', title: 'My deck', rename: true, tools: [
+  { id: 'place', label: '2 / 7' },                              // no icon: words
+  { id: 'save', label: 'Save', icon: 'M8 2v8M2 11v3h12v-3', grid: 16 },
+] }, location.origin)
+
+addEventListener('message', e => {
+  if (e.origin !== location.origin) return
+  if (e.data.type === 'mnd:press') press(e.data.id)
+  if (e.data.type === 'mnd:rename') rename(e.data.title)
+  if (e.data.type === 'mnd:bar-taken') show_own_bar(!e.data.taken)
+})
+```
+
+- Send `mnd:bar` again whenever something in it changes.
+- A tool's `icon` is one SVG path on a `grid` by `grid` square. It may be `pressed`, `disabled`, or start a `group`.
+- Under 1100px there is no room beside the links: `mnd:bar-taken` says so, and the app draws its own bar.
+
 ## Workspace [#workspace]
 
 Each site builds in `.mndsite/` beside its config (`.mndsite-<name>/` for `<name>.yaml`):

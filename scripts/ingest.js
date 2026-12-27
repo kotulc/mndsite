@@ -26,6 +26,7 @@ const yaml = require('js-yaml')
 const { DEFAULT_CONFIG_PATH, load_config, write_site_config } = require('./config')
 const meta = require('./meta')
 const { plain_text } = require('./text')
+const { block_markup, without_blocks } = require('./blocks')
 const { PARTS, landing_markup, with_parts, without_settings } = require('./landing')
 const { readingDepth, readingMarkup } = require('./reading-cards')
 const { feed_entries, write_rss, SUBSCRIPTION_FILES } = require('./rss')
@@ -294,7 +295,7 @@ function page_text(file) {
    *  its section settings. */
   const raw = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n')
   const fm = parse_fm(raw)
-  return is_landing(fm) ? without_settings(with_parts(raw, fm, file)) : raw
+  return without_blocks(is_landing(fm) ? without_settings(with_parts(raw, fm, file)) : raw)
 }
 
 
@@ -320,9 +321,10 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
   const component = name => path.relative(dest_dir, path.join(TARGET.custom, '..', name)).split(path.sep).join('/')
   const body = app ? app_markup(text, fm, title, source, component('AppFrame'))
     : is_landing(fm) && fm.sections ? landing_markup(text, fm, source) : text
+  const drawn = block_markup(body, source, component)
   // Nextra calls a page without its columns `raw`
   const block = bare ? fm_block(raw).replace(/^layout:.*$/m, 'layout: raw') : fm_block(raw)
-  fs.writeFileSync(dest, set_fm_title(block, title) + readingMarkup(body, depth, fm.reading_cards, component('ReadingArticle')))
+  fs.writeFileSync(dest, set_fm_title(block, title) + readingMarkup(drawn, depth, fm.reading_cards, component('ReadingArticle')))
   check_refs(body, url)
 
   const page = meta.build_page({

@@ -241,10 +241,10 @@ to hide it, or use `[]` to hide them all. `crumbs` is `true` or `false`.
 |---|---|
 | `header` | `date`, `reading_time`, `facets` (all remaining facets), or a facet name to place it |
 | `toc` | `description`, `sections`, `related` |
-| `navbar` | `browse`, `feed`, `github`, `theme`, or a text link: `{ title: Blog, url: /blog/ }` |
+| `navbar` | `browse`, `feed`, `github`, `theme`, or a link: `{ title: Docs, url: /docs/, icon: docs }`. `icon` is `docs`, `app` or `home`; without it the link is text |
 | `ribbon` | A row of links under the navbar: `pages` for the content's top level, or a list of `{ title, url }`. Off by default |
 
-- `ribbon` keeps the navbar to search and icons on a site with several main sections. It shows on every page, centred, and scrolls sideways where it does not fit. Its links open in the same tab, so it can lead to sister sites. A link to `/` is the current one wherever no other is.
+- `ribbon` keeps the navbar to search and icons on a site with several main sections. It shows on every page, centred, and scrolls sideways where it does not fit. Its links open in the same tab, so it can lead to sister sites. A link to `/` is the current one wherever no other is. On an [app page](/features/site-projects#app) it carries the app's title and controls too.
 - Below 1280px wide, the **Page contents** button beside the title opens the `toc` content inline.
 - The sidebar always runs Description, Page sections, Related Pages, Recent Posts; `toc` only chooses which appear. Empty blocks are left out.
 - **Related Pages** lists linked and `related` pages, then outside links and `related_links`. Up to three **Recent Posts** follow. Neither lists the page being read.

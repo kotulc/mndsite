@@ -11,6 +11,7 @@ import GitHubLink from './components/GitHubLink'
 import FeedLink, { FeedSubscription } from './components/FeedLink'
 import ThemeToggle from './components/ThemeToggle'
 import { Navbar } from 'nextra-theme-docs'
+import IconLink from './components/IconLink'
 import NavbarLink from './components/NavbarLink'
 import Ribbon, { ribbon_links } from './components/Ribbon'
 import NavbarSearch from './components/SiteSearch'
@@ -145,6 +146,7 @@ export default {
     extraContent: (
       <div className="navbar-icons">
         {siteConfig.display.navbar.map(item => {
+          if (item.icon) return <IconLink key={item.href} {...item} />
           if (item.href) return <NavbarLink key={item.href} {...item} />
           if (item === 'browse') return (
             <BrowseLink key={item} href={siteMeta.browse} className="mnd-tool icon-link browse-link" aria-label="Browse pages" title="Browse pages">

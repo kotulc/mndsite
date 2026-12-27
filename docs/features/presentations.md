@@ -43,6 +43,50 @@ import Deck from '@site/Deck'
 | `src` | The deck under `_assets/`: `.yaml` for a deck file, `.md` for a Markdown page |
 | `start` | The slide to open at, from 1 |
 
+## Stacks [#stacks]
+
+A `stack` block shows a deck closed, as a pile of cards. Pressing it plays the deck over the whole window, and
+**Close** or Esc returns to the page. It needs no component or import, so it works in a `.md` page:
+
+````md
+```stack
+deck: /_assets/decks/mndsite.md
+```
+````
+
+A folder of pages is a stack too: first its pages as cards, then a slide for each page with its sections.
+A list puts several side by side:
+
+```stack
+- deck: /_assets/decks/mndsite.md
+- pages: /features/
+  title: Features
+  text: Every feature page, as cards
+```
+
+| Key | Value |
+|---|---|
+| `deck` or `pages` | A deck file, or the address of a folder of pages |
+| `title`, `text` | Its name and line, when not the deck's own |
+| `cover` | A picture for its face; else its first drawing |
+| `start` | The slide it opens at, from 1 |
+
+## A stage [#stage]
+
+A `stage` block shows projects or pages one at a time, large, to scan between by swiping, the arrows or the
+[ribbon](/configuration#display). Where the ribbon links to the same addresses, it marks the one on stage, and
+pressing another brings it there first.
+
+````md
+```stage
+- { title: One, text: What it is, url: /projects/one/, image: /assets/one.jpg }
+- { title: Two, text: What it is, url: /projects/two/, image: /assets/two.jpg }
+```
+````
+
+`pages: /projects/` in place of the list shows that folder's pages, each with its `cover`. It suits a
+[landing page](/features/site-projects#landing), which gives it the whole width.
+
 ## Presenting [#presenting]
 
 In a page the deck shows one slide at a time. **Present** opens it over the whole window;
