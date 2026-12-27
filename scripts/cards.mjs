@@ -178,8 +178,9 @@ function page_deck(page, text, hrefs) {
   const custom = new Map([...text.matchAll(CUSTOM)].map(([, name, file]) => [name, file]))
   const used = new Set()
 
-  // A card under `parent`, holding nothing yet
+  // A card under `parent`, holding nothing yet; two headings can't share an anchor
   const add = (id, title, depth, parent) => {
+    if (cards[id]) throw new Error(`${page.source}: two headings take the anchor #${id}; give one another [#anchor]`)
     const card = { id, title, summary: '', body: '', face: '', depth, parent: parent?.id ?? null, kids: [], to: [], hue: 0 }
     parent?.kids.push(id)
     cards[id] = card
@@ -196,8 +197,8 @@ function page_deck(page, text, hrefs) {
     stack.push(card)
   }
 
-  // Cards from headings; a first `#` is the root, else the page's title is, under an id no
-  // heading's slug can take (the site deck names the root by the page's url)
+  // Cards from headings; a first `#` is the root, else the page's title is, either under an id no
+  // heading's anchor can take (the site deck names the root by the page's url)
   const first = tokens.find(t => t.type === 'heading')
   if (first?.depth !== 1) open('#', page.name, 1)
   for (const t of tokens) {
@@ -205,7 +206,8 @@ function page_deck(page, text, hrefs) {
     const heading = t.type === 'heading' ? t : null
     const name = heading ? plain(heading.text.replace(ANCHOR, '')) : ''
     const id = heading ? ANCHOR.exec(heading.text)?.[1] ?? slugger.slug(name) : ''
-    if (heading && heading.depth <= DEEPEST && (heading.depth > 1 || !order.length)) open(id, name, heading.depth)
+    const root = heading?.depth === 1 && !order.length
+    if (heading && heading.depth <= DEEPEST && (heading.depth > 1 || root)) open(root ? '#' : id, name, heading.depth)
     else if (t.type === 'paragraph' && CODE.test(t.raw)) continue
     else if (at) held.get(at.id).push(t)
   }
@@ -334,4 +336,9 @@ function esc(text) {
 }
 
 
-process.stdout.write(JSON.stringify(site_deck(JSON.parse(fs.readFileSync(0, 'utf8')))) + '\n')
+try {
+  process.stdout.write(JSON.stringify(site_deck(JSON.parse(fs.readFileSync(0, 'utf8')))) + '\n')
+} catch (error) {
+  console.error(error.message)
+  process.exit(1)
+}

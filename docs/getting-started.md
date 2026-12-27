@@ -20,14 +20,14 @@ Build the example site, then use the same command for your own Markdown or MDX.
 
 ## Prerequisites [#prerequisites]
 
-- Node.js 18.17 or later (`node --version`) and npm.
+- Node.js 20 or later (`node --version`) and npm.
 - For a container build instead, see [Deployment](/features/deployment#container-build).
 
 ## Build this site [#build-this-site]
 
 ```bash
 npm ci
-node scripts/cli.js build --config mndsite.yaml
+npm run build
 npm run preview
 ```
 

@@ -1,19 +1,25 @@
 /**
- * The deck's narration: the card in focus as text, beside the stage. Its trail up to the site, its
- * header (labels, date, reading time) and description, its detail, its pages and sections (in
- * reading order, each with an excerpt) and the cards related to it; then the steps before and
- * after it in reading order. Every card named in it moves the focus there.
+ * The deck's narration: the card in focus in brief, beside the stage. Its trail up to the site
+ * and place in it, its header (labels, date, reading time) and an excerpt; its pages and sections
+ * (in reading order, each with an excerpt) and the cards related to it; then the steps before and
+ * after it in reading order, with its page between. Every card named in it moves the focus there;
+ * the full text stays on the page.
  */
-import { bare, beside, described, esc, excerpt, kind, tally, tint } from './blocks'
+import { legend_rows } from '../colormap'
+import { bare, beside, esc, excerpt, gist, kind, ruled, tally, tint } from './blocks'
 
 
 // The text each panel is turning to, so a turn overtaken by a newer one leaves the panel to it
 const turning = new WeakMap()
 
+// The most an excerpt says, in characters, cut at a word
+const BRIEF = 280
+
 
 export function panel(deck, id, shown = l => ({ text: l.term })) {
-  /** The panel's text for `id`, its labels as `shown` gives them (`{ text, href, cls }`, or null
-   *  to leave one out); cards linking to it are listed with those it links to. */
+  /** The panel's text for `id`, its labels as `shown` gives them (`{ text, href, cls, colour }`, or
+   *  null to leave one out); cards linking to it are listed with those it links to; and, with a
+   *  colormap, the legend of the colours the site's cards wear. */
   const card = deck.cards[id]
   const go = (to, text = deck.cards[to].title) => `<button class="cards-go" data-card="${to}">${esc(text)}</button>`
 
@@ -33,9 +39,10 @@ export function panel(deck, id, shown = l => ({ text: l.term })) {
   // What a page's header says under its title
   const header = () => {
     const { labels = [], date, minutes } = card.head ?? {}
-    const chips = labels.map(shown).filter(l => l !== null).map(({ text, href, cls = '' }) => {
+    const chips = labels.map(shown).filter(l => l !== null).map(({ text, href, cls = '', colour }) => {
       const [open, close] = href ? [`a href="${esc(href)}"`, 'a'] : ['span', 'span']
-      return `<${open} class="cards-label ${cls}">${esc(text)}</${close}>`
+      const mapped = colour ? ` chip-mapped" style="--chip-map:${esc(colour)}` : ''
+      return `<${open} class="mnd-chip cards-label ${cls}${mapped}">${esc(text)}</${close}>`
     })
     const when = date && new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
     const line = [when, minutes && `${minutes} min read`].filter(Boolean).join(' · ')
@@ -61,19 +68,44 @@ export function panel(deck, id, shown = l => ({ text: l.term })) {
     : deck.cards[card.parent].kids.filter(k => kind(k) === mine)
   const place = card.parent && peers.includes(id) ? `${mine} ${peers.indexOf(id) + 1} of ${peers.length}` : ''
 
-  return `<nav class="cards-crumbs">${trail.join('<span class="cards-sep">/</span>') || tally(deck, id)}</nav>`
+  // The card's own text, cut short at a word
+  const text = gist(deck, id)
+  const lead = text.length > BRIEF ? `${text.slice(0, text.lastIndexOf(' ', BRIEF))} …` : text
+
+  // What the cards' colours mean: never a colour without its name
+  const rows = key_rows(deck)
+  const legend = rows.length ? `<h3>Colours</h3>${legend_list(rows, 'cards-legend')}` : ''
+
+  const crumbs = [trail.join('<span class="cards-sep">/</span>') || tally(deck, id), place].filter(Boolean)
+  return `<nav class="cards-crumbs">${crumbs.join('<span class="cards-sep">·</span>')}</nav>`
     + '<div class="cards-told">'
-    + `<div class="cards-title-row"><h2 class="cards-heading cards-h${tint(card.hue)}">${esc(card.title)}</h2>`
-    + `${reading(deck, id)}</div>`
-    + header() + (described(deck, id) && card.parent ? `<div class="cards-desc">${card.face}</div>` : '')
-    + (card.summary ? `<div class="cards-lead cards-md">${card.summary}</div>` : '')
-    + (card.body.trim() ? `<div class="cards-body cards-md">${card.body}</div>` : '')
+    + `<h2 class="cards-heading cards-h${tint(card.hue)}">${esc(card.title)}</h2>`
+    + header() + (lead ? `<p class="cards-lead">${lead}</p>` : '')
     + group('page', 'Pages') + group('section', 'Sections')
     + (out.length || into.length ? `<h3>Related</h3><ul class="cards-rel">${[...out, ...into].join('')}</ul>` : '')
-    + '</div><nav class="cards-steps" aria-label="Reading order">'
+    + legend + '</div><nav class="cards-steps" aria-label="Reading order">'
     + `<button class="cards-step" data-card="${prev ?? ''}" ${prev ? '' : 'disabled'} aria-label="Previous card">←</button>`
-    + `<span class="cards-count-text">${place}</span>`
+    + reading(deck, id)
     + `<button class="cards-step" data-card="${next ?? ''}" ${next ? '' : 'disabled'} aria-label="Next card">→</button></nav>`
+}
+
+
+export function key_rows(deck) {
+  /** The colormap's legend for the rules the site's pages use; none without a colormap. */
+  return legend_rows([...ruled(deck).values()])
+}
+
+
+export function legend_list(rows, cls) {
+  /** A legend: a swatch and a name a row. */
+  return `<ul class="mm-legend ${cls}">` + rows.map(r =>
+    `<li><span class="mm-swatch" style="background:${esc(r.css)}"></span>${esc(r.name)}</li>`).join('') + '</ul>'
+}
+
+
+export function key(rows) {
+  /** The stage's Key, as the player's: a pill beside the scene's ×, opening the legend under it. */
+  return `<details class="mm-key cards-key"><summary title="What the colours mean">Key</summary>${legend_list(rows, '')}</details>`
 }
 
 

@@ -5,6 +5,7 @@
  * address (and with it the sidebar) follows the card opened, while the page loaded stays; loaded
  * with a card's address, a page opens there. The button again, or any link out of the deck, leaves
  * it; once opened, Esc (or Backspace) on a page opens it again, at the card read (else the page's).
+ * The Pages listing's List and Cards switch between it and the deck.
  * Consumer components a page uses (`components/custom/`) are drawn in its cards as on the page.
  */
 import { createElement, useEffect, useRef, useState } from 'react'
@@ -13,6 +14,7 @@ import Link from 'next/link'
 import Router from 'next/router'
 import siteConfig from '../site.config'
 import siteMeta from '../public/site-meta.json'
+import { label_colour } from './colormap'
 import { browseFilter, group_chips, header_field_keys } from './facets'
 
 
@@ -52,8 +54,10 @@ async function draw(deck) {
   /** The deck with its cards' consumer components drawn as static markup, as the page draws
    *  them; one that does not load is left out. */
   if (!deck.components?.length) return deck
+  // Scripts alone: the folder may hold fonts, licences or notes, which webpack cannot read
+  const load = name => import(/* webpackInclude: /\.[jt]sx?$/ */ `./custom/${name}`).catch(() => null)
   const [{ renderToStaticMarkup }, ...modules] = await Promise.all([import('react-dom/server'),
-    ...deck.components.map(name => import(`./custom/${name}`).catch(() => null))])
+    ...deck.components.map(load)])
   const drawn = Object.fromEntries(deck.components.map((name, i) => [name, modules[i]?.default]))
   const markup = (_, name, props) => {
     const values = JSON.parse(props.replace(/&#(\d+);/g, (__, n) => String.fromCharCode(n)))
@@ -90,7 +94,7 @@ function label({ key, term }) {
   if (!chip) return null
   const filter = browseFilter(chip.group, chip.term, chip.facet)
   const href = filter && siteMeta.browse ? `${BASE}${siteMeta.browse}?${new URLSearchParams(filter)}` : undefined
-  return { text: chip.term, href, cls: `chip-${key}` }
+  return { text: chip.term, href, cls: `chip-${key}`, colour: label_colour(chip.facet, chip.term) }
 }
 
 
@@ -158,9 +162,13 @@ export default function CardsView({ children, ...props }) {
     }
     const arrived = (_, { shallow }) => { if (!shallow) arrive() }
     arrive()
-    const close = (_, { shallow }) => { if (!shallow) setOn(false) }
+    // A search is the listing's, which it may open over without leaving the page loaded
+    const close = (url, { shallow }) => { if (!shallow || /[?&]q=/.test(url)) setOn(false) }
+    // A link to a card (the listing's Cards), where the deck is not already following the address
+    const turned = () => { if (!document.documentElement.classList.contains('cards-open')) arrive() }
     Router.events.on('routeChangeStart', close)
     Router.events.on('routeChangeComplete', arrived)
+    Router.events.on('hashChangeComplete', turned)
     Router.beforePopState(({ url, as }) => {
       if (bare(url) === bare(as)) return true
       Router.replace(bare(as))
@@ -169,6 +177,7 @@ export default function CardsView({ children, ...props }) {
     return () => {
       Router.events.off('routeChangeStart', close)
       Router.events.off('routeChangeComplete', arrived)
+      Router.events.off('hashChangeComplete', turned)
       Router.beforePopState(() => true)
     }
   }, [])
@@ -189,7 +198,8 @@ export default function CardsView({ children, ...props }) {
     load().then(([{ mount }, deck]) => {
       if (signal.aborted) return
       const focused = id => show(`${address(id, deck.hrefs)}#${id}`)
-      mount(view, deck, { start: start.current, picked: bare(back.current), signal, focused, label })
+      mount(view, deck, { start: start.current, picked: bare(back.current), signal, focused, label,
+        list: `${BASE}${siteMeta.browse}` })
     }, missing)
     const out = e => {
       const a = e.target.closest?.('a[href]')
@@ -221,7 +231,7 @@ export default function CardsView({ children, ...props }) {
     const up = e => {
       if (!['Escape', 'Backspace'].includes(e.key) || e.repeat || e.defaultPrevented) return
       if (e.altKey || e.ctrlKey || e.metaKey || !opened()) return
-      if (e.target.closest?.('input, textarea, select, [contenteditable], [role=dialog]')) return
+      if (e.target.closest?.('input, textarea, select, [contenteditable], [role=dialog], :modal')) return
       const here = bare(Router.asPath)
       open(read.current?.split('#')[0] === here ? read.current : here)
     }

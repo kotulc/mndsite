@@ -15,6 +15,7 @@ related:
   - title: Configuration
     url: /configuration
 status: stable
+reading_cards: [subscriptions, feed-cards, versions-and-releases]
 ---
 
 # Publishing and versions

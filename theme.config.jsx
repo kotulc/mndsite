@@ -10,6 +10,7 @@ import SiteIcon from './components/SiteIcon'
 import GitHubLink from './components/GitHubLink'
 import FeedLink, { FeedSubscription } from './components/FeedLink'
 import ThemeToggle from './components/ThemeToggle'
+import NavbarLink from './components/NavbarLink'
 import NavbarSearch from './components/SiteSearch'
 import { group_chips, header_field_keys } from './components/facets'
 import { PageHeading } from './components/PageChrome'
@@ -84,7 +85,7 @@ const BrowseLink = siteConfig.cards_view ? CardsView : Link
 
 
 const THEME_CSS = [
-  siteConfig.theme.font_stack && `body{font-family:${siteConfig.theme.font_stack}}`,
+  siteConfig.theme.font_stack && `:root{--mnd-font:${siteConfig.theme.font_stack}}`,
   bg_rules('.nextra-nav-container-blur', siteConfig.theme.navbar),
   bg_rules('footer', siteConfig.theme.footer),
   chip_rules(siteConfig.frontmatter.facets),
@@ -92,8 +93,9 @@ const THEME_CSS = [
 
 
 function PageTitle({ children, 'data-page-file': sourceFile }) {
-  const { filePath } = useSection()
+  const { filePath, landing } = useSection()
   const heading = <PageHeading>{children}</PageHeading>
+  if (landing) return heading
   const render_header = toggle => (
     <>
       <Breadcrumbs heading={children} />
@@ -111,7 +113,8 @@ function PageTitle({ children, 'data-page-file': sourceFile }) {
 
 
 function PageContentsWithoutTitle({ 'data-page-file': sourceFile }) {
-  const { filePath } = useSection()
+  const { filePath, landing } = useSection()
+  if (landing) return null
   // An imported MDX fragment shares the page's components and context.
   if (sourceFile !== filePath) return null
   return <PageContents order={siteConfig.display.toc} render_header={toggle => toggle} />
@@ -134,8 +137,9 @@ export default {
     extraContent: (
       <div className="navbar-icons">
         {siteConfig.display.navbar.map(item => {
+          if (item.href) return <NavbarLink key={item.href} {...item} />
           if (item === 'browse') return (
-            <BrowseLink key={item} href={siteMeta.browse} className="icon-link browse-link" aria-label="Browse pages" title="Browse pages">
+            <BrowseLink key={item} href={siteMeta.browse} className="mnd-tool icon-link browse-link" aria-label="Browse pages" title="Browse pages">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7" rx="1.25" />
                 <rect x="14" y="3" width="7" height="7" rx="1.25" />

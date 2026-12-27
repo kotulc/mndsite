@@ -150,8 +150,8 @@ test('reading cards keep article content, navigation, and search anchors in sync
 
 test.each([
   ['features/content-pipeline', 'pipeline-workflow'],
-  ['getting-started', 'prerequisites'],
-  ['features/components', 'current-components'],
+  ['configuration', 'navigation-order'],
+  ['features/components', 'component-reference'],
 ])('only the first reading card starts open on /%s', (route, first) => {
   const html = fs.readFileSync(path.join(OUT, route, 'index.html'), 'utf8')
   const page = new DOMParser().parseFromString(html, 'text/html')
@@ -159,7 +159,7 @@ test.each([
   expect(open.map(card => card.dataset.readingCard)).toEqual([first])
 })
 
-test('site defaults fold H2 sections and the Components pilot also folds H3', () => {
+test('pages opt in to cards and the Components pilot also folds H3', () => {
   const parse = route => new DOMParser().parseFromString(
     fs.readFileSync(path.join(OUT, route, 'index.html'), 'utf8'), 'text/html',
   )
@@ -169,8 +169,7 @@ test('site defaults fold H2 sections and the Components pilot also folds H3', ()
   const child = components.getElementById('taglist')
   const details = child.closest('details')
 
-  expect(about.querySelectorAll('.reading-card-list > details').length).toBeGreaterThan(0)
-  expect(about.querySelector('.reading-subsection')).toBeNull()
+  expect(about.querySelector('.reading-article')).toBeNull()
   expect(parse('features/overview').querySelector('.reading-article')).toBeNull()
   expect(details.classList.contains('reading-subsection')).toBe(true)
   expect(details.parentElement.closest('details').dataset.readingCard).toBe('component-reference')

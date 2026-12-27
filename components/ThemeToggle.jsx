@@ -54,7 +54,7 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={() => setTheme(next)}
-      className="icon-link theme-toggle"
+      className="mnd-tool icon-link theme-toggle"
       aria-label={`Switch to ${LABELS[next]} theme. Current theme is ${LABELS[current]}.`}
       title={`${LABELS[current]} theme · Switch to ${LABELS[next]}`}
     >

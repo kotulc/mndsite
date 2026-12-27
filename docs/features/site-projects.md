@@ -14,6 +14,7 @@ related:
   - title: Deployment
     url: /features/deployment
 status: stable
+reading_cards: [components, landing, workspace]
 ---
 
 # Site Projects
@@ -43,7 +44,7 @@ Run from the site's folder; `--config` defaults to `./mndsite.yaml`.
 | `npx github:kotulc/mndsite build` | Export the static site to `output` |
 | `npx github:kotulc/mndsite dev [-p 3001]` | Serve the site and rebuild on every change |
 
-- Pin a version with a tag: `npx github:kotulc/mndsite#v0.4.0 build`.
+- Pin a version with a tag: `npx github:kotulc/mndsite#v0.6.0 build`.
 - From a MndSite checkout, `node <checkout>/scripts/cli.js build` is the same command.
 - `--content` and `--output` override the config's folders.
 - The container runs the same CLI: `docker run --rm -v "$PWD:/workspace" ghcr.io/kotulc/mndsite build`.
@@ -69,34 +70,39 @@ Relative imports (`../components/custom/Widget`) still work, but break when a pa
 
 ### Example: an mndmap deck [#mndmap-deck]
 
-[mndmap](https://github.com/kotulc/mndmap) plays YAML slide decks. Install it, then wrap its
-`Player` in a component that loads a deck from the content's `_assets/`:
-
-```bash
-npm i github:kotulc/mndmap#v0.3.1
-```
+[mndmap](https://github.com/kotulc/mndmap) plays slide decks. It ships with MndSite, so a
+site only wraps its `Player` in a component that loads a deck from the content's `_assets/`:
 
 ```jsx
 // site/components/Deck.jsx
+/**
+ * An mndmap deck played in a page: a YAML deck, or a Markdown page (`.md`) whose `##` sections
+ * are its slides. Sized by `site-deck`; its Present button opens it over the whole window.
+ */
 import { useEffect, useState } from 'react'
-import { Player, Problems, read } from 'mndmap'
+import { Player, Problems, read, readPage } from 'mndmap'
 import 'mndmap/style.css'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
-export default function Deck({ src, start, height = 480 }) {
+
+export default function Deck({ src, start }) {
   const [shown, setShown] = useState(null)
 
   // Load and read the deck in the browser; a bad deck shows its problems instead
   useEffect(() => {
     fetch(BASE + src).then(r => r.text()).then(text => {
-      try { setShown({ deck: read(text) }) } catch (e) { setShown({ problems: e.problems ?? [e.message] }) }
+      try {
+        setShown({ deck: src.endsWith('.md') ? readPage(text) : read(text) })
+      } catch (e) {
+        setShown({ problems: e.problems ?? [e.message] })
+      }
     })
   }, [src])
 
   return (
-    <div style={{ height }}>
-      {shown?.deck && <Player deck={shown.deck} start={start} />}
+    <div className="site-deck">
+      {shown?.deck && <Player deck={shown.deck} start={start} embed />}
       {shown?.problems && <Problems problems={shown.problems} />}
     </div>
   )
@@ -109,9 +115,36 @@ import Deck from '@site/Deck'
 <Deck src="/_assets/build.deck.yaml" start={2} />
 ```
 
+- `src` is a YAML deck, or a Markdown page (`.md`) whose `##` sections are the slides.
 - `start` opens the player at that slide, counted from 1.
-- Players take the site's theme colours; set `--mm-*` on `.mm-player` to change them.
+- `embed` keeps the page to the stage, with **Present** to open the deck over the whole window.
+- [Presentations](/features/presentations) plays one.
+- `site-deck` frames the player as a card a step off the page and sizes it to the reader's
+  screen: 16:10, or 3:4 under 640px, never taller than 85% of the screen.
+- Players take the site's theme from the suite tokens (`--mnd-*`); set `--mm-*` on `.mm-player`
+  to change one player.
 - A player owns the arrow keys only once clicked or focused.
+
+## Landing pages [#landing]
+
+A home page often wants the whole window. `layout: landing` gives a page its own components and
+nothing else, under the site's navbar and above its footer:
+
+```mdx
+---
+title: My Project
+layout: landing
+---
+
+import Home from '@site/Home'
+
+<Home />
+```
+
+- Name it `docs/index.mdx` to make it the site's front page, and leave `landing_page` unset.
+- The components bring their own `<h1>`; style them with CSS modules and the `--mnd-*` tokens, so they follow every theme.
+- `import meta from '@mndsite/meta'` gives components the page index, `{ pages: [{ name, url, desc, published, facets }] }`, to list posts or pages at build time.
+- Link sections of the site from the navbar with [`display.navbar`](/configuration#display).
 
 ## Workspace [#workspace]
 

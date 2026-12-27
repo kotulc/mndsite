@@ -18,7 +18,7 @@ the request below can be the one named. The site calls it from the reader's brow
 
 | Parameter | Value |
 |---|---|
-| `q` | The reader's text, trimmed and URL-encoded. Never empty from the client; an empty `q` answers no results |
+| `q` | The reader's text, trimmed and URL-encoded. An empty `q` answers no results; the client sends one to wake the service before a first search |
 | `limit` | The most results wanted; the client asks for 20. The service may cap it |
 
 The request carries no cookies or credentials and no custom headers, so it needs no CORS preflight.
@@ -61,16 +61,17 @@ The request carries no cookies or credentials and no custom headers, so it needs
 ## Client behavior [#client]
 
 1. Search is local by default. The mode the reader picks is remembered in the browser.
-2. In global mode, local results show at once while the service answers. The answer replaces
-   them while the reader's text is unchanged, however late it comes.
-3. Any other `version`, a non-`200`, invalid JSON, or no answer within 3 seconds leaves the
-   local results, with a quiet note. Local search always works.
-4. Results from the current site are marked as this site's.
+2. In global mode, local results show at once while the service answers. Its results go above
+   them while the reader's text is unchanged, however late they come: five at first, the rest on
+   request. An answer is kept for the visit.
+3. No results, any other `version`, a non-`200`, invalid JSON, or no answer within 3 seconds
+   leaves the local results alone, with a quiet note. Local search always works.
+4. Results from the current site are left out, as its own search lists them.
 5. In global mode, what the reader types is sent to the service; the toggle says so.
 
 ## Test Cases
 
-- Checked in a browser against a service answering this contract: local by default with the offer;
-  the offer turns it on and explains it; the mode survives a reload; off returns local results; a
-  failing service and one slower than 3 seconds leave local results with a note; a late answer
-  replaces them. Automated tests follow once the design settles.
+- Checked in a browser against a service answering this contract: local by default; the
+  globe turns it on and explains it; the mode survives a reload; off returns local results; a
+  failing service, an empty answer and one slower than 3 seconds leave local results with a note;
+  a late answer goes above them. Automated tests follow once the design settles.

@@ -230,6 +230,20 @@ export default function ReadingArticle({ children, summaries }) {
     setOpen(expand ? ids : [])
   }
 
+  // A printout shows every section: open them all before printing, then restore the reader's
+  const idKey = ids.join(' ')
+  useEffect(() => {
+    let before = null
+    const expandAll = () => flushSync(() => setOpen(previous => { before = previous; return idKey.split(' ') }))
+    const restore = () => setOpen(before)
+    window.addEventListener('beforeprint', expandAll)
+    window.addEventListener('afterprint', restore)
+    return () => {
+      window.removeEventListener('beforeprint', expandAll)
+      window.removeEventListener('afterprint', restore)
+    }
+  }, [idKey])
+
   if (!cards.length) return children
 
   function renderCard(content, ancestors = []) {
@@ -260,14 +274,21 @@ export default function ReadingArticle({ children, summaries }) {
     </details>
   }
 
+  // Consecutive cards share one list; a section left plain reads between them
+  const runs = []
+  for (const node of Children.toArray(children)) {
+    if (cardId(node) && Array.isArray(runs.at(-1))) runs.at(-1).push(node)
+    else runs.push(cardId(node) ? [node] : node)
+  }
+
   return <div ref={article} className="reading-article">
     <div ref={toolbar} className="reading-controls">
       <button type="button" onClick={() => setAll(!allOpen)} disabled={open === null}>
         {allOpen ? 'Collapse sections' : 'Expand sections'}
       </button>
     </div>
-    <div className="mnd-feed reading-card-list">
-      {cards.map(card => renderCard(card))}
-    </div>
+    {runs.map((run, i) => Array.isArray(run)
+      ? <div key={i} className="mnd-feed reading-card-list">{run.map(card => renderCard(card))}</div>
+      : run)}
   </div>
 }

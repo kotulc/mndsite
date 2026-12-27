@@ -158,7 +158,7 @@ test('reading card indexing uses rendered heading IDs and honors page overrides'
   fs.writeFileSync(path.join(content, 'plain.md'), '---\nreading_cards: false\n---\n\n# Plain\n\n## Stays visible\n')
   fs.writeFileSync(path.join(content, 'default.md'), '# Default\n\n## Card\n\n### Inline\n\nInline prose.\n')
   fs.writeFileSync(path.join(content, 'summary.md'), '---\nreading_cards:\n  card: A short preview\n---\n\n# Summary\n\n## Card\n')
-  const config = { ...load_config(ROOT_CFG), content, root: destination, feed: null, landing_page: '' }
+  const config = { ...load_config(ROOT_CFG), reading_cards: { max_depth: 2 }, content, root: destination, feed: null, landing_page: '' }
   // Start without a live pages/ directory, as on the deployment runner.
   execFileSync(process.execPath, [
     '-e', "require(process.argv[1]).run(JSON.parse(require('node:fs').readFileSync(0, 'utf8')))",

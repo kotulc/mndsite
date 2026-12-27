@@ -14,6 +14,7 @@ related:
   - title: Deployment
     url: /features/deployment
 status: stable
+reading_cards: [navigation-order, pages-and-search, cards-view, frontmatter-mappings, display, reading-cards, theme, colormaps, related-links, support-banner, build-options]
 ---
 
 # Configuration
@@ -104,7 +105,7 @@ How feeds work: [Publishing and versions](/features/publishing#feed).
 | `display.header` | `[date, reading_time, facets]` | Items under the title, in order |
 | `display.toc` | `[description, sections, related]` | Right sidebar blocks to show |
 | `display.navbar` | `[browse, feed, github, theme]` | Navbar icons, left to right |
-| `reading_cards` | per page | `{ max_depth: 2 or 3 }` or `false`. [Reading cards](#reading-cards) |
+| `reading_cards` | off | `{ max_depth: 2 or 3 }` folds every page; `false` turns cards off everywhere. [Reading cards](#reading-cards) |
 
 ### Theme [#theme-settings]
 
@@ -115,6 +116,7 @@ How feeds work: [Publishing and versions](/features/publishing#feed).
 | `theme.typeset` | `sans` | Body font stack. [Theme](#theme) |
 | `theme.navbar` | `none` | Navbar background: `none`, `primary`, `background`, or a CSS color |
 | `theme.footer` | `none` | Footer background, same values as `theme.navbar` |
+| `theme.colormap` | none | A colormap file, or `{ file, facet }`: colours pages and their labels by rule. [Colormaps](#colormaps) |
 
 ## Navigation order [#navigation-order]
 
@@ -139,9 +141,10 @@ and label filters. Navbar search and label chips open it.
 
 - Search covers titles, paths, descriptions, labels, headings, and body text.
 - A result can open the matching reading card directly.
+- **List** and **Cards** switch between the page list and the [cards view](#cards-view).
+- The × in the search box clears the search and any filters.
 - Searches and filters are shareable: `/browse/?q=deployment`, `/browse/?facet=status&tag=stable`.
 - If your content already has a `browse` page, the listing moves to `/browse-pages/`.
-- A folder's label is its `index` page's `folder_title`, else its `title`, else the folder name.
 
 ### All-sites search [#all-sites-search]
 
@@ -155,10 +158,10 @@ search:
 
 `search: none` turns both off.
 
-- A globe at the end of the search bar switches between this site and all sites; it lights while on.
-- Search stays local until a reader turns it on; their choice is remembered in their browser.
-- Local results offer **Search all sites**, which turns it on and says that searches go to the service.
-- If the service is down or slow, this site's results show with a quiet note.
+- A globe in the search box switches between this site and all sites; it lights while on, and the box reads **Search all sites**.
+- Search stays local until a reader turns it on, when it says that searches go to the service. Their choice is remembered in their browser.
+- Other sites' results come first, this site's under them. This site's show at once; the others load in the background.
+- If other sites have nothing, or the service is down, this site's results stand alone with a quiet note.
 - Any service answering the [global search contract](/specifications/global-search) can be named.
 - After a deploy, the Pages workflows post `{"url": <site URL>}` to `search.ping`. The service then re-reads the feed of a site it indexes; a failed ping doesn't fail the deploy.
 
@@ -177,6 +180,7 @@ with the current page picked, in the site's theme.
 | Space, Shift+Space | The next or previous card in reading order |
 | Home, Esc held | Back to the overview |
 
+- The panel tells the card in focus in brief: its place, labels, an excerpt, its pages, sections and related cards, and **Read the page** between the back and next steps.
 - Once the cards have been opened, Esc or Backspace on a page opens them again at the card it was read from.
 - The address follows the card in focus, so a card can be linked: `/about/#/about#rules`.
 - Cards follow the page: its title, description, labels, sections, links, code, images and [consumer components](/features/components#consumer-components).
@@ -235,7 +239,7 @@ to hide it, or use `[]` to hide them all. `crumbs` is `true` or `false`.
 |---|---|
 | `header` | `date`, `reading_time`, `facets` (all remaining facets), or a facet name to place it |
 | `toc` | `description`, `sections`, `related` |
-| `navbar` | `browse`, `feed`, `github`, `theme` |
+| `navbar` | `browse`, `feed`, `github`, `theme`, or a text link: `{ title: Blog, url: /blog/ }` |
 
 - Below 1280px wide, the **Page contents** button beside the title opens the `toc` content inline.
 - The sidebar always runs Description, Page sections, Related Pages, Recent Posts; `toc` only chooses which appear. Empty blocks are left out.
@@ -247,15 +251,23 @@ to hide it, or use `[]` to hide them all. `crumbs` is `true` or `false`.
 Reading cards fold a long article into sections. The introduction stays visible, the
 first card starts open, and **[Continue reading]** marks the next one.
 
+Cards suit long reference pages, so a page usually asks for them in its own frontmatter:
+
 ```yaml
-reading_cards:
-  max_depth: 2    # 2 folds ## sections; 3 also folds ### subsections
+reading_cards: [settings, theme]   # fold only these ## sections; the rest read in place
+reading_cards_depth: 3             # optional: also fold their ### subsections
 ```
 
-- Set `reading_cards: false` to turn cards off everywhere, even where pages ask for them.
-- Without a site setting, only pages with `reading_cards_depth` or a `reading_cards` map get cards.
-- Pages can opt out with `reading_cards: false`. [Frontmatter keys](/frontmatter#keys)
-- Heading links and search results open the matching card.
+| Page frontmatter | Folds |
+|---|---|
+| `reading_cards: [anchor, …]` | Only the listed `##` sections, by heading anchor |
+| `reading_cards: { anchor: preview }` | Every `##` section, with a preview line under the listed ones |
+| `reading_cards_depth: 2` or `3` | Every `##` section, and with `3` their `###` subsections |
+| `reading_cards: false` | Nothing |
+
+- The site setting `reading_cards: { max_depth: 2 }` folds every page that doesn't say otherwise.
+- The site setting `reading_cards: false` turns cards off everywhere, even where pages ask for them.
+- Heading links and search results open the matching card. [Frontmatter keys](/frontmatter#keys)
 
 ## Theme [#theme]
 
@@ -268,6 +280,37 @@ also uses a monospace font.
 | `theme.color` | `default`, `slate`, `gray`, `blue`, `indigo`, `violet`, `rose`, `orange`, `amber`, `emerald`, `teal`, `cyan` |
 | `theme.typeset` | `sans` (system UI), `serif`, `humanist`, `geometric`, `mono`. All use installed system fonts. |
 | `theme.navbar`, `theme.footer` | `none` (built-in), `primary` (accent tint), `background` (match page), or any CSS color |
+
+## Colormaps [#colormaps]
+
+A colormap gives pages a colour by their labels, in the mnd suite's shared format (the same file
+works in mndflow and mndmap). Without one, each top-level folder wears its own identity colour.
+
+```yaml
+# mndsite.yaml
+theme:
+  colormap: colors.yaml          # or { file: colors.yaml, facet: topics }; the facet defaults to tags
+```
+
+```yaml
+# colors.yaml, beside mndsite.yaml
+name: Risk
+by: tag                          # tag, kind or folder
+rules:
+  - match: risk/critical
+    colour: 6                    # an identity colour 1-8, which follows the theme
+    name: Critical risk
+  - match: risk                  # also matches risk/low, risk/medium, …
+    hue: 30                      # or an exact hue, 0-360
+    name: Other risk
+```
+
+- A tag may be a path: `risk/critical` matches a rule for `risk/critical` or `risk`, segment by segment.
+- A page takes the **first** rule, in the file's order, that any of its labels match. Its sections wear its colour.
+- That facet's chips are outlined in their rule's colour, and the cards view colours each page's card.
+- A page no rule matches keeps its folder's identity colour.
+- The cards view's panel lists the colours in use with their names, so no colour goes unexplained.
+- A rule with no colour, two colours, or one out of range fails the build.
 
 ## Related links [#related-links]
 
@@ -297,7 +340,7 @@ URL or a path starting with `/`. Set `enabled: false` or `support: false` to hid
 
 | Option | Description |
 |---|---|
-| `--config <path>` | Site YAML (required) |
+| `--config <path>` | Site YAML; defaults to `./mndsite.yaml` |
 | `--content <path>` | Override `content`; relative to the current folder |
 | `--output <path>` | Override `output`; relative to the current folder |
 | `BASE_PATH` | Environment variable for a subpath host, such as `/project` |

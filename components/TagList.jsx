@@ -4,6 +4,7 @@
  */
 import siteMeta from '../public/site-meta.json'
 import Chip from './Chip'
+import { label_colour } from './colormap'
 import { browseFilter, field_label, known_field_key } from './facets'
 
 
@@ -27,6 +28,7 @@ export default function TagList({ tags = [], renderLabel }) {
             label={label}
             variant={chip_variant(t.group)}
             tooltip={`${field_label(t.group)}: ${t.term}`}
+            colour={label_colour(t.facet, label)}
           >
             {renderLabel?.(label)}
           </Chip>

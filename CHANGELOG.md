@@ -8,10 +8,39 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
-- A folder's breadcrumb uses its `folder_title`. Page excerpts and word counts come from the page as written, not from inlined SVG markup.
+- `layout: landing` in a page's frontmatter gives it the whole width under the navbar: no sidebar, title, contents or page links, only its own components. Navbar, footer, search and the cards view are unchanged.
+- `display.navbar` takes text links, `{ title, url }`, among its icons. They show from 768px; a phone has the pages in its menu.
+- Outside links to one host are told apart in **Related Pages**: `mndmap (github.com)` in place of `github.com` several times.
+- Fixed: a font, text file or any other non-script in a site's `components` folder no longer fails the build.
+- A site's components can import the page index as `@mndsite/meta`, to list posts or pages at build time.
+- A Presentations page plays an mndmap deck written as a Markdown page; the Site Projects `Deck` example reads `.md` decks with `readPage`.
+- A deck in a page shows its stage alone; **Present** opens it over the whole window with its grid and stack, and **Close** or Esc returns to the page. A `Deck` written from the example passes `embed` to `Player` for this.
+- Takes the mnd suite's look from `mndmap/theme.css`: `--site-*` are aliases of `--mnd-*`, `theme.color` sets the accent and `theme.typeset` sets `--mnd-font`. Nextra's chrome, the cards view, chips (`.mnd-chip`) and navbar tools (`.mnd-tool`) follow it in every theme; embedded players follow it on their own.
+- Every control reaches the suite's target size (40px on touch screens): buttons grow, and links and chips get a larger hit area. Chip tooltips show on tap and keyboard focus; heading anchors show on touch screens.
+- `site-deck` frames an embedded player (a bordered, rounded surface a step off the page) and sizes it to the screen (16:10, 3:4 under 640px, at most 85vh); the Site Projects `Deck` example uses it in place of a fixed height and no longer installs mndmap itself.
 - `"wide"` frames an `_assets/` SVG across the whole article, past the text column, alone or as `"inline wide"`. Inlined SVGs with a percent width fill the column.
+- Small text (footer meta, loading notes) and Nextra's links meet WCAG AA contrast in every theme. Reduced motion turns off animations and smooth scrolling.
+- Printing opens every collapsed section and leaves out the navigation, controls, decks and cards view.
+- The cards view's panel is brief, like mndmap's overview panel: the card's place in its crumbs, an excerpt (cut at 280 characters) in place of the full text, its pages, sections and related cards, and **Read the page** between the back and next steps.
+- On a phone held sideways the cards view hides the page sidebar and keeps the panel beside the cards.
+- The cards view draws its cards with mndmap's card code (`table`), in the suite's one card look: pages as filled tiles with a coloured edge, their sections and pages as outlined chips. A chip no longer shows its card's description.
+- A section whose `[#anchor]` equals the page title's slug no longer hangs the build; two sections with one anchor fail it, naming the page and the anchor.
+- Asset references inside code spans and fences are left as written, not rewritten into images.
+- `theme.colormap` colours pages by their labels with a colormap file in the mnd suite's shared format: the first matching rule wins, that facet's chips are outlined in its colour, the cards view colours each page's card, the panel lists the colours in use by name, and a Key pill at the end of the cards view's hint row opens the same list. Without one, nothing changes.
+- Tags keep `/` as a path separator (`Risk / Critical` → `risk/critical`), normalized as mndflow and mndmap do. A tag already holding `/` now filters as `?tag=risk%2Fcritical`, so older `?tag=risk%20critical` links to it no longer match.
+- A page's `reading_cards` can list heading anchors: only those `##` sections fold into cards, and the rest read in place between them.
+- The search box is an outline on the bar, with one × that clears the search and its filters in place of the listings' Clear buttons. Its text says whether it searches this site or all sites.
+- All-sites search lists other sites' results above this site's instead of replacing them, leaves out this site's own from the service, and loads in the background: the service is woken as the box is focused, asked as the reader types on any page, and its answers are kept for the visit. The **Search all sites** link under results is gone; the globe does it.
+- The Pages listing and the cards view have a **List | Cards** switch between them. A search made from the cards opens its results.
+- mndmap is a git dependency pinned to a full commit (`0.4.0-unify.41`, `19a665a`), built by its `prepare` on install, in place of the vendored tarball.
+
+
+## 0.6.0 — 2026-12-05
+
+- A folder's breadcrumb uses its `folder_title`. Page excerpts and word counts come from the page as written, not from inlined SVG markup.
 - A missing `"inline"` SVG is reported as a build warning. Site Projects' `Deck` example takes `start`, the slide to open at.
 - `search.global` and the new `search.ping` default to MndSite's search service; `none` turns either off, `search: none` both. The Pages workflows ping `search.ping` from the config, replacing the `ping_url` input and the `PING_URL` repository variable.
+
 
 ## 0.5.2 — 2026-12-05
 

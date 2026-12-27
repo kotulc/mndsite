@@ -7,14 +7,17 @@ function readingDepth(frontmatter, config = {}) {
     if (depth !== 2 && depth !== 3) throw new Error('reading_cards_depth must be 2 or 3')
     return depth
   }
-  const previews = frontmatter.reading_cards
-  return previews && typeof previews === 'object' && !Array.isArray(previews) && Object.keys(previews).length ? 2 : 0
+  // A list of anchors or a map of previews turns cards on at depth 2
+  const cards = frontmatter.reading_cards
+  return cards && typeof cards === 'object' && Object.keys(cards).length ? 2 : 0
 }
 
-function readingMarkup(body, depth, summaries, importPath) {
+function readingMarkup(body, depth, cards, importPath) {
   if (!depth) return body
-  const previews = summaries && typeof summaries === 'object' && !Array.isArray(summaries) ? summaries : {}
-  return `\nimport ${markerName} from ${JSON.stringify(importPath)}\n\n<${markerName} depth="${depth}" summaries={${JSON.stringify(previews)}} />\n\n${body}`
+  // A list names the only `##` sections to fold; a map gives previews and folds every section
+  const only = Array.isArray(cards) ? ` only="${cards.join(' ')}"` : ''
+  const previews = cards && typeof cards === 'object' && !Array.isArray(cards) ? cards : {}
+  return `\nimport ${markerName} from ${JSON.stringify(importPath)}\n\n<${markerName} depth="${depth}"${only} summaries={${JSON.stringify(previews)}} />\n\n${body}`
 }
 
 function textContent(node) {
@@ -24,7 +27,9 @@ function textContent(node) {
 function sectionsFor(tree) {
   const marker = tree.children.find(node => node.type === 'mdxJsxFlowElement' && node.name === markerName)
   if (!marker) return null
-  const maxDepth = Number(marker.attributes.find(attribute => attribute.name === 'depth')?.value)
+  const attribute = name => marker.attributes.find(attribute => attribute.name === name)?.value
+  const maxDepth = Number(attribute('depth'))
+  const only = attribute('only')?.split(' ')
   const intro = []
   const roots = []
   const stack = []
@@ -37,12 +42,14 @@ function sectionsFor(tree) {
     }
     const level = node.type === 'element' ? Number(/^h([1-6])$/.exec(node.tagName)?.[1]) : NaN
     while (level >= 2 && stack.length && stack.at(-1).level >= level) stack.pop()
-    if (node.properties?.id && level >= 2 && level <= maxDepth && (level === 2 || stack.length)) {
+    const folds = level === 2 ? !only || only.includes(node.properties?.id) : stack.length > 0
+    if (node.properties?.id && level >= 2 && level <= maxDepth && folds) {
       const section = { id: node.properties.id, title: textContent(node), level, heading: node, body: [] }
       ;(stack.length ? stack.at(-1).body : roots).push(section)
       stack.push(section)
     } else {
-      ;(stack.length ? stack.at(-1).body : intro).push(node)
+      // After the first card, a section left plain reads in place between the cards
+      ;(stack.length ? stack.at(-1).body : roots.length ? roots : intro).push(node)
     }
   }
   return { marker, intro, roots }
@@ -65,8 +72,8 @@ function readingCards() {
     const sections = sectionsFor(tree)
     if (!sections) return
     const { marker, intro, roots } = sections
-    marker.children = roots.map(cardNode)
-    tree.children = roots.length ? [...intro, marker] : intro
+    marker.children = roots.map(node => node.heading ? cardNode(node) : node)
+    tree.children = roots.some(node => node.heading) ? [...intro, marker] : [...intro, ...roots]
   }
 }
 
@@ -80,7 +87,7 @@ function sectionIndex(tree) {
     for (const child of body.filter(node => node.heading)) index(child, [...parents, title])
   }
 
-  for (const section of sections?.roots || []) index(section, [])
+  for (const section of (sections?.roots || []).filter(node => node.heading)) index(section, [])
   return cards
 }
 

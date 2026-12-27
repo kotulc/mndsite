@@ -48,6 +48,7 @@ Describe the feature and its inputs and outputs.
 - [Page Metadata](/specifications/page-metadata)
 - [Site Configuration](/specifications/site-configuration)
 - [Feed Selection](/specifications/pipeline/dir-feed)
+- [Global Search](/specifications/global-search)
 
 ## Pipeline context
 

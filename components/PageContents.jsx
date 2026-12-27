@@ -33,6 +33,23 @@ function external_label(href) {
 }
 
 
+function tell_apart(items) {
+  /** Outside links that share a host, told apart by where they go: `mndmap (github.com)`. */
+  const hosts = items.filter(item => item.external).map(item => item.name)
+  return items.map(item => {
+    const shared = item.external && hosts.filter(host => host === item.name).length > 1
+    const place = shared && new URL(item.href).pathname.split('/').filter(Boolean).at(-1)
+    return place ? { ...item, name: `${decode(place)} (${item.name})` } : item
+  })
+}
+
+
+function decode(text) {
+  try { return decodeURIComponent(text) }
+  catch { return text }
+}
+
+
 function related_items(page) {
   /** Related entries: resolved internal links, intentional external links, then related[]. */
   const items = []
@@ -154,7 +171,7 @@ function ContentsToggle({ children, render_header }) {
   return (
     <>
       {render_header(
-        <button type="button" className="icon-link page-contents-toggle" ref={button}
+        <button type="button" className="mnd-tool icon-link page-contents-toggle" ref={button}
           aria-label="Page contents" aria-expanded={open} aria-controls={id} title="Page contents"
           onClick={() => set_open(!open)}>
           <span className="page-contents-icon" aria-hidden="true">i</span>
@@ -176,7 +193,7 @@ export default function PageContents({ order, on_navigate, render_header }) {
   // Related: this site's pages, then outside links. Neither it nor Recent Posts lists this page
   const seen = new Set([bare(page.url)])
   const unique = item => !seen.has(bare(item.href)) && seen.add(bare(item.href))
-  const related = order.includes('related') ? [...related_items(page), ...site_links()].filter(unique) : []
+  const related = order.includes('related') ? [...tell_apart(related_items(page)), ...site_links()].filter(unique) : []
   related.sort((a, b) => a.external - b.external)
   const posts = (siteMeta.recent_posts || []).filter(post => bare(post.href) !== bare(page.url)).slice(0, 3)
   const format_name = render_header ? name => name : cap_name

@@ -19,13 +19,13 @@ const rssUrl = siteConfig.rss && new URL('rss.xml', siteConfig.rss.site_url).hre
 
 export default function FeedLink() {
   if (section) return (
-    <Link href={section} className="icon-link" aria-label="Feed" title="Open site feed">
+    <Link href={section} className="mnd-tool icon-link" aria-label="Feed" title="Open site feed">
       {RSS_ICON}
     </Link>
   )
   if (!rssUrl) return null
   return (
-    <a href={rssUrl} className="icon-link" type="application/rss+xml" aria-label="Subscribe to RSS" title="Subscribe to RSS">
+    <a href={rssUrl} className="mnd-tool icon-link" type="application/rss+xml" aria-label="Subscribe to RSS" title="Subscribe to RSS">
       {RSS_ICON}
     </a>
   )

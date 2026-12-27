@@ -214,6 +214,17 @@ function resolve_related_links(raw) {
 }
 
 
+function resolve_navbar_link(item, index) {
+  /** A `display.navbar` text link: `{ title, url }` becomes `{ name, href }`. */
+  const name = typeof item.title === 'string' ? item.title.trim() : ''
+  const href = resolve_link_url(item.url)
+  if (!name || !href) {
+    throw new Error(`mndsite.yaml: 'display.navbar[${index}]' link requires a title and an HTTP(S) URL or site-relative path starting with /`)
+  }
+  return { name, href }
+}
+
+
 function normalize_key_list(key, path_label) {
   if (key == null || key === '') throw new Error(`mndsite.yaml: ${path_label} requires a 'key'`)
   const list = Array.isArray(key) ? key : [key]
@@ -273,11 +284,16 @@ function resolve_display(raw, facets) {
   for (const [list, allowed] of Object.entries(DISPLAY_ELEMENTS)) {
     const items = cfg[list]
     if (!Array.isArray(items)) throw new Error(`mndsite.yaml: display.${list} must be a list`)
+    // The navbar also takes text links, among its icons
+    if (list === 'navbar') {
+      cfg.navbar = items.map((item, i) => item && typeof item === 'object' ? resolve_navbar_link(item, i) : item)
+    }
 
     const valid = list === 'header'
       ? [...allowed, ...Object.keys(facets), ...field_keys]
       : allowed
-    for (const item of items) {
+    for (const item of cfg[list]) {
+      if (typeof item === 'object' && list === 'navbar') continue
       if (!valid.includes(item)) {
         throw new Error(`mndsite.yaml: unknown display.${list} element '${item}' — use ${valid.join(', ')}`)
       }
@@ -298,6 +314,20 @@ function resolve_frontmatter(raw) {
   ))
   mappings.facets = facets
   return mappings
+}
+
+
+function resolve_colormap(value, dir) {
+  /** `theme.colormap`: a colormap file (`colors.yaml`) or `{ file, facet }`, read beside the config;
+   *  the facet whose labels it colours defaults to `tags`. Its rules are checked at ingest. */
+  if (value == null || value === 'none') return null
+  const { file, facet = 'tags' } = typeof value === 'string' ? { file: value } : value
+  if (typeof file !== 'string' || !file) throw new Error("mndsite.yaml: 'theme.colormap' needs a file")
+  const map = yaml.load(fs.readFileSync(path.resolve(dir, file), 'utf8'))
+  if (!map || typeof map !== 'object' || !Array.isArray(map.rules) || !['tag', 'kind', 'folder'].includes(map.by)) {
+    throw new Error(`${file}: a colormap needs 'by' (tag, kind or folder) and a list of 'rules'`)
+  }
+  return { facet, map }
 }
 
 
@@ -329,7 +359,8 @@ function load_config(yaml_path, { content, output } = {}) {
     throw new Error("mndsite.yaml: 'reading_cards.max_depth' must be 2 or 3")
   }
 
-  const theme = { ...DEFAULTS.theme, ...(raw.theme || {}) }
+  const { colormap, ...theme } = { ...DEFAULTS.theme, ...(raw.theme || {}) }
+  cfg.colormap = resolve_colormap(colormap, dir)
   theme.navbar = optional(theme.navbar)
   theme.footer = optional(theme.footer)
 
@@ -355,7 +386,7 @@ function write_site_config(config, dest_dir) {
     'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'search', 'landing_page', 'cards_view', 'rss',
     'description', 'footer', 'credit',
     'support',
-    'theme', 'nav_order', 'frontmatter',
+    'theme', 'colormap', 'nav_order', 'frontmatter',
     'display', 'related_links',
     ...(config.reading_cards != null ? ['reading_cards'] : []),
   ]

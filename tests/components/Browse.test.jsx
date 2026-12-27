@@ -3,7 +3,7 @@ import Browse from '../../components/Browse'
 
 let mockText
 jest.mock('../../components/SiteSearch', () => ({
-  useSiteSearch: () => ({ basePath: '', query: {}, text: mockText, global: { available: false, on: false } }),
+  useSiteSearch: () => ({ basePath: '', query: {}, text: mockText, global: { available: false, on: false }, network: {} }),
 }))
 jest.mock('../../public/site-meta.json', () => ({
   browse: '/browse',
