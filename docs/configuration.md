@@ -116,6 +116,7 @@ How feeds work: [Publishing and versions](/features/publishing#feed).
 | `theme.typeset` | `sans` | Body font stack. [Theme](#theme) |
 | `theme.navbar` | `none` | Navbar background: `none`, `primary`, `background`, or a CSS color |
 | `theme.footer` | `none` | Footer background, same values as `theme.navbar` |
+| `theme.tokens` | none | Your own colours and corner radii. [Tokens](#tokens) |
 | `theme.colormap` | none | A colormap file, or `{ file, facet }`: colours pages and their labels by rule. [Colormaps](#colormaps) |
 
 ## Navigation order [#navigation-order]
@@ -280,6 +281,29 @@ also uses a monospace font.
 | `theme.color` | `default`, `slate`, `gray`, `blue`, `indigo`, `violet`, `rose`, `orange`, `amber`, `emerald`, `teal`, `cyan` |
 | `theme.typeset` | `sans` (system UI), `serif`, `humanist`, `geometric`, `mono`. All use installed system fonts. |
 | `theme.navbar`, `theme.footer` | `none` (built-in), `primary` (accent tint), `background` (match page), or any CSS color |
+
+### Tokens [#tokens]
+
+`theme.tokens` sets the suite's own values, for `all` themes or for one. What you leave out keeps
+the theme's value, and shades such as borders and fills are worked out from what you set.
+
+```yaml
+theme:
+  tokens:
+    all: { radius-sm: 1px, radius: 2px, radius-lg: 3px }
+    dark: { ground: "#0b0d10", accent: "#4da3ff" }
+```
+
+| Token | Is |
+|---|---|
+| `ground`, `surface` | The page, and what sits a step off it |
+| `ink`, `dim`, `faint` | Text, secondary text, and disabled things |
+| `accent`, `accent-strong` | Links and what is picked, and their hover |
+| `id-1` to `id-8` | The identity hues of cards and diagrams |
+| `radius-sm`, `radius`, `radius-lg` | Corners |
+
+Quote a colour that starts with `#`, which YAML reads as a comment. An unknown theme or token fails
+the build. Check that `ink`, `dim` and `accent` stay readable on `ground`.
 
 ## Colormaps [#colormaps]
 

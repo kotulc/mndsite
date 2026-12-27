@@ -26,7 +26,7 @@ import GithubSlugger from 'github-slugger'
 import { Marked } from 'marked'
 
 const require = createRequire(import.meta.url)
-const { slug_to_title, sort_entries, strip_fm } = require('./ingest')
+const { page_text, slug_to_title, sort_entries, strip_fm } = require('./ingest')
 
 // Nextra's own highlighter (its dependency, not a second copy), so card code is coloured as the
 // pages' is; a Nextra upgrade that changes its API fails here, not silently
@@ -77,7 +77,7 @@ function site_deck({ pages, content, title, nav_order }) {
 
   // A page's own deck grafted under its card: its sections first, ahead of a folder's pages
   const graft = (page, own) => {
-    const read = page_deck(page, fs.readFileSync(path.join(content, page.source), 'utf8'), hrefs)
+    const read = page_deck(page, page_text(path.join(content, page.source)), hrefs)
     const named = id => id === read.root ? own.id : `${page.url}#${id}`
     const renamed = html => html.replace(/(data-card="|href="#)([^"]+)"/g,
       (all, at, id) => read.cards[id] ? `${at}${named(id)}"` : all)

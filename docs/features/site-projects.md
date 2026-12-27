@@ -146,6 +146,47 @@ import Home from '@site/Home'
 - `import meta from '@mndsite/meta'` gives components the page index, `{ pages: [{ name, url, desc, published, facets }] }`, to list posts or pages at build time.
 - Link sections of the site from the navbar with [`display.navbar`](/configuration#display).
 
+### Written in Markdown [#landing-markdown]
+
+A landing page can stay a Markdown file, with your component drawing its sections:
+
+````markdown
+---
+title: My Project
+layout: landing
+sections: home/Landing            # site/components/home/Landing.jsx
+parts: [_parts/more.md]           # optional: more files of sections, in order
+---
+
+# My project
+
+What it is, in a line.
+
+## See it work
+
+Some words.
+
+```section
+kind: demo
+deck: /_assets/decks/demo.md
+```
+````
+
+- Each `##` starts a section; what comes before the first is the opening one.
+- A fenced `section` block holds a section's settings, any YAML your component understands.
+- `parts` are paths from the page. A folder named `_parts` is never published as pages.
+- The component gets `page` (the frontmatter), `sections` (each one's `title` and settings) and, as
+  children, each section's Markdown in a `<div>`, in the same order:
+
+```jsx
+import { Children } from 'react'
+
+export default function Landing({ sections, children }) {
+  return Children.toArray(children).map((words, i) =>
+    <section key={i} data-kind={sections[i].kind}>{words}</section>)
+}
+```
+
 ## Workspace [#workspace]
 
 Each site builds in `.mndsite/` beside its config (`.mndsite-<name>/` for `<name>.yaml`):

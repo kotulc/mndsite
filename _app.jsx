@@ -17,7 +17,7 @@ const THEME_COLORS = { light: '#fff', dark: '#111', neo: '#080d0a', modern: '#13
 function ThemeColor() {
   const { resolvedTheme } = useTheme()
   const mode = THEME_MODES.includes(resolvedTheme) ? resolvedTheme : defaultTheme
-  return <Head><meta name="theme-color" content={THEME_COLORS[mode]} /></Head>
+  return <Head><meta name="theme-color" content={siteConfig.theme.tokens?.[mode]?.ground ?? THEME_COLORS[mode]} /></Head>
 }
 
 

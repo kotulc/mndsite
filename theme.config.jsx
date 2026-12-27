@@ -16,6 +16,7 @@ import { group_chips, header_field_keys } from './components/facets'
 import { PageHeading } from './components/PageChrome'
 import { useSection } from './components/SectionContext'
 import siteConfig from './site.config'
+import { token_css } from './scripts/theme'
 import siteMeta from './public/site-meta.json'
 
 
@@ -85,6 +86,7 @@ const BrowseLink = siteConfig.cards_view ? CardsView : Link
 
 
 const THEME_CSS = [
+  token_css(siteConfig.theme.tokens),
   siteConfig.theme.font_stack && `:root{--mnd-font:${siteConfig.theme.font_stack}}`,
   bg_rules('.nextra-nav-container-blur', siteConfig.theme.navbar),
   bg_rules('footer', siteConfig.theme.footer),
