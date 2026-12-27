@@ -85,6 +85,12 @@ function set_fm_title(block, title) {
 }
 
 
+function is_landing(fm) {
+  /** Does the page ask for the landing layout: its own components alone, edge to edge? */
+  return fm.layout === 'landing'
+}
+
+
 function check_refs(body, url) {
   /** Collect references the build cannot resolve — upstream owns link and import rewriting.
    *  Internal .md links 404 once exported; _assets/ imports leave the module graph. */
@@ -282,9 +288,12 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
   const parts = [...(rel ? rel.split('/') : []), ...(slug === 'index' ? [] : [slug])]
   const url   = '/' + parts.join('/') || '/'
   const listing = config.feed?.path && url === config.feed.path
-  const depth = listing ? 0 : readingDepth(fm, config)
+  const landing = is_landing(fm)
+  const depth = listing || landing ? 0 : readingDepth(fm, config)
   const importPath = path.relative(dest_dir, path.join(TARGET.custom, '..', 'ReadingArticle')).split(path.sep).join('/')
-  fs.writeFileSync(dest, set_fm_title(fm_block(raw), title) + readingMarkup(body, depth, fm.reading_cards, importPath))
+  // Nextra calls a page without its columns `raw`
+  const block = landing ? fm_block(raw).replace(/^layout:.*$/m, 'layout: raw') : fm_block(raw)
+  fs.writeFileSync(dest, set_fm_title(block, title) + readingMarkup(body, depth, fm.reading_cards, importPath))
   check_refs(body, url)
 
   const page = meta.build_page({

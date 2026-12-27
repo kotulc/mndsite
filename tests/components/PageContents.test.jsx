@@ -162,6 +162,14 @@ test('test_page_contents_external_link_shows_hostname', () => {
   expect(screen.getByText('example.com').closest('a')).toHaveAttribute('href', 'https://example.com/path')
 })
 
+test('test_page_contents_external_links_on_one_host_are_told_apart', () => {
+  /** Several links to one host each say where they go; a host linked once stays bare. */
+  mock_page({ links: ['https://example.com/', 'https://example.com/a/one', 'https://example.com/two/', 'https://other.org/x'] })
+  const { container } = render(<PageContents order={ORDER} />)
+  expect([...container.querySelectorAll('.related-link a')].map(link => link.textContent))
+    .toEqual(['example.com', 'one (example.com)', 'two (example.com)', 'other.org'])
+})
+
 test('test_page_contents_drops_unresolved_internal_and_fragments', () => {
   /** Fragment-only / unresolved internal paths are not shown in Related. */
   mock_page({ links: ['#theme', '/missing-page'] })
