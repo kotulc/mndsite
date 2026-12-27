@@ -43,6 +43,7 @@ Built-in components live under `components/` and use settings from `mndsite.yaml
 | `GitHubLink` | `GitHubLink.jsx` | Navbar — `display.navbar` includes `github` |
 | `ThemeToggle` | `ThemeToggle.jsx` | Navbar — `display.navbar` includes `theme` |
 | `FeedLink` | `FeedLink.jsx` | Navbar — `display.navbar` includes `feed` |
+| `AppFrame` | `AppFrame.jsx` | The app of a `layout: app` page |
 | `AutoRedirect` | `AutoRedirect.jsx` | Generated directory landing pages only |
 
 

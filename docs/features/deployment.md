@@ -43,6 +43,7 @@ jobs:
 | Input | Default | Purpose |
 |---|---|---|
 | `config` | `mndsite.yaml` | The site's config, relative to its repository |
+| `prepare` | none | A command run before the build, its packages installed: `npm run build:app` builds an app the site [holds](/features/site-projects#app) |
 | `base_path` | `auto` | Route prefix; `auto` uses the Pages site's own, none for a custom domain |
 
 - After deploying, it pings the config's [`search.ping`](/configuration#all-sites-search), unless that is `none`.

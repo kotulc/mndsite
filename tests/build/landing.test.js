@@ -105,3 +105,32 @@ describe('theme.tokens', () => {
     expect(tokens('dark: { ink: }')).toThrow(/must be a CSS value/)
   })
 })
+
+
+describe('app pages', () => {
+  async function build(page) {
+    const config = site('title: t\nreading_cards: { max_depth: 2 }\n', { 'open.md': page })
+    await ingest.run({ ...config, root: path.join(root, 'out') })
+    return fs.readFileSync(path.join(root, 'out/pages/open.mdx'), 'utf8')
+  }
+
+  test('test_an_app_page_is_its_app_alone', async () => {
+    const page = await build('---\ntitle: The "app"\nlayout: app\napp: /assets/app/\n---\n\n# The app\n')
+    expect(page).toMatch(/^layout: raw$/m)
+    expect(page).toContain('<AppFrame src={"/assets/app/"} title={"The \\"app\\""} />')
+    expect(page).toMatch(/^import AppFrame from ".*components\/AppFrame"$/m)
+    expect(page).not.toContain('site-app-words')
+    expect(page).not.toContain('ReadingArticle')
+  })
+
+  test('test_an_app_pages_words_follow_the_app', async () => {
+    const page = await build('---\ntitle: App\nlayout: app\napp: /assets/app/\n---\n\n# App\n\nSome words.\n')
+    expect(page.indexOf('Some words.')).toBeGreaterThan(page.indexOf('<AppFrame'))
+    expect(page).not.toMatch(/^# App$/m)
+  })
+
+  test('test_an_app_page_needs_an_address_in_the_site', async () => {
+    await expect(build('---\ntitle: App\nlayout: app\n---\n')).rejects.toThrow(/open\.md: 'layout: app' needs 'app'/)
+    await expect(build('---\ntitle: App\nlayout: app\napp: //evil.example/\n---\n')).rejects.toThrow(/needs 'app'/)
+  })
+})

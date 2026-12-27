@@ -187,6 +187,40 @@ export default function Landing({ sections, children }) {
 }
 ```
 
+## App pages [#app]
+
+A project's site can hold the project itself. `layout: app` fills the window under the navbar with
+a web app built to static files:
+
+```md
+---
+title: Open the app
+description: The editor, in your browser
+layout: app
+app: /assets/app/
+---
+```
+
+- `app` is a folder with an `index.html`, or a file, that the site serves: build the app into
+  `site/assets/app/`, with relative addresses (`base: './'` in Vite).
+- Ignore that folder in Git and build it when publishing, with the workflow's
+  [`prepare`](/features/deployment#publish-a-site-project) command.
+- Words in the page follow the app; without any, the app is all there is.
+- The page's query and hash are passed on: `/play/?deck=…#3` opens the app with both.
+
+The app opens with the reader's theme in its address and hears of each change after, so it can
+follow the site:
+
+```js
+const THEMES = ['light', 'dark', 'modern', 'neo']
+const wear = theme => { if (THEMES.includes(theme)) document.documentElement.dataset.theme = theme }
+
+wear(new URLSearchParams(location.search).get('theme'))
+addEventListener('message', e => {
+  if (e.origin === location.origin && e.data?.type === 'mnd:theme') wear(e.data.theme)
+})
+```
+
 ## Workspace [#workspace]
 
 Each site builds in `.mndsite/` beside its config (`.mndsite-<name>/` for `<name>.yaml`):

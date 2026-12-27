@@ -52,6 +52,7 @@ related:
 | `reading_cards` | list, map, or `false` | A list of heading anchors folds only those sections; a map of anchor → preview folds every section with previews; `false` shows the whole article. |
 | `reading_cards_depth` | `2` or `3` | Fold `##` sections (2) or also `###` subsections (3). [Reading cards](/configuration#reading-cards) |
 | `layout` | `landing` | The page's own components, edge to edge: no sidebar, title or contents. [Landing pages](/features/site-projects#landing) |
+| `layout` | `app` | A web app fills the window under the navbar; `app` is its address in the site. [App pages](/features/site-projects#app) |
 | `sections`, `parts` | text / list | On a landing page: the component that draws its `##` sections, and more files of them. [In Markdown](/features/site-projects#landing-markdown) |
 | `site`, `sources`, `cover` | text / list / map | Feed card source label, cited sources and media, and cover image. See [Feed cards](/features/publishing#feed-cards). |
 

@@ -8,6 +8,7 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- `layout: app` fills the window under the navbar with a web app the site serves (`app: /assets/app/`), in the reader's theme. The publish workflow's `prepare` runs a command before the build, to build such an app.
 - A landing page can be written in Markdown: `sections: home/Landing` hands each `##` section to the site's own component, with the settings in its fenced `section` block. `parts` lists more files whose sections follow; a `_parts/` folder holds them and is not published as pages.
 - `theme.tokens` sets the suite's colours and corner radii, for every theme or one of them.
 - A page's `cover` is in the page index, and a site's components can import the resolved config as `@mndsite/config`.
