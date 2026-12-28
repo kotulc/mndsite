@@ -12,6 +12,8 @@ sections describe the behavior at the time of each release. The
 - An app on a `layout: app` page can hand its title and controls to the ribbon (`mnd:bar`), in place of a bar of its own.
 - A `display.navbar` link can be an icon: `docs`, `app` or `home`.
 - `display.ribbon` puts the site's main sections in a row under the navbar: `pages` for the content's top level, or a list of links within the site.
+- A deck opens on a cover: its title, its line, and its `cover` image or first drawing.
+- The navbar is one height on every page; it was shorter on the feed. On an app page its search is centred in the window.
 - `credit` takes a `{ title, url }` link, shown in the footer in place of "Built with MndSite".
 - `icon_mono: accent` paints the site's mark in the theme's accent.
 - On a `layout: app` page the navbar spans the window, in line with the app under it.

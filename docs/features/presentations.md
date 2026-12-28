@@ -20,7 +20,9 @@ import Deck from '@site/Deck'
 
 MndSite ships [mndmap](https://github.com/kotulc/mndmap), which plays decks of drawings with
 motion. A deck can be a YAML file or a Markdown page: each `##` section is a slide, its first
-paragraph the slide's line, and a fenced `mndmap` block its drawing and builds.
+paragraph the slide's line, and a fenced `mndmap` block its drawing and builds. What comes before
+the first section is its cover: the title, a line, and a picture beside them, the page's `cover` in
+its frontmatter or else the deck's first drawing.
 
 The deck below is a Markdown page in this site's `_assets/decks/`. Step through it with the
 arrows, swipe on a phone, or press **Present** to open it over the whole window.
@@ -68,7 +70,7 @@ A list puts several side by side:
 |---|---|
 | `deck` or `pages` | A deck file, or the address of a folder of pages |
 | `title`, `text` | Its name and line, when not the deck's own |
-| `cover` | A picture for its face; else its first drawing |
+| `cover` | A picture for its face; else the deck's own `cover`, else its first drawing |
 | `start` | The slide it opens at, from 1 |
 
 ## A stage [#stage]

@@ -1,7 +1,7 @@
 /** Decks and folders of pages, each closed as a pile of cards that opens over the whole window in
  *  mndmap's player (a `stack` block). A folder is shown first as its pages, then each page as its sections. */
 import { useEffect, useState } from 'react'
-import { gather, Problems, read, readPage, Stack as Pile } from 'mndmap'
+import { gather, placed, Problems, read, readPage, Stack as Pile } from 'mndmap'
 import 'mndmap/style.css'
 import { page_items } from './Stage'
 
@@ -32,8 +32,9 @@ async function load({ deck, pages, title, text }) {
     const answer = await fetch(url)
     if (!answer.ok) throw new Error(`${deck}: not found`)
     const said = await answer.text()
-    if (!deck.endsWith('.md')) return { deck: read(said), unit: 'slides' }
-    return { deck: readPage(said, await gather(said, new URL(url, window.location.href).href)), unit: 'slides' }
+    const base = new URL(url, window.location.href).href
+    const told = deck.endsWith('.md') ? readPage(said, await gather(said, base)) : read(said)
+    return { deck: placed(told, base, BASE), unit: 'slides' }
   }
   const held = page_items(pages)
   if (!held.length) throw new Error(`${pages}: no pages there`)

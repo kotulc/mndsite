@@ -276,9 +276,7 @@ html[data-chrome-footer="background"] footer {
 /* The ribbon under the navbar (`display.ribbon`). What sticks below the navbar sticks below both: the
    navbar's height is raised for the page and kept as it was inside the navbar */
 html:has(.site-ribbon) { --site-ribbon-height: 2.5rem; --nextra-navbar-height: calc(4rem + var(--site-ribbon-height)); }
-html:has(.site-ribbon):has(.published-feed) { --nextra-navbar-height: calc(3.25rem + var(--site-ribbon-height)); }
 html:has(.site-ribbon) .nextra-nav-container { --nextra-navbar-height: 4rem; }
-html:has(.site-ribbon):has(.published-feed) .nextra-nav-container { --nextra-navbar-height: 3.25rem; }
 .site-ribbon { box-sizing: border-box; height: var(--site-ribbon-height); position: sticky; top: calc(var(--nextra-navbar-height) - var(--site-ribbon-height)); z-index: 19; border-bottom: 1px solid var(--mnd-line); background: var(--mnd-ground); }
 .site-ribbon-row { position: relative; display: flex; gap: .25rem; max-width: 90rem; height: 100%; margin: 0 auto; padding-inline: 1rem; overflow-x: auto; scrollbar-width: none; }
 /* Centred by margins, not `justify-content`, which would put a scrolling row's start out of reach */
@@ -362,12 +360,15 @@ body:has(.site-app) .site-ribbon-row { max-width: none; }
 .site-app-words { max-width: 48rem; margin: 0 auto; padding: 2rem var(--content-gutter); }
 body:has(.site-app) footer { display: none; }
 /* An app fills the window, so its navbar does too: the mark and icons stand at the app's edges.
-   The search keeps the width it has in the page container. */
+   The search is centred between them, over an app with no page column to line up with. */
 body:has(.site-app) .nextra-nav-container nav { max-width: none; }
 /* Its icons end at the app's edge, in the columns of the ribbon's tools under them */
 body:has(.site-app) .navbar-icons { justify-content: flex-end; }
 body:has(.site-app) .navbar-icons > .mnd-tool, .site-app-tools > button { box-sizing: border-box; flex: none; width: 2.25rem; }
-body:has(.site-app) .nextra-nav-container nav > .nextra-search { max-width: 45rem; margin-inline-end: auto; }
+@media (min-width: 768px) {
+  body:has(.site-app) .nextra-nav-container nav > :is(a:first-child, .navbar-icons) { flex: 1 1 0; min-width: max-content; }
+  body:has(.site-app) .nextra-nav-container nav > .nextra-search { flex: 0 1 45rem; margin-inline: 0; }
+}
 .site-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 
@@ -558,10 +559,6 @@ body:has(.support-banner) {
 .view-switch a::before { content: ""; position: absolute; inset: -8px 0; }
 .view-switch [aria-current] { background: var(--site-gray-100); color: var(--site-gray-900); }
 .search-source { font-size: .8rem !important; color: var(--site-gray-500) !important; }
-
-html:has(.published-feed) {
-  --nextra-navbar-height: 3.25rem;
-}
 
 @media (width < 768px) {
   html:has(.navbar-search-on-results), html:has(.site-ribbon) .nextra-nav-container:has(.navbar-search-on-results) {

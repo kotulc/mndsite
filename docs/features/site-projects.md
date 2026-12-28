@@ -80,7 +80,7 @@ site only wraps its `Player` in a component that loads a deck from the content's
  * are its slides. Sized by `site-deck`; its Present button opens it over the whole window.
  */
 import { useEffect, useState } from 'react'
-import { Player, Problems, read, readPage } from 'mndmap'
+import { placed, Player, Problems, read, readPage } from 'mndmap'
 import 'mndmap/style.css'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
@@ -93,7 +93,8 @@ export default function Deck({ src, start }) {
   useEffect(() => {
     fetch(BASE + src).then(r => r.text()).then(text => {
       try {
-        setShown({ deck: src.endsWith('.md') ? readPage(text) : read(text) })
+        const deck = src.endsWith('.md') ? readPage(text) : read(text)
+        setShown({ deck: placed(deck, new URL(BASE + src, window.location.href).href, BASE) })
       } catch (e) {
         setShown({ problems: e.problems ?? [e.message] })
       }
