@@ -21,7 +21,7 @@ export default function AppFrame({ src, title }) {
     const query = new URLSearchParams(window.location.search)
     query.set('theme', theme)
     // The ribbon draws the app's bar where it has room, so the app opens without its own
-    if (document.querySelector('.site-ribbon') && window.matchMedia(ROOM).matches) query.set('bar', 'host')
+    if (siteConfig.display.ribbon.length && window.matchMedia(ROOM).matches) query.set('bar', 'host')
     setAddress(`${BASE}${src.replace(/\/$/, '/index.html')}?${query}${window.location.hash}`)
   }, [src])
 

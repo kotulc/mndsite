@@ -10,7 +10,7 @@ import SiteIcon from './components/SiteIcon'
 import GitHubLink from './components/GitHubLink'
 import FeedLink, { FeedSubscription } from './components/FeedLink'
 import ThemeToggle from './components/ThemeToggle'
-import { Navbar } from 'nextra-theme-docs'
+import { Navbar, useConfig } from 'nextra-theme-docs'
 import IconLink from './components/IconLink'
 import NavbarLink from './components/NavbarLink'
 import Ribbon, { ribbon_links } from './components/Ribbon'
@@ -129,6 +129,12 @@ function PageContentsWithoutTitle({ 'data-page-file': sourceFile }) {
 }
 
 
+function NavbarWithRibbon(props) {
+  const { frontMatter } = useConfig()
+  return <><Navbar {...props} /><Ribbon links={RIBBON} app={!!frontMatter?.app} /></>
+}
+
+
 export default {
   logoLink: siteConfig.landing_page || true,
   logo: (
@@ -142,7 +148,7 @@ export default {
   darkMode: false,   // the navbar toggle is ours; Nextra's sidebar copy is never used
   search: { component: NavbarSearch },
   navbar: {
-    ...(RIBBON.length && { component: props => <><Navbar {...props} /><Ribbon links={RIBBON} /></> }),
+    ...(siteConfig.display.ribbon.length && { component: NavbarWithRibbon }),
     extraContent: (
       <div className="navbar-icons">
         {siteConfig.display.navbar.map(item => {

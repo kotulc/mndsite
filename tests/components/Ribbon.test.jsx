@@ -5,6 +5,7 @@ import Ribbon, { ribbon_links } from '../../components/Ribbon'
 const wide = matches => { window.matchMedia = () => ({ matches, addEventListener() {}, removeEventListener() {} }) }
 beforeEach(() => wide(true))
 
+jest.mock('../../site.config', () => ({ display: { ribbon: [] } }), { virtual: true })
 jest.mock('next/router', () => ({ useRouter: jest.fn() }))
 
 
@@ -12,8 +13,15 @@ test('test_ribbon_pages_are_the_top_level_in_order', () => {
   const meta = { index: 'Home', projects: 'Projects', guide: { title: 'Guide' }, browse: { display: 'hidden' }, gone: 'Gone' }
   const pages = [{ url: '/' }, { url: '/guide', name: 'All' }, { url: '/projects/one', name: 'One' }, { url: '/browse' }]
   expect(ribbon_links('pages', meta, pages)).toEqual([
-    { name: 'Projects', href: '/projects/one/' }, { name: 'Guide', href: '/guide/' },
+    { name: 'Projects', href: '/projects/one/', under: '/projects/' }, { name: 'Guide', href: '/guide/', under: '/guide/' },
   ])
+})
+
+test('test_ribbon_without_links_is_for_an_app_alone', () => {
+  useRouter.mockReturnValue({ asPath: '/' })
+  expect(ribbon_links('app', { one: 'One' }, [{ url: '/one' }])).toEqual([])
+  expect(render(<Ribbon links={[]} />).container.querySelector('nav')).toBeNull()
+  expect(render(<Ribbon links={[]} app />).container.querySelector('nav')).not.toBeNull()
 })
 
 test('test_ribbon_keeps_listed_links', () => {
@@ -21,30 +29,17 @@ test('test_ribbon_keeps_listed_links', () => {
   expect(ribbon_links(links, {}, [])).toBe(links)
 })
 
-test('test_ribbon_marks_one_link_and_opens_sister_sites_here', () => {
-  const links = [{ name: 'Space', href: 'https://example.com/' }, { name: 'This', href: '/' }, { name: 'Blog', href: '/blog/' }]
+test('test_ribbon_marks_the_section_a_page_is_in', () => {
+  const links = [{ name: 'Home', href: '/' }, { name: 'Projects', href: '/projects/' }, { name: 'Blog', href: '/blog/' }]
   const current = asPath => {
     useRouter.mockReturnValue({ asPath })
     const { container } = render(<Ribbon links={links} />)
-    expect(container.querySelector('[target]')).toBeNull()
     return [...container.querySelectorAll('[aria-current]')].map(a => a.textContent)
   }
-  expect(current('/blog/first/')).toEqual(['Blog'])
-  expect(current('/guide/')).toEqual(['This'])
-})
-
-test('test_ribbon_is_steered_by_the_page', () => {
-  useRouter.mockReturnValue({ asPath: '/' })
-  const { container } = render(<Ribbon links={[{ name: 'Home', href: '/' }, { name: 'One', href: '/one/' }]} />)
-  act(() => { window.dispatchEvent(new CustomEvent('site:ribbon', { detail: { at: '/one/' } })) })
-  expect(container.querySelector('[aria-current]').textContent).toBe('One')
-
-  const picked = []
-  const hold = e => { picked.push(e.detail.href); e.preventDefault() }
-  window.addEventListener('site:ribbon-pick', hold)
-  expect(fireEvent.click(screen.getByText('One'))).toBe(false)
-  window.removeEventListener('site:ribbon-pick', hold)
-  expect(picked).toEqual(['/one/'])
+  expect(current('/')).toEqual(['Home'])
+  expect(current('/projects/one/')).toEqual(['Projects'])
+  expect(current('/blog/first/?q=a')).toEqual(['Blog'])
+  expect(current('/elsewhere/')).toEqual([])
 })
 
 test('test_ribbon_draws_the_bar_of_the_app_alone', () => {

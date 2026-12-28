@@ -243,7 +243,8 @@ addEventListener('message', e => {
 
 - Send `mnd:bar` again whenever something in it changes.
 - A tool's `icon` is one SVG path on a `grid` by `grid` square. It may be `pressed`, `disabled`, or start a `group`.
-- Under 1100px there is no room beside the links: `mnd:bar-taken` says so, and the app draws its own bar.
+- Under 1200px there is no room beside the links: `mnd:bar-taken` says so, and the app draws its own bar.
+- With `ribbon: app` there are no links. The ribbon shows on the app's page alone, at any width.
 
 ## Workspace [#workspace]
 

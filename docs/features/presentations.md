@@ -73,9 +73,8 @@ A list puts several side by side:
 
 ## A stage [#stage]
 
-A `stage` block shows projects or pages one at a time, large, to scan between by swiping, the arrows or the
-[ribbon](/configuration#display). Where the ribbon links to the same addresses, it marks the one on stage, and
-pressing another brings it there first.
+A `stage` block shows projects or pages one at a time, large, to scan between by swiping, the arrows or the dots.
+Pressing a neighbour brings it on stage; pressing the one on stage opens it.
 
 ````md
 ```stage

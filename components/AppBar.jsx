@@ -8,9 +8,10 @@
  *  | `mnd:rename` | the page | `{ title }` as typed |
  *  | `mnd:bar-taken` | the page | `{ taken }`: whether the ribbon has room for the bar, or the app draws its own | */
 import { useEffect, useState } from 'react'
+import siteConfig from '../site.config'
 
-// Narrower than this, the ribbon has no room for a bar beside its links
-export const ROOM = '(min-width: 1100px)'
+// Where the ribbon has room for an app's bar: any width when it has no links, else a wide window
+export const ROOM = siteConfig.display.ribbon === 'app' ? 'all' : '(min-width: 1200px)'
 
 const frame = () => document.querySelector('.site-app iframe')?.contentWindow
 export const tell = message => frame()?.postMessage(message, window.location.origin)

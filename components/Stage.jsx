@@ -1,12 +1,10 @@
 /** Projects or pages on a stage (a `stage` block): one large at a time, its neighbours at the sides,
- *  scanned by scrolling, swiping, the arrows or, where the ribbon links to them, the ribbon. The one on
- *  stage is marked there, and pressing another brings it here before it is opened. */
-import { useCallback, useEffect, useRef, useState } from 'react'
+ *  scanned by scrolling, swiping, the arrows or the dots. A neighbour pressed comes on stage first. */
+import { useRef, useState } from 'react'
 import siteMeta from '../public/site-meta.json'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 const at = url => /^\/(?!\/)/.test(url) ? BASE + url : url
-const same = (a, b) => a.replace(/\/+$/, '') === b.replace(/\/+$/, '')
 
 
 export function page_items(folder) {
@@ -22,31 +20,17 @@ export default function Stage({ items, pages }) {
   const row = useRef(null)
   const [on, setOn] = useState(0)
 
-  // Where each stands is read from the row itself, so a swipe, a key and a link all agree
-  const bring = useCallback(i => {
+  // Where each stands is read from the row itself, so a swipe, a key and a dot all agree
+  const bring = i => {
     const slide = row.current?.children[i]
     if (slide) row.current.scrollTo({ left: slide.offsetLeft - (row.current.clientWidth - slide.offsetWidth) / 2,
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  }, [])
+  }
   const scrolled = () => {
     const middle = row.current.scrollLeft + row.current.clientWidth / 2
     const far = [...row.current.children].map(s => Math.abs(s.offsetLeft + s.offsetWidth / 2 - middle))
     setOn(far.indexOf(Math.min(...far)))
   }
-
-  useEffect(() => {
-    if (shown[on]) window.dispatchEvent(new CustomEvent('site:ribbon', { detail: { at: shown[on].url } }))
-  }, [on])
-  useEffect(() => {
-    const pick = e => {
-      const i = shown.findIndex(s => same(s.url, e.detail.href))
-      if (i < 0 || i === on) return
-      e.preventDefault()
-      bring(i)
-    }
-    window.addEventListener('site:ribbon-pick', pick)
-    return () => window.removeEventListener('site:ribbon-pick', pick)
-  }, [on, bring])
 
   const keys = e => {
     const to = { ArrowRight: on + 1, ArrowLeft: on - 1, Home: 0, End: shown.length - 1 }[e.key]
@@ -74,6 +58,9 @@ export default function Stage({ items, pages }) {
           {text && <p>{text}</p>}
           <p><a className="site-stage-open" href={at(url)}>Open {title}</a>
             {links.map(l => <a key={l.url} href={at(l.url)}>{l.title}</a>)}</p>
+          <p className="site-stage-dots">{shown.map((s, i) => (
+            <button key={s.url} type="button" title={s.title} aria-label={`Show ${s.title}`} aria-current={i === on || undefined} onClick={() => bring(i)} />
+          ))}</p>
         </div>
         <button type="button" aria-label="The next one" disabled={on === shown.length - 1} onClick={() => bring(on + 1)}>→</button>
       </div>

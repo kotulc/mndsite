@@ -63,7 +63,7 @@ theme:
 | `icon_mono` | `false` | Recolor the icon to the theme's text color, or with `accent` to its accent; transparent areas stay cutouts |
 | `repo_url` | `none` | Repository link in the navbar |
 | `footer` | none | Footer text |
-| `credit` | `true` | A "Built with MndSite" link at the bottom of the footer; `false` removes it |
+| `credit` | `true` | A "Built with MndSite" link at the bottom of the footer; `false` removes it, and `{ title, url }` puts a link of yours in its place |
 | `support` | off | Support banner above the footer. [Support banner](#support-banner) |
 | `related_links` | `[]` | Site-wide links at the end of the sidebar's **Related Pages**. [Related links](#related-links) |
 
@@ -105,7 +105,7 @@ How feeds work: [Publishing and versions](/features/publishing#feed).
 | `display.header` | `[date, reading_time, facets]` | Items under the title, in order |
 | `display.toc` | `[description, sections, related]` | Right sidebar blocks to show |
 | `display.navbar` | `[browse, feed, github, theme]` | Navbar icons, left to right |
-| `display.ribbon` | `none` | Links to the main sections, in a row under the navbar: `pages`, or a list. [Display](#display) |
+| `display.ribbon` | `none` | Links to the main sections, in a row under the navbar: `pages`, `app`, or a list. [Display](#display) |
 | `reading_cards` | off | `{ max_depth: 2 or 3 }` folds every page; `false` turns cards off everywhere. [Reading cards](#reading-cards) |
 
 ### Theme [#theme-settings]
@@ -242,9 +242,9 @@ to hide it, or use `[]` to hide them all. `crumbs` is `true` or `false`.
 | `header` | `date`, `reading_time`, `facets` (all remaining facets), or a facet name to place it |
 | `toc` | `description`, `sections`, `related` |
 | `navbar` | `browse`, `feed`, `github`, `theme`, or a link: `{ title: Docs, url: /docs/, icon: docs }`. `icon` is `docs`, `app` or `home`; without it the link is text |
-| `ribbon` | A row of links under the navbar: `pages` for the content's top level, or a list of `{ title, url }`. Off by default |
+| `ribbon` | A row of links under the navbar: `pages` for the content's top level, `app` for an [app's bar](/features/site-projects#app-bar) alone, or a list of `{ title, url }` paths in this site. Off by default |
 
-- `ribbon` keeps the navbar to search and icons on a site with several main sections. It shows on every page, centred, and scrolls sideways where it does not fit. Its links open in the same tab, so it can lead to sister sites. A link to `/` is the current one wherever no other is. On an [app page](/features/site-projects#app) it carries the app's title and controls too.
+- `ribbon` keeps the navbar to search and icons on a site with several main sections. It shows on every page, centred, and scrolls sideways where it does not fit. It stays in the site: a link to another address fails the build. Link another site from the navbar, as an icon. On an [app page](/features/site-projects#app) it carries the app's title and controls too.
 - Below 1280px wide, the **Page contents** button beside the title opens the `toc` content inline.
 - The sidebar always runs Description, Page sections, Related Pages, Recent Posts; `toc` only chooses which appear. Empty blocks are left out.
 - **Related Pages** lists linked and `related` pages, then outside links and `related_links`. Up to three **Recent Posts** follow. Neither lists the page being read.

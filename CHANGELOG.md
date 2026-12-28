@@ -8,10 +8,11 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
-- A `stack` block shows a deck, or a folder of pages, as a closed pile of cards that opens over the whole window. A `stage` block shows projects or pages one large at a time, and the ribbon follows it. Both are fenced YAML in any page.
+- A `stack` block shows a deck, or a folder of pages, as a closed pile of cards that opens over the whole window. A `stage` block shows projects or pages one large at a time. Both are fenced YAML in any page.
 - An app on a `layout: app` page can hand its title and controls to the ribbon (`mnd:bar`), in place of a bar of its own.
 - A `display.navbar` link can be an icon: `docs`, `app` or `home`.
-- `display.ribbon` puts the site's main sections in a row under the navbar: `pages` for the content's top level, or a list of links.
+- `display.ribbon` puts the site's main sections in a row under the navbar: `pages` for the content's top level, or a list of links within the site.
+- `credit` takes a `{ title, url }` link, shown in the footer in place of "Built with MndSite".
 - `icon_mono: accent` paints the site's mark in the theme's accent.
 - On a `layout: app` page the navbar spans the window, in line with the app under it.
 - `layout: app` fills the window under the navbar with a web app the site serves (`app: /assets/app/`), in the reader's theme. The publish workflow's `prepare` runs a command before the build, to build such an app.

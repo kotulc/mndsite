@@ -234,11 +234,26 @@ function resolve_navbar_link(item, index, list = 'navbar') {
 
 
 function resolve_ribbon(raw) {
-  /** `display.ribbon`: `pages` for the content's top level, or the links to show; none by default. */
+  /** `display.ribbon`: `pages` for the content's top level, `app` for an app page's own bar alone, or the
+   *  links to show; none by default. */
   if (unset(raw) || raw === false) return []
-  if (raw === 'pages') return raw
-  if (!Array.isArray(raw)) throw new Error("mndsite.yaml: 'display.ribbon' must be 'pages', none, or a list of { title, url } links")
-  return raw.map((item, i) => resolve_navbar_link(item || {}, i, 'ribbon'))
+  if (raw === 'pages' || raw === 'app') return raw
+  if (!Array.isArray(raw)) throw new Error("mndsite.yaml: 'display.ribbon' must be 'pages', 'app', none, or a list of { title, url } links")
+  return raw.map((item, i) => {
+    const link = resolve_navbar_link(item || {}, i, 'ribbon')
+    if (!link.href.startsWith('/')) throw new Error(`mndsite.yaml: 'display.ribbon[${i}]' leaves the site: the ribbon holds its own sections, as paths starting with /`)
+    return link
+  })
+}
+
+
+function resolve_credit(raw) {
+  /** `credit`: MndSite's own link, none, or a link of the site's in its place. */
+  if (!raw || typeof raw !== 'object') return as_bool('credit', raw, DEFAULTS.credit)
+  const title = optional(raw.title)
+  const url = resolve_link_url(raw.url)
+  if (!title || !url || url.startsWith('/')) throw new Error("mndsite.yaml: 'credit' must be true, false, or a { title, url } link to an HTTP(S) address")
+  return { title, url }
 }
 
 
@@ -372,7 +387,7 @@ function load_config(yaml_path, { content, output } = {}) {
   cfg.feed = resolve_feed(raw.feed)
   cfg.search = resolve_search(raw.search)
   cfg.cards_view = as_bool('cards_view', raw.cards_view, DEFAULTS.cards_view)
-  cfg.credit = as_bool('credit', raw.credit, DEFAULTS.credit)
+  cfg.credit = resolve_credit(raw.credit)
   const readingCards = raw.reading_cards
   if (readingCards != null && readingCards !== false &&
     (typeof readingCards !== 'object' || ![2, 3].includes(readingCards.max_depth))) {

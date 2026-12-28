@@ -295,7 +295,7 @@ body:has(.site-app) .site-ribbon-row { max-width: none; }
 .site-app-title, .site-app-tools { display: flex; align-items: center; min-width: 0; color: var(--mnd-dim); font-size: .8125rem; white-space: nowrap; }
 .site-app-title { gap: .5rem; overflow: hidden; }
 .site-app-title > :is(b, label) { flex: 0 1 auto; min-width: 4ch; overflow: hidden; color: var(--mnd-ink); font-size: .875rem; font-weight: 600; text-overflow: ellipsis; }
-.site-app-title label { display: inline-grid; margin-left: -.5rem; border: 1px solid transparent; border-radius: var(--mnd-radius-sm, 4px); cursor: text; }
+.site-app-title label { display: inline-grid; margin-left: calc(-.5rem - 1px); border: 1px solid transparent; border-radius: var(--mnd-radius-sm, 4px); cursor: text; }
 .site-app-title label::after { content: attr(data-words); visibility: hidden; white-space: pre; }
 .site-app-title label > input, .site-app-title label::after { grid-area: 1 / 1; min-width: 0; padding: .2rem .5rem; overflow: hidden; }
 .site-app-title input { width: 100%; border: 0; outline: 0; background: none; color: inherit; font: inherit; text-overflow: ellipsis; }
@@ -304,14 +304,22 @@ body:has(.site-app) .site-ribbon-row { max-width: none; }
 .site-app-title > :is(button, span) { overflow: hidden; text-overflow: ellipsis; }
 .site-app-title > :is(button, span)::before { content: "/"; margin-right: .5rem; color: var(--mnd-line); }
 .site-app-title > button:hover { color: var(--mnd-accent); }
-.site-app-tools { justify-content: flex-end; gap: .125rem; font-variant-numeric: tabular-nums; }
+.site-app-tools { justify-content: flex-end; gap: .5rem; font-variant-numeric: tabular-nums; }
 .site-app-tools > span { margin-right: .375rem; }
-.site-app-tools > button { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--mnd-radius-sm, 4px); color: var(--mnd-dim); }
+.site-app-tools > button { position: relative; display: grid; place-items: center; height: 2rem; border-radius: var(--mnd-radius-sm, 4px); color: var(--mnd-dim); }
 .site-app-tools > button:hover:not(:disabled) { color: var(--mnd-ink); }
 .site-app-tools > button[aria-pressed="true"] { background: color-mix(in srgb, var(--mnd-accent) 18%, transparent); color: var(--mnd-accent); }
 .site-app-tools > button:disabled { opacity: .35; }
-.site-app-tools > [data-group] { margin-left: .75rem; }
+.site-app-tools > [data-group]::before { content: ""; position: absolute; inset: .5rem auto .5rem calc(-.25rem - .5px); width: 1px; background: var(--mnd-line); }
 :is(.site-app-title, .site-app-tools) button:focus-visible { outline: 2px solid var(--mnd-accent); outline-offset: -2px; }
+/* Without links, the title has all the room the tools leave; on a phone the readouts give theirs up */
+.site-ribbon-app:not(:has(.site-ribbon-row)) { grid-template-columns: minmax(0, 1fr) auto; }
+.site-ribbon-app:not(:has(.site-ribbon-row)) > span { display: none; }
+@media (max-width: 640px) {
+  .site-ribbon-app { gap: .5rem; padding-inline-end: 1rem; }
+  .site-app-tools { gap: 0; }
+  .site-app-title > small, .site-app-tools > span { display: none; }
+}
 @media print { .site-ribbon { display: none; } }
 
 /* A landing page (`layout: landing`): its own components, edge to edge. Clipped, not hidden, so
@@ -331,6 +339,11 @@ body:has(.site-app) .site-ribbon-row { max-width: none; }
 .site-stage-told p { margin: 0 0 .75rem; color: var(--mnd-dim); }
 .site-stage-told p a { display: inline-block; margin: 0 .5rem .5rem; color: var(--mnd-accent); }
 .site-stage-told p a.site-stage-open { display: inline-block; padding: .4rem 1rem; border: 1px solid var(--mnd-accent); border-radius: var(--mnd-radius-sm, 4px); font-weight: 600; }
+.site-stage-dots { display: flex; justify-content: center; }
+.site-stage-dots button { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; }
+.site-stage-dots button::before { content: ""; width: .5rem; height: .5rem; border-radius: 999px; background: var(--mnd-line); transition: width .2s, background .2s; }
+.site-stage-dots button:hover::before { background: var(--mnd-dim); }
+.site-stage-dots button[aria-current]::before { width: 1.25rem; background: var(--mnd-accent); }
 .site-stage-told > button { width: 2.5rem; height: 2.5rem; border: 1px solid var(--mnd-line); border-radius: 999px; }
 .site-stage-told > button:hover:not(:disabled) { border-color: var(--mnd-accent); color: var(--mnd-accent); }
 .site-stage-told > button:disabled { opacity: .3; }
@@ -351,6 +364,9 @@ body:has(.site-app) footer { display: none; }
 /* An app fills the window, so its navbar does too: the mark and icons stand at the app's edges.
    The search keeps the width it has in the page container. */
 body:has(.site-app) .nextra-nav-container nav { max-width: none; }
+/* Its icons end at the app's edge, in the columns of the ribbon's tools under them */
+body:has(.site-app) .navbar-icons { justify-content: flex-end; }
+body:has(.site-app) .navbar-icons > .mnd-tool, .site-app-tools > button { box-sizing: border-box; flex: none; width: 2.25rem; }
 body:has(.site-app) .nextra-nav-container nav > .nextra-search { max-width: 45rem; margin-inline-end: auto; }
 .site-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
