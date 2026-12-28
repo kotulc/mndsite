@@ -8,6 +8,27 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- **Removed:** the cards view of the whole site, its **List | Cards** switch and `cards_view`. Browse Pages opens the page list; `cards.json` is replaced by the much smaller `stacks.json`. A leftover `cards_view` setting is ignored.
+- Typing in the search box answers under it, on any page, in place of jumping to Pages: matching tags, then the best pages. Arrows, Enter and Esc work through it.
+- Tags are chosen in the search box (`#` lists them all) or from a row of chips with counts, on Pages and the Feed, in place of the "All labels" menu. Several combine. Addresses take `tag` more than once, and `facet:value` for other facets; older `?facet=&tag=` links still work.
+- Pages lists pages by folder in the sidebar's order, and search results best first. Words typed apart now match.
+- `site-meta.json` lists pages in the sidebar's order, and so do `stage` and `stack` blocks of a folder.
+- Tags are square and tinted with the theme's accent, stronger the more pages use them.
+- The search box is the same on the Feed as on every page, and searches the whole site. The Feed itself is filtered by tag and media.
+- A `stage` item takes `open` (its app), `learn` (a page about it) and `docs` (its own docs), shown as buttons.
+- A `stack` with one deck spans the text column.
+- Each page's slide in a `stack` of a folder links to the page.
+- Search text and excerpts leave out table rules and keep punctuation after code.
+- On a phone the navbar's icons no longer run into the site's name.
+- A `stack` block shows a deck, or a folder of pages, as a closed pile of cards that opens over the whole window. A `stage` block shows projects or pages one large at a time. Both are fenced YAML in any page.
+- An app on a `layout: app` page can hand its title and controls to the ribbon (`mnd:bar`), in place of a bar of its own.
+- A `display.navbar` link can be an icon: `docs`, `app` or `home`.
+- `display.ribbon` puts the site's main sections in a row under the navbar: `pages` for the content's top level, or a list of links within the site.
+- A deck opens on a cover: its title, its line, and its `cover` image or first drawing.
+- The navbar is one height on every page; it was shorter on the feed. On an app page its search is centred in the window.
+- `credit` takes a `{ title, url }` link, shown in the footer in place of "Built with MndSite".
+- `icon_mono: accent` paints the site's mark in the theme's accent.
+- On a `layout: app` page the navbar spans the window, in line with the app under it.
 - `layout: app` fills the window under the navbar with a web app the site serves (`app: /assets/app/`), in the reader's theme. The publish workflow's `prepare` runs a command before the build, to build such an app.
 - A landing page can be written in Markdown: `sections: home/Landing` hands each `##` section to the site's own component, with the settings in its fenced `section` block. `parts` lists more files whose sections follow; a `_parts/` folder holds them and is not published as pages.
 - `theme.tokens` sets the suite's colours and corner radii, for every theme or one of them.

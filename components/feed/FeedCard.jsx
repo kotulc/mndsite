@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import Link from 'next/link'
-import { label_colour } from '../colormap'
+import { chip_look } from '../colormap'
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -59,11 +59,11 @@ function reveal_as_it_resizes(element, header, bounds = () => element.getBoundin
 }
 
 export function FacetChip({ facet: { name, label, hue, value } }) {
-  // A label the site's colormap names is outlined in its rule's colour
-  const colour = label_colour(name, value)
-  return <span className={`mnd-feed-facet${colour ? ' chip-mapped' : ''}`} title={`${label}: ${value}`}
-    data-status={name === 'status' ? value.toLowerCase() : undefined}
-    style={colour ? { '--chip-map': colour } : hue === undefined ? undefined : { '--facet-hue': hue }}>{value}</span>
+  // Coloured as the same label is everywhere on the site; one no page has, a draft's status, as its facet
+  const look = chip_look(name, value)
+  return <span className={`mnd-feed-facet${look.className}`} title={`${label}: ${value}`}
+    data-status={name === 'status' && !look.style ? value.toLowerCase() : undefined}
+    style={look.style ?? (hue === undefined ? undefined : { '--facet-hue': hue })}>{value}</span>
 }
 
 export function FeedCard({ title, meta, tags, badge, excerpt, searchExcerpt, preview = searchExcerpt, href, open, focusOnOpen, toggle, children }) {

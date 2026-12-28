@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import TagList from '../../components/TagList'
 
+jest.mock('../../public/site-meta.json', () => ({ browse: '/browse', pages: [{ url: '/a', facets: { tags: ['guide', 'cli'] } }, { url: '/b', facets: { tags: ['guide'] } }] }))
 jest.mock('../../site.config', () => ({
   frontmatter: { facets: {
     categories: { key: ['categories'], label: 'Topic' },
@@ -53,4 +54,11 @@ test('test_tag_list_returns_null_when_empty', () => {
 test('article label links to the canonical Browse filter', () => {
   render(<TagList tags={[{ term: 'STATIC-site', group: 'tags' }]} />)
   expect(screen.getByRole('link').getAttribute('href')).toMatch(/^\/(?:browse\/?)?\?tag=static\+site$/)
+})
+
+test('a label is tinted by how many pages have it', () => {
+  render(<TagList tags={[{ term: 'guide', group: 'tags' }, { term: 'cli', group: 'tags' }, { term: 'nowhere', group: 'tags' }]} />)
+  const tint = text => parseInt(screen.getByText(text).style.getPropertyValue('--chip-tint'))
+  expect(tint('guide')).toBeGreaterThan(tint('cli'))
+  expect(screen.getByText('nowhere')).not.toHaveClass('chip-tint')
 })

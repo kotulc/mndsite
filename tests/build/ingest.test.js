@@ -241,3 +241,24 @@ describe('norm_path', () => {
     expect(norm_path('/')).toBe('')
   })
 })
+
+
+test('test_pages_follow_the_sidebar_and_stacks_hold_their_sections', async () => {
+  /** The page index is in nav order, folders in place; stacks.json has each page's sections. */
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mndsite-order-'))
+  const content = path.join(root, 'content')
+  fs.mkdirSync(path.join(content, 'guides'), { recursive: true })
+  const write = (file, text) => fs.writeFileSync(path.join(content, file), text)
+  write('about.md', '# About\n\n## Rules [#rules]\n\n| a | b |\n|---|---|\n\nOne `rule`, kept.\n\n### Inner\n\nDeep.\n')
+  write('zebra.md', '# Zebra\n\n<div>\n\n## Fit\n\n</div>\n\nTogether.\n')
+  write('guides/index.md', '# Guides\n')
+  write('guides/b.md', '# B\n')
+  write('guides/a.md', '# A\n')
+  const config = { ...load_config(ROOT_CFG), nav_order: { '': ['zebra', 'guides'], guides: ['b'] }, content, root: path.join(root, 'out'), feed: null, rss: false, landing_page: '' }
+  await ingest.run(config)
+  const read = file => JSON.parse(fs.readFileSync(path.join(root, 'out/public', file), 'utf8'))
+  expect(read('site-meta.json').pages.map(p => p.url)).toEqual(['/zebra', '/guides', '/guides/b', '/guides/a', '/about'])
+  expect(read('stacks.json')['/about']).toEqual([{ title: 'Rules', text: 'One rule, kept.' }])
+  expect(read('stacks.json')['/zebra']).toEqual([{ title: 'Fit', text: 'Together.' }])
+  fs.rmSync(root, { recursive: true, force: true })
+})

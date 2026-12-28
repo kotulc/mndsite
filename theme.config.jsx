@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import Breadcrumbs from './components/Breadcrumbs'
-import CardsView from './components/CardsView'
 import PageHeader from './components/PageHeader'
 import TagList from './components/TagList'
 import PageContents, { TocExtra, TocHeading, TocTitle } from './components/PageContents'
@@ -10,7 +9,10 @@ import SiteIcon from './components/SiteIcon'
 import GitHubLink from './components/GitHubLink'
 import FeedLink, { FeedSubscription } from './components/FeedLink'
 import ThemeToggle from './components/ThemeToggle'
+import { Navbar, useConfig } from 'nextra-theme-docs'
+import IconLink from './components/IconLink'
 import NavbarLink from './components/NavbarLink'
+import Ribbon, { ribbon_links } from './components/Ribbon'
 import NavbarSearch from './components/SiteSearch'
 import { group_chips, header_field_keys } from './components/facets'
 import { PageHeading } from './components/PageChrome'
@@ -18,6 +20,7 @@ import { useSection } from './components/SectionContext'
 import siteConfig from './site.config'
 import { token_css } from './scripts/theme'
 import siteMeta from './public/site-meta.json'
+import topLevel from './pages/_meta.json'
 
 
 function strip_trailing_slash(path) {
@@ -79,11 +82,9 @@ function chip_rules(groups) {
 }
 
 
+const RIBBON = ribbon_links(siteConfig.display.ribbon, topLevel, siteMeta.pages || [])
+
 const TOC_HAS_SECTIONS = siteConfig.display.toc.includes('sections')
-
-// Browse Pages opens the cards view when it is on, else the Browse page
-const BrowseLink = siteConfig.cards_view ? CardsView : Link
-
 
 const THEME_CSS = [
   token_css(siteConfig.theme.tokens),
@@ -123,6 +124,12 @@ function PageContentsWithoutTitle({ 'data-page-file': sourceFile }) {
 }
 
 
+function NavbarWithRibbon(props) {
+  const { frontMatter } = useConfig()
+  return <><Navbar {...props} /><Ribbon links={RIBBON} app={!!frontMatter?.app} /></>
+}
+
+
 export default {
   logoLink: siteConfig.landing_page || true,
   logo: (
@@ -136,19 +143,21 @@ export default {
   darkMode: false,   // the navbar toggle is ours; Nextra's sidebar copy is never used
   search: { component: NavbarSearch },
   navbar: {
+    ...(siteConfig.display.ribbon.length && { component: NavbarWithRibbon }),
     extraContent: (
       <div className="navbar-icons">
         {siteConfig.display.navbar.map(item => {
+          if (item.icon) return <IconLink key={item.href} {...item} />
           if (item.href) return <NavbarLink key={item.href} {...item} />
           if (item === 'browse') return (
-            <BrowseLink key={item} href={siteMeta.browse} className="mnd-tool icon-link browse-link" aria-label="Browse pages" title="Browse pages">
+            <Link key={item} href={siteMeta.browse} className="mnd-tool icon-link browse-link" aria-label="Browse pages" title="Browse pages">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7" rx="1.25" />
                 <rect x="14" y="3" width="7" height="7" rx="1.25" />
                 <rect x="3" y="14" width="7" height="7" rx="1.25" />
                 <rect x="14" y="14" width="7" height="7" rx="1.25" />
               </svg>
-            </BrowseLink>
+            </Link>
           )
           if (item === 'theme') return <ThemeToggle key={item} />
           if (item === 'feed') return <FeedLink key={item} />

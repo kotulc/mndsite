@@ -76,7 +76,7 @@ describe('landing pages written in Markdown', () => {
     expect(pages.map(p => p.url)).toEqual(['/'])
     expect(pages[0].sections.map(s => s.name)).toEqual(['One', 'Two'])
     expect(read('public/search-index.json')).not.toContain('gallery')
-    expect(read('public/cards.json')).not.toContain('loose')
+    expect(JSON.parse(read('public/stacks.json'))['/'].map(s => s.title)).toEqual(['One', 'Two'])
   })
 
   test('test_landing_problems_name_their_place', async () => {

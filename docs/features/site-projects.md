@@ -80,7 +80,7 @@ site only wraps its `Player` in a component that loads a deck from the content's
  * are its slides. Sized by `site-deck`; its Present button opens it over the whole window.
  */
 import { useEffect, useState } from 'react'
-import { Player, Problems, read, readPage } from 'mndmap'
+import { gather, placed, Player, Problems, read, readPage } from 'mndmap'
 import 'mndmap/style.css'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
@@ -91,9 +91,11 @@ export default function Deck({ src, start }) {
 
   // Load and read the deck in the browser; a bad deck shows its problems instead
   useEffect(() => {
-    fetch(BASE + src).then(r => r.text()).then(text => {
+    fetch(BASE + src).then(r => r.text()).then(async text => {
       try {
-        setShown({ deck: src.endsWith('.md') ? readPage(text) : read(text) })
+        const base = new URL(BASE + src, window.location.href).href
+        const deck = src.endsWith('.md') ? readPage(text, await gather(text, base)) : read(text)
+        setShown({ deck: placed(deck, base, BASE) })
       } catch (e) {
         setShown({ problems: e.problems ?? [e.message] })
       }
@@ -220,6 +222,31 @@ addEventListener('message', e => {
   if (e.origin === location.origin && e.data?.type === 'mnd:theme') wear(e.data.theme)
 })
 ```
+
+### The app's bar in the ribbon [#app-bar]
+
+On a site with a [ribbon](/configuration#display), an app can hand over its title and controls, so the page
+has one row of them and not two. The app opens with `?bar=host` in its address, leaves out its own bar, and
+says what is in it:
+
+```js
+parent.postMessage({ type: 'mnd:bar', title: 'My deck', rename: true, tools: [
+  { id: 'place', label: '2 / 7' },                              // no icon: words
+  { id: 'save', label: 'Save', icon: 'M8 2v8M2 11v3h12v-3', grid: 16 },
+] }, location.origin)
+
+addEventListener('message', e => {
+  if (e.origin !== location.origin) return
+  if (e.data.type === 'mnd:press') press(e.data.id)
+  if (e.data.type === 'mnd:rename') rename(e.data.title)
+  if (e.data.type === 'mnd:bar-taken') show_own_bar(!e.data.taken)
+})
+```
+
+- Send `mnd:bar` again whenever something in it changes.
+- A tool's `icon` is one SVG path on a `grid` by `grid` square. It may be `pressed`, `disabled`, or start a `group`.
+- Under 1200px there is no room beside the links: `mnd:bar-taken` says so, and the app draws its own bar.
+- With `ribbon: app` there are no links. The ribbon shows on the app's page alone, at any width.
 
 ## Workspace [#workspace]
 

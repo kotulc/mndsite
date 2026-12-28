@@ -81,9 +81,33 @@ describe('load_config — default tokens', () => {
   })
 
   test('test_set_values_survive_resolution', () => {
+    expect(load_config(write_yaml('title: t\ncredit: { title: Mine, url: "https://example.com/" }')).credit)
+      .toEqual({ title: 'Mine', url: 'https://example.com/' })
+    expect(() => load_config(write_yaml('title: t\ncredit: { title: Mine }'))).toThrow("'credit'")
     const cfg = load_config(write_yaml('title: t\nfooter: Made here\n'))
     expect(cfg.footer).toBe('Made here')
   })
+})
+
+test('test_ribbon_is_off_the_top_level_or_a_list_of_links', () => {
+  const ribbon = text => load_config(write_yaml(`title: T\n${text}`)).display.ribbon
+  expect(ribbon('')).toEqual([])
+  expect(ribbon('display: { ribbon: none }')).toEqual([])
+  expect(ribbon('display: { ribbon: pages }')).toBe('pages')
+  expect(ribbon('display: { ribbon: app }')).toBe('app')
+  expect(ribbon('display: { ribbon: [{ title: Blog, url: /blog/ }] }')).toEqual([{ name: 'Blog', href: '/blog/' }])
+  const icon = name => load_config(write_yaml(`title: T\ndisplay: { navbar: [{ title: Docs, url: /docs/, icon: ${name} }] }`)).display.navbar
+  expect(icon('docs')).toEqual([{ name: 'Docs', href: '/docs/', icon: 'docs' }])
+  expect(() => icon('rocket')).toThrow('display.navbar[0].icon')
+  expect(() => ribbon('display: { ribbon: [{ title: Out, url: "https://example.com/" }] }')).toThrow('leaves the site')
+  expect(() => ribbon('display: { ribbon: yes please }')).toThrow('display.ribbon')
+  expect(() => ribbon('display: { ribbon: [{ title: Blog }] }')).toThrow('display.ribbon[0]')
+})
+
+test('paints the site icon in the text colour or the accent, and rejects anything else', () => {
+  expect(load_config(write_yaml('title: t\nicon_mono: true')).icon_mono).toBe(true)
+  expect(load_config(write_yaml('title: t\nicon_mono: accent')).icon_mono).toBe('accent')
+  expect(() => load_config(write_yaml('title: t\nicon_mono: red'))).toThrow(/icon_mono/)
 })
 
 test('normalizes the configured landing route and rejects off-site destinations', () => {

@@ -42,7 +42,6 @@ const DEFAULTS = {
   repo_url:       'none',
   rss:            false,
   landing_page:   'none',
-  cards_view:     true,
   footer:         'default',
   credit:         true,
   theme:          { default: DEFAULT_THEME, color: 'default', typeset: 'sans', navbar: 'none', footer: 'none' },
@@ -214,14 +213,46 @@ function resolve_related_links(raw) {
 }
 
 
-function resolve_navbar_link(item, index) {
-  /** A `display.navbar` text link: `{ title, url }` becomes `{ name, href }`. */
+// The icons a navbar link may be drawn as (components/IconLink.jsx)
+const LINK_ICONS = ['docs', 'app', 'home']
+
+
+function resolve_navbar_link(item, index, list = 'navbar') {
+  /** A link of `display.navbar` or `display.ribbon`: `{ title, url }` becomes `{ name, href }`. In the
+   *  navbar it may be an `icon`, its title the tooltip. */
   const name = typeof item.title === 'string' ? item.title.trim() : ''
   const href = resolve_link_url(item.url)
   if (!name || !href) {
-    throw new Error(`mndsite.yaml: 'display.navbar[${index}]' link requires a title and an HTTP(S) URL or site-relative path starting with /`)
+    throw new Error(`mndsite.yaml: 'display.${list}[${index}]' link requires a title and an HTTP(S) URL or site-relative path starting with /`)
   }
-  return { name, href }
+  if (item.icon != null && (list !== 'navbar' || !LINK_ICONS.includes(item.icon))) {
+    throw new Error(`mndsite.yaml: 'display.${list}[${index}].icon' must be one of ${LINK_ICONS.join(', ')}, in the navbar`)
+  }
+  return { name, href, ...(item.icon && { icon: item.icon }) }
+}
+
+
+function resolve_ribbon(raw) {
+  /** `display.ribbon`: `pages` for the content's top level, `app` for an app page's own bar alone, or the
+   *  links to show; none by default. */
+  if (unset(raw) || raw === false) return []
+  if (raw === 'pages' || raw === 'app') return raw
+  if (!Array.isArray(raw)) throw new Error("mndsite.yaml: 'display.ribbon' must be 'pages', 'app', none, or a list of { title, url } links")
+  return raw.map((item, i) => {
+    const link = resolve_navbar_link(item || {}, i, 'ribbon')
+    if (!link.href.startsWith('/')) throw new Error(`mndsite.yaml: 'display.ribbon[${i}]' leaves the site: the ribbon holds its own sections, as paths starting with /`)
+    return link
+  })
+}
+
+
+function resolve_credit(raw) {
+  /** `credit`: MndSite's own link, none, or a link of the site's in its place. */
+  if (!raw || typeof raw !== 'object') return as_bool('credit', raw, DEFAULTS.credit)
+  const title = optional(raw.title)
+  const url = resolve_link_url(raw.url)
+  if (!title || !url || url.startsWith('/')) throw new Error("mndsite.yaml: 'credit' must be true, false, or a { title, url } link to an HTTP(S) address")
+  return { title, url }
 }
 
 
@@ -268,16 +299,18 @@ function header_field_keys(facets) {
 function resolve_display(raw, facets) {
   const raw_display = { ...raw }
   for (const list of Object.keys(raw_display)) {
-    if (list === 'crumbs') continue
+    if (list === 'crumbs' || list === 'ribbon') continue
     if (!DISPLAY_ELEMENTS[list]) {
       throw new Error(
-        `mndsite.yaml: unknown display list '${list}' — use ${Object.keys(DISPLAY_ELEMENTS).join(', ')}`
+        `mndsite.yaml: unknown display list '${list}' — use ${[...Object.keys(DISPLAY_ELEMENTS), 'ribbon', 'crumbs'].join(', ')}`
       )
     }
   }
 
   const cfg = { ...DEFAULTS.display, ...raw_display }
   cfg.crumbs = as_bool('display.crumbs', raw_display.crumbs, DEFAULTS.display.crumbs)
+
+  cfg.ribbon = resolve_ribbon(raw_display.ribbon)
 
   const field_keys = header_field_keys(facets)
 
@@ -344,15 +377,15 @@ function load_config(yaml_path, { content, output } = {}) {
   }
   const icon = optional(cfg.icon)
   cfg.icon = icon ? '/' + icon.replace(/^\/+/, '') : ''
-  cfg.icon_mono = as_bool('icon_mono', raw.icon_mono, DEFAULTS.icon_mono)
+  cfg.icon_mono = raw.icon_mono === 'accent' ? 'accent'
+    : as_bool('icon_mono', raw.icon_mono, DEFAULTS.icon_mono)
   cfg.landing_page = resolve_landing_page(cfg.landing_page)
   cfg.rss = resolve_rss(raw.rss)
   cfg.support = resolve_support(raw.support)
   cfg.related_links = resolve_related_links(raw.related_links)
   cfg.feed = resolve_feed(raw.feed)
   cfg.search = resolve_search(raw.search)
-  cfg.cards_view = as_bool('cards_view', raw.cards_view, DEFAULTS.cards_view)
-  cfg.credit = as_bool('credit', raw.credit, DEFAULTS.credit)
+  cfg.credit = resolve_credit(raw.credit)
   const readingCards = raw.reading_cards
   if (readingCards != null && readingCards !== false &&
     (typeof readingCards !== 'object' || ![2, 3].includes(readingCards.max_depth))) {
@@ -383,7 +416,7 @@ function load_config(yaml_path, { content, output } = {}) {
 function write_site_config(config, dest_dir) {
   const dir  = dest_dir || path.join(__dirname, '..')
   const keys = [
-    'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'search', 'landing_page', 'cards_view', 'rss',
+    'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'search', 'landing_page', 'rss',
     'description', 'footer', 'credit',
     'support',
     'theme', 'colormap', 'nav_order', 'frontmatter',

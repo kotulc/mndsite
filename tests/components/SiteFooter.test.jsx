@@ -26,6 +26,13 @@ test.each([[true, 1], [false, 0]])('test_site_footer_credit_%s', (credit, count)
   expect(screen.queryAllByRole('link', { name: 'Built with MndSite' })).toHaveLength(count)
 })
 
+test('a site can credit another in its place', () => {
+  siteConfig.credit = { title: 'Powered by Example', url: 'https://example.com/' }
+  render(<SiteFooter />)
+  expect(screen.getByRole('link', { name: 'Powered by Example' })).toHaveAttribute('href', 'https://example.com/')
+  expect(screen.queryByRole('link', { name: 'Built with MndSite' })).toBeNull()
+})
+
 test('test_site_footer_custom_text', () => {
   /** A configured footer string is shown. */
   siteConfig.footer = 'Custom credits'

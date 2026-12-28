@@ -1,7 +1,7 @@
 # MndSite
 
 **Static sites from a folder of Markdown.** MndSite turns Markdown or MDX into a website with
-navigation, search, a cards view of the whole site, slide decks, and optional feeds. The output
+navigation, search, slide decks, and optional feeds. The output
 is plain static files for any host.
 
 MndSite is the publisher of the mnd suite, alongside [mndmap](https://github.com/kotulc/mndmap)
@@ -28,8 +28,7 @@ Push to `main` and the workflow from `init` publishes to GitHub Pages.
 | Feature | In short |
 |---|---|
 | Navigation | Sidebar, breadcrumbs and page sections, all from the folder tree |
-| Pages and search | Search with label filters and shareable URLs; optionally across every MndSite site |
-| Cards view | The whole site as cards, from folders down to sections |
+| Pages and search | Search from any page, filters by tag, shareable URLs; optionally across every MndSite site |
 | Reading cards | Long articles folded into the sections you choose |
 | Presentations | mndmap decks played inside a page |
 | Feed | Dated posts, RSS, JSON Feed, and an OPML blogroll |

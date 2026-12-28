@@ -35,10 +35,6 @@ export function pageSearchText(entry) {
   return typeof entry === 'string' ? entry : entry?.text || ''
 }
 
-export function matchesPageSearch(entry, phrase) {
-  return phrase.test(pageSearchText(entry)) || !!entry?.cards?.some(card => phrase.test(card.text))
-}
-
 export function sectionSearchLabel(card) {
   return [...(card.parents || []), card.title].join(' › ')
 }

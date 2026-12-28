@@ -6,6 +6,9 @@ import Link from 'next/link'
 import SiteIcon from './SiteIcon'
 import siteConfig from '../site.config'
 
+const MNDSITE = { title: 'Built with MndSite', url: 'https://github.com/kotulc/mndsite' }
+
+
 export function SiteFooterLayout() {
   return (
     <>
@@ -26,6 +29,7 @@ export function SiteFooterLayout() {
 
 
 export default function SiteFooter() {
+  const credit = siteConfig.credit === true ? MNDSITE : siteConfig.credit
   const build_time = process.env.NEXT_PUBLIC_BUILD_TIME
   const formatted = build_time
     ? new Date(build_time).toLocaleString('en-US', {
@@ -40,9 +44,9 @@ export default function SiteFooter() {
       {formatted && (
         <time className="site-footer-updated" dateTime={build_time}>Updated {formatted}</time>
       )}
-      {siteConfig.credit && (
-        <a className="site-footer-credit" href="https://github.com/kotulc/mndsite"
-          target="_blank" rel="noopener noreferrer">Built with MndSite</a>
+      {credit && (
+        <a className="site-footer-credit" href={credit.url}
+          target="_blank" rel="noopener noreferrer">{credit.title}</a>
       )}
     </div>
   )

@@ -32,11 +32,11 @@ Built-in components live under `components/` and use settings from `mndsite.yaml
 | `Breadcrumbs` | `Breadcrumbs.jsx` | Above page title — `display.crumbs` |
 | `PageHeader` | `PageHeader.jsx` | Under title — date and reading time from `display.header` |
 | `Browse` | `Browse.jsx` | Pages listing for published pages linked from the navbar and article labels |
-| `CardsView` | `CardsView.jsx`, `cards/` | Navbar — `browse` opens the site as cards when `cards_view` is on |
 | `TagList` | `TagList.jsx` | Under `PageHeader` — facet chips from `display.header` |
 | `PageContents` | `PageContents.jsx` | Desktop sidebar and inline panel (`display.toc`) |
 | `ReadingArticle` | `ReadingArticle.jsx` | Optional section cards with deep links |
-| `SiteSearch` | `SiteSearch.jsx` | Navbar search for Pages or the current Feed |
+| `SiteSearch` | `SiteSearch.jsx`, `SearchPanel.jsx` | Navbar search, the same on every page: words and tags, answered under the box |
+| `LabelRow` | `LabelRow.jsx` | Pages listing and Feed: tags to filter by, with counts |
 | `PublishedFeed` | `feed/` | Selected dated posts as cards |
 | `Chip` | `Chip.jsx` | Used by `TagList` — class `chip-{facetName}` |
 | `SiteFooter` | `SiteFooter.jsx` | Site-wide footer |
@@ -64,14 +64,6 @@ The first section opens by default. **[Continue reading]** marks the next card i
 reading order, and fragment links open the target card and its parent. Sections a page
 leaves out of its `reading_cards` list read in place between the cards. Enable cards
 or change their depth in YAML or page frontmatter. [Reading cards](/configuration#reading-cards)
-
-### CardsView
-
-The Browse Pages button with `cards_view` on. It loads `public/cards.json` and the
-deck code in `components/cards/` on first open, and draws the deck in the article column.
-The cards themselves are mndmap's (`table`), as in its decks; `components/cards/` keeps the
-panel, picking, keys and addresses. Panel styles are in `styles/cards.css`.
-[Cards view](/configuration#cards-view)
 
 ### TagList
 
@@ -135,5 +127,6 @@ from `site-meta.json` in `theme.config.jsx`.
 
 ### Search and feed components
 
-`Browse` renders compact site-wide results. `PublishedFeed` renders selected dated posts using
+`Browse` renders the pages by folder, or a search's results, best first. `labels.js` reads and writes the
+tags in an address; `pageSearch.js` finds and ranks. `PublishedFeed` renders selected dated posts using
 the shared feed-card styles. [Pages and search](/configuration#pages-and-search) · [Publishing](/features/publishing#feed)
