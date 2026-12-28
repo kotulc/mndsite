@@ -8,6 +8,7 @@
  * - Preserves frontmatter on output pages; renderer metadata mirrors to site-meta.json
  * - Lays out landing pages written in Markdown (`landing.js`); `_parts/` folders hold their pieces
  * - Copies the content-root _assets/ tree to public/_assets/
+ * - Writes who the site is, for an index that reads it, to public/mnd.json
  * - Writes each page's sections, for stacks of pages, to public/stacks.json
  * - Auto-generates _meta.json at each level; sort order: nav_order > alpha
  * - Puts a site's web app in a page of its own (`layout: app`)
@@ -26,7 +27,8 @@ const yaml = require('js-yaml')
 const { DEFAULT_CONFIG_PATH, load_config, write_site_config } = require('./config')
 const meta = require('./meta')
 const { first_paragraph, plain_text, section_tree } = require('./text')
-const { block_markup, without_blocks } = require('./blocks')
+const { block_markup, decks_in, without_blocks } = require('./blocks')
+const { identity } = require('./identity')
 const { PARTS, landing_markup, with_parts, without_settings } = require('./landing')
 const { readingDepth, readingMarkup } = require('./reading-cards')
 const { feed_entries, write_rss, SUBSCRIPTION_FILES } = require('./rss')
@@ -52,6 +54,7 @@ function build_targets(root) {
 
 let TARGET = build_targets(ROOT)
 let _warnings = []
+let _shown = { decks: [], app: '' }   // what the site's identity tells of its pages
 
 function set_target_root(root) {
   /** Redirect the generated targets; tests point them at a temp tree. */
@@ -337,6 +340,9 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
     created: fs.statSync(src_entry).mtime.toISOString().slice(0, 10),
     fm,
   }, config)
+  if (app) _shown.app ||= url
+  const decks = [...decks_in(body, source), ...[...body.matchAll(/<Deck\s[^>]*\bsrc="([^"]+)"/g)].map(found => ({ deck: found[1] }))]
+  _shown.decks.push(...decks.map(({ deck, title, text }) => ({ page, deck: String(deck), title: title && String(title), text: text && String(text) })))
   if (depth) page.reading_cards = true
   // An index page may label its folder apart from its own title
   if (slug === 'index' && fm.folder_title) page.folder_title = String(fm.folder_title)
@@ -645,6 +651,7 @@ async function generate(config) {
   }))
   fs.writeFileSync(path.join(TARGET.public, 'search-index.json'), JSON.stringify(search) + '\n')
   fs.writeFileSync(path.join(TARGET.public, 'stacks.json'), JSON.stringify(stack_index(pages, src)) + '\n')
+  fs.writeFileSync(path.join(TARGET.public, 'mnd.json'), JSON.stringify(identity(config, { app: _shown.app, shown: _shown.decks })) + '\n')
   const cards = await post_cards(config, entries)
   write_post_feed(config, cards)
   write_rss(TARGET.public, entries, config, cards)
@@ -681,12 +688,13 @@ async function run(config) {
   const live = build_targets(config.root || ROOT)
   TARGET = build_targets(staging)
   _warnings = []
+  _shown = { decks: [], app: '' }
   try {
     await generate(config)
     fs.mkdirSync(live.public, { recursive: true })
     fs.mkdirSync(path.dirname(live.custom), { recursive: true })
     for (const key of ['assets', 'custom', 'meta']) sync_output(TARGET[key], live[key])
-    for (const name of ['assets', 'stacks.json', 'post-feed.json', 'search-index.json']) {
+    for (const name of ['assets', 'mnd.json', 'stacks.json', 'post-feed.json', 'search-index.json']) {
       sync_output(path.join(TARGET.public, name), path.join(live.public, name))
     }
     if (config.rss) for (const name of SUBSCRIPTION_FILES) {

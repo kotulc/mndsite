@@ -362,6 +362,21 @@ body:has(.site-app) .site-ribbon-row { max-width: none; }
 .site-stacks > .mm-pile:only-child { max-width: none; }
 .site-stack-wait:only-child { aspect-ratio: 16 / 11; margin: 0 14px 14px 0; }
 
+/* A `network` block: the projects, news or charts of the index the site belongs to */
+.site-network-block > h2 { margin: 2.5rem 0 0; font-size: 1.5rem; font-weight: 600; }
+.site-network-more a { color: var(--mnd-accent); text-decoration: underline; }
+.site-network { list-style: none; margin: 1.5rem 0; padding: 0; }
+.site-network li { margin: 0; overflow-wrap: anywhere; }
+.site-network a { color: var(--mnd-accent); }
+.site-network li > a { font-weight: 600; }
+.site-network a:hover { text-decoration: underline; }
+.site-network p { margin: .3rem 0 0; line-height: 1.5; }
+.site-network-dim, .site-network .site-network-dim { color: var(--mnd-dim); font-size: .875rem; }
+.site-network-projects, .site-network-charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.site-network-card { padding: 1rem; border: 1px solid var(--mnd-line); border-radius: var(--mnd-radius, 8px); background: var(--mnd-surface); }
+.site-network-activity > li { padding: .8rem 0; border-top: 1px solid var(--mnd-line); }
+.site-network-activity > li:last-child { border-bottom: 1px solid var(--mnd-line); }
+
 /* An app page (`layout: app`): the app fills the window under the navbar, and nothing follows it
    but the page's own words */
 .site-app { height: calc(100vh - var(--nextra-navbar-height) - var(--support-banner-height, 0px)); height: calc(100dvh - var(--nextra-navbar-height) - var(--support-banner-height, 0px)); }

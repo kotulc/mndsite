@@ -8,6 +8,10 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- `network: <address>` joins the site to an index of sites ([mndfeed](https://github.com/kotulc/mndfeed)): its search, and a ping on each deploy. The site publishes who it is, its app and its decks in `mnd.json`.
+- A `network` block lists a network's projects, activity or charts on any page. A site in no network shows nothing there.
+- `search.global` may be a path at the site's own address.
+- Fixed: results stayed hidden for some seconds after turning on all-sites search, behind its explanation.
 - **Removed:** the cards view of the whole site, its **List | Cards** switch and `cards_view`. Browse Pages opens the page list; `cards.json` is replaced by the much smaller `stacks.json`. A leftover `cards_view` setting is ignored.
 - Typing in the search box answers under it, on any page, in place of jumping to Pages: matching tags, then the best pages. Arrows, Enter and Esc work through it.
 - Tags are chosen in the search box (`#` lists them all) or from a row of chips with counts, on Pages and the Feed, in place of the "All labels" menu. Several combine. Addresses take `tag` more than once, and `facet:value` for other facets; older `?facet=&tag=` links still work.

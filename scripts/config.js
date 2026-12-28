@@ -40,6 +40,7 @@ const DEFAULTS = {
   icon_mono:      false,
   description:    'none',
   repo_url:       'none',
+  network:        'none',
   rss:            false,
   landing_page:   'none',
   footer:         'default',
@@ -103,19 +104,38 @@ function resolve_rss(raw) {
   }
 }
 
-function resolve_search(raw) {
+function resolve_network(raw) {
+  /** `network`: the address of the index this site belongs to (mndfeed), with a slash at its end, or
+   *  `/` for a site served by the index itself. Naming one is how a site opts in. */
+  if (raw === false || unset(raw)) return ''
+  if (raw === '/') return '/'
+  try {
+    const url = new URL(raw)
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw new Error()
+    return url.href.replace(/\/*$/, '/')
+  } catch {
+    throw new Error("mndsite.yaml: 'network' must be the address of an index, such as https://index.example.org/, or none")
+  }
+}
+
+
+function resolve_search(raw, network) {
   /** `search.global` (searched from the search bar) and `search.ping` (told the site's URL after
-   *  each deploy): absolute HTTP(S) URLs, MndSite's service unless named; `none` turns one off,
-   *  `search: none` both. */
+   *  each deploy): absolute HTTP(S) URLs, the network's when the site is in one, else MndSite's
+   *  service; `none` turns one off, `search: none` both. */
   if (raw === false || (typeof raw === 'string' && unset(raw))) return null
-  const search = { ...SEARCH, ...raw }
+  // A site the index serves needs no telling: the index built it
+  const usual = !network ? SEARCH
+    : { global: `${network}api/search`, ping: network === '/' ? 'none' : `${network}api/ping` }
+  const search = { ...usual, ...raw }
   const urls = Object.entries(search).filter(([key, value]) => key in SEARCH && !unset(value))
   return urls.length ? Object.fromEntries(urls.map(([key, value]) => [key, service_url(key, value)])) : null
 }
 
 
 function service_url(key, value) {
-  /** A search service's absolute HTTP(S) URL. */
+  /** A search service's absolute HTTP(S) URL, or a path at the address the site is served from. */
+  if (key === 'global' && /^\/(?!\/)[^\\\s]*$/.test(value)) return value
   try {
     const url = new URL(value)
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error()
@@ -384,7 +404,8 @@ function load_config(yaml_path, { content, output } = {}) {
   cfg.support = resolve_support(raw.support)
   cfg.related_links = resolve_related_links(raw.related_links)
   cfg.feed = resolve_feed(raw.feed)
-  cfg.search = resolve_search(raw.search)
+  cfg.network = resolve_network(raw.network)
+  cfg.search = resolve_search(raw.search, cfg.network)
   cfg.credit = resolve_credit(raw.credit)
   const readingCards = raw.reading_cards
   if (readingCards != null && readingCards !== false &&
@@ -416,7 +437,7 @@ function load_config(yaml_path, { content, output } = {}) {
 function write_site_config(config, dest_dir) {
   const dir  = dest_dir || path.join(__dirname, '..')
   const keys = [
-    'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'search', 'landing_page', 'rss',
+    'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'network', 'search', 'landing_page', 'rss',
     'description', 'footer', 'credit',
     'support',
     'theme', 'colormap', 'nav_order', 'frontmatter',

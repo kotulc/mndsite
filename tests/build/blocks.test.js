@@ -28,6 +28,12 @@ test('test_a_block_that_does_not_read_names_its_page', () => {
   expect(bad('stack', 'a: [')).toThrow('does not read')
 })
 
+test('test_a_network_block_shows_one_of_its_lists', () => {
+  expect(block_markup(page('network', 'show: charts\nplay: /play/'), 'a.md', at)).toContain('<SiteNetwork items={[{"show":"charts","play":"/play/"}]} />')
+  expect(() => block_markup(page('network', 'show: people'), 'a.md', at)).toThrow("has 'show: people', which can be projects, activity, charts")
+  expect(without_blocks(page('network', 'show: charts'))).toMatch(/^# Hi\n+After\n$/)
+})
+
 test('test_blocks_are_left_out_of_search', () => {
   expect(without_blocks(page('stack', 'deck: /a.md'))).toMatch(/^# Hi\n+After\n$/)
 })

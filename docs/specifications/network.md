@@ -1,0 +1,47 @@
+---
+title: Site identity and networks
+description: What mnd.json says of a site, and how a site joins an index
+categories:
+  - spec
+status: preview
+---
+
+# Site identity and networks
+
+Every build publishes `mnd.json` at the site's root. An index reads it to know the site, and to know that its owner
+agreed to be in the index.
+
+```json
+{
+  "version": 1,
+  "title": "Example Notes",
+  "description": "One line about the site",
+  "icon": "/assets/mark.svg",
+  "repo": "https://github.com/example/notes",
+  "network": "https://index.example.org/",
+  "app": "/play/",
+  "charts": [
+    { "title": "How it works", "text": "A tour", "url": "/_assets/decks/how.md", "page": "/overview" }
+  ]
+}
+```
+
+| Field | Required | From |
+|---|---|---|
+| `version` | yes | `1` |
+| `title` | yes | `title` |
+| `description`, `icon`, `repo` | no | `description`, `icon`, `repo_url` |
+| `network` | no | `network`; left out when the index serves the site itself |
+| `app` | no | the first page with `layout: app` |
+| `charts` | yes | the site's own decks shown in a `stack` block or a `Deck`, each once, by the first page showing it |
+
+- Addresses starting with `/` are from the site's root, wherever it is served.
+- Drafts are left out.
+- Fields not listed are ignored, so later versions can add them.
+
+## Joining [#joining]
+
+1. The site publishes `mnd.json` with `network`.
+2. The deploy posts `{"url": <site URL>}` to `<network>api/ping`.
+3. The index reads `mnd.json`, and refuses a site that does not name it.
+4. When `network` changes or goes, the index drops the site the next time it reads it.

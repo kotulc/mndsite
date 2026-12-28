@@ -82,8 +82,9 @@ theme:
 |---|---|---|
 | `nav_order` | `{}` | Sibling order per folder. [Navigation order](#navigation-order) |
 | `landing_page` | `none` | Route to open from `/`, such as `/about/` or the Feed path |
-| `search.global` | MndSite's service | The search service readers search all sites through; `none` turns it off. [All-sites search](#all-sites-search) |
-| `search.ping` | MndSite's service | Told the site's URL after each Pages deploy, so the service re-reads its feed; `none` turns it off |
+| `network` | none | The address of the [network](#network) this site joins, such as `https://index.example.org/` |
+| `search.global` | the network's, else MndSite's service | The search service readers search all sites through; `none` turns it off. [All-sites search](#all-sites-search) |
+| `search.ping` | the network's, else MndSite's service | Told the site's URL after each Pages deploy, so the service re-reads its feed; `none` turns it off |
 
 ### Feed and subscriptions [#feed-settings]
 
@@ -160,6 +161,22 @@ Tags, categories and every other [facet](#facets) filter the same way.
 - Tags are tinted with the theme's accent, stronger the more pages use them. A [colormap](#colormaps) colours them by rule instead.
 - Each tag shows how many pages it leaves. One that would leave none, or change nothing, is not offered.
 - Searches and tags are in the address, to share: `/browse/?q=deployment&tag=guide&tag=status:stable`. Tags go by name, other facets as `facet:value`.
+
+### Joining a network [#network]
+
+A network is an index of separate sites, run by you or someone you know. One line joins it:
+
+```yaml
+network: https://index.example.org/
+```
+
+- The site publishes the line in its `mnd.json`, which is how the index knows its owner agreed.
+- Each deploy asks the index to read the site. The first time, the index's owner may have to approve it.
+- The search box's globe searches the network, in place of MndSite's service. A `search` setting still wins.
+- [`network` blocks](/features/site-projects#network) list the network's projects, news and charts.
+- Taking the line out leaves the network.
+
+To run a network, see [mndspace](https://mndspace.io/network/run-your-own/).
 
 ### All-sites search [#all-sites-search]
 

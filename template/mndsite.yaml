@@ -8,3 +8,6 @@ content: ./docs              # Markdown and MDX pages
 output: ./dist               # the static export
 components: ./site/components  # imported from MDX as '@site/Name'
 assets: ./site/assets        # served at /assets/
+
+# Join a network of sites, to be found in its search: https://mndspace.io/network/join/
+# network: https://index.example.org/

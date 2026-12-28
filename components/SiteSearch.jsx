@@ -213,6 +213,8 @@ export default function NavbarSearch({ className = '' }) {
         }}
         onChange={event => {
           setOpen(true)
+          // Results take the place of the globe's explanation
+          if (global.told) global.dismiss()
           change({ text: event.target.value }, { composing: composition.current })
         }} />
       {filtered && <button type="button" className="mnd-tool search-clear" aria-label="Clear search and filters"

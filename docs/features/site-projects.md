@@ -248,6 +248,27 @@ addEventListener('message', e => {
 - Under 1200px there is no room beside the links: `mnd:bar-taken` says so, and the app draws its own bar.
 - With `ribbon: app` there are no links. The ribbon shows on the app's page alone, at any width.
 
+## Network lists [#network]
+
+A `network` block lists what is on the [network](/configuration#network) the site belongs to. The reader's browser asks
+for it, so it is up to date without a new build:
+
+````md
+```network
+title: What's new
+show: activity
+limit: 5
+```
+````
+
+| Key | Is |
+|---|---|
+| `show` | `projects`, `activity` or `charts` |
+| `title` | A heading over the list. A site in no network shows neither |
+| `limit` | The most to list |
+| `kind` | With `projects`: `project`, `study` or `site` |
+| `play` | With `charts`: the page of this site that holds mndmap's player, such as `/play/`. Without it, a chart opens on its own site |
+
 ## Workspace [#workspace]
 
 Each site builds in `.mndsite/` beside its config (`.mndsite-<name>/` for `<name>.yaml`):

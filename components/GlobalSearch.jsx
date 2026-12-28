@@ -11,7 +11,9 @@ import { highlight } from './searchExcerpt'
 
 
 const SERVICE = siteConfig.search?.global || ''
-const HOST = SERVICE && new URL(SERVICE).host
+// `/api/search` is the index serving this site
+const HERE = SERVICE.startsWith('/')
+const HOST = HERE ? 'this network' : SERVICE && new URL(SERVICE).host
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
 // This site's addresses, whose results its own search already lists
@@ -33,7 +35,7 @@ let woken = false
 
 function address(term) {
   /** The service's address for a search. */
-  const url = new URL(SERVICE)
+  const url = new URL(SERVICE, location.origin)
   url.searchParams.set('q', term)
   url.searchParams.set('limit', LIMIT)
   return url
@@ -43,6 +45,8 @@ function address(term) {
 function elsewhere(result) {
   /** Is a result another site's? */
   const own = [OWN, `${location.origin}${BASE}/`].filter(Boolean)
+  // An index serves its sites under one address, the home site's: they are told apart by name
+  if (HERE) return !own.includes(result.site.url)
   return !own.some(site => result.url.startsWith(site))
 }
 
@@ -80,7 +84,7 @@ export function wake() {
    *  text and finds nothing. */
   if (woken) return
   woken = true
-  fetch(address(''), { credentials: 'omit' }).catch(() => { /* the search itself tells */ })
+  fetch(address(''), { credentials: 'same-origin' }).catch(() => { /* the search itself tells */ })
 }
 
 
@@ -97,7 +101,7 @@ export function useNetworkSearch(term, on) {
     setState(now => ({ results: now.results, waiting: true }))
     const ask = setTimeout(() => {
       late = setTimeout(() => setState(now => ({ ...now, late: true })), LATE)
-      fetch(address(term), { credentials: 'omit', signal: stop.signal })
+      fetch(address(term), { credentials: 'same-origin', signal: stop.signal })
         .then(response => response.ok ? response.json() : Promise.reject(new Error(response.status)))
         .then(body => {
           if (body?.version !== 1 || !Array.isArray(body.results)) throw new Error('version')
