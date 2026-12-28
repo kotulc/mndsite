@@ -7,11 +7,22 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 const at = url => /^\/(?!\/)/.test(url) ? BASE + url : url
 
 
+function links_of({ open, learn, docs, url }) {
+  /** Where an item leads: its app, what explains it, and its own docs; the first is the picture's. */
+  return [['Open', open ?? url], ['Learn', learn], ['Docs', docs]].filter(([, to]) => to).map(([name, to]) => ({ name, url: to }))
+}
+
+
+export function page_item(p) {
+  return { title: p.name, url: `${p.url.replace(/\/$/, '')}/`, text: p.desc, image: p.cover?.url ?? p.cover?.src }
+}
+
+
 export function page_items(folder) {
   /** A folder's pages as items, its own index left out. */
   const root = folder.replace(/\/*$/, '/')
   return siteMeta.pages.filter(p => p.url.startsWith(root) && !p.url.slice(root.length).includes('/') && p.url !== root)
-    .map(p => ({ title: p.name, url: `${p.url}/`, text: p.desc, image: p.cover?.url ?? p.cover?.src }))
+    .map(page_item)
 }
 
 
@@ -39,13 +50,13 @@ export default function Stage({ items, pages }) {
     bring(Math.max(0, Math.min(shown.length - 1, to)))
   }
   if (!shown.length) return null
-  const { title, text, url, links = [] } = shown[on]
+  const { title, text } = shown[on]
 
   return (
     <section className="site-stage" aria-roledescription="carousel" aria-label="Projects" onKeyDown={keys}>
       <div className="site-stage-row" ref={row} onScroll={scrolled}>
         {shown.map((s, i) => (
-          <a key={s.url} href={at(s.url)} className="site-stage-item" aria-current={i === on || undefined} aria-label={i === on ? `Open ${s.title}` : `Show ${s.title}`}
+          <a key={i} href={at(links_of(s)[0].url)} className="site-stage-item" aria-current={i === on || undefined} aria-label={i === on ? `Open ${s.title}` : `Show ${s.title}`}
             onClick={e => { if (i !== on && !e.metaKey && !e.ctrlKey) { e.preventDefault(); bring(i) } }}>
             {s.image ? <img src={at(s.image)} alt="" draggable={false} /> : <span>{s.title}</span>}
           </a>
@@ -56,10 +67,9 @@ export default function Stage({ items, pages }) {
         <div aria-live="polite">
           <h2>{title}</h2>
           {text && <p>{text}</p>}
-          <p><a className="site-stage-open" href={at(url)}>Open {title}</a>
-            {links.map(l => <a key={l.url} href={at(l.url)}>{l.title}</a>)}</p>
+          <p className="site-stage-links">{links_of(shown[on]).map(l => <a key={l.name} href={at(l.url)} aria-label={`${l.name}: ${title}`}>{l.name}</a>)}</p>
           <p className="site-stage-dots">{shown.map((s, i) => (
-            <button key={s.url} type="button" title={s.title} aria-label={`Show ${s.title}`} aria-current={i === on || undefined} onClick={() => bring(i)} />
+            <button key={i} type="button" title={s.title} aria-label={`Show ${s.title}`} aria-current={i === on || undefined} onClick={() => bring(i)} />
           ))}</p>
         </div>
         <button type="button" aria-label="The next one" disabled={on === shown.length - 1} onClick={() => bring(on + 1)}>→</button>

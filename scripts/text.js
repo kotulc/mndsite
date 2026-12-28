@@ -10,7 +10,9 @@ function plain_text(text) {
   /** Reduce markdown to plain prose: drop code fences and markdown syntax characters. */
   return String(text || '')
     .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/[#*`[\]()!|>]/g, ' ')
+    .replace(/^[ \t]*\|?[ \t]*:?-{3,}[-:| \t]*$/gm, ' ')   // a table's rule, or a page's
+    .replace(/[*`]/g, '')
+    .replace(/[#[\]()!|>]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -22,15 +24,16 @@ function first_paragraph(markdown, max = 280) {
   const blocks = String(markdown || '').replace(/\r\n?/g, '\n').split(/\n\s*\n/)
   for (const block of blocks) {
     const trimmed = block.trim()
-    if (!trimmed || /^#{1,6}\s/.test(trimmed) || /^```/.test(trimmed)) continue
+    if (!trimmed || /^#{1,6}\s/.test(trimmed) || /^(```|\|)/.test(trimmed)) continue
     // MDX's imports, exports and components are code, not prose
     if (/^(import\s.*['"]|export\s+(const|default|function)|<[A-Z])/.test(trimmed)) continue
-    const text = plain_text(trimmed.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'))
+    // A line that is only a tag is markup too
+    const text = plain_text(trimmed.replace(/^\s*<\/?[a-z][^>]*>\s*$/gim, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'))
     if (!text) continue
     if (text.length <= max) return text
     const cut = text.slice(0, max)
     const sp = cut.lastIndexOf(' ')
-    return `${(sp > 160 ? cut.slice(0, sp) : cut).trim()}…`
+    return `${(sp > max / 2 ? cut.slice(0, sp) : cut).trim()}…`
   }
   return null
 }

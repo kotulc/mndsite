@@ -23,8 +23,7 @@ and frontmatter; MndSite provides navigation, page chrome, discovery, and publis
 |---|---|---|
 | Content pipeline | Mirrors the folder tree into pages, copies `_assets/`, builds navigation and indexes | [Content Pipeline](/features/content-pipeline) |
 | Page metadata | Titles, dates, label chips, page sections, and related links from frontmatter | [Frontmatter](/frontmatter) |
-| Pages and search | Site-wide search, label filters, shareable result URLs, and search across all MndSite sites | [Pages and search](/configuration#pages-and-search) |
-| Cards view | The whole site as cards, from folders to sections, moved through by keyboard | [Cards view](/configuration#cards-view) |
+| Pages and search | Search from any page, filters by tag, shareable result URLs, and search across all MndSite sites | [Pages and search](/configuration#pages-and-search) |
 | Reading cards | Folds the sections a page chooses into cards that open from links and search | [Reading cards](/configuration#reading-cards) |
 | Presentations | Plays mndmap decks inside a page | [Presentations](/features/presentations) |
 | Publishing | Draft and publish pages, the Feed, RSS, JSON Feed, OPML, and release notes | [Publishing and versions](/features/publishing) |

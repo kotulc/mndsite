@@ -38,9 +38,10 @@ test('published documentation links to the exported Feed page and current reposi
   expect(feed.querySelector('svg')).not.toBeNull()
   expect(feed.textContent.trim()).toBe('')
   expect(updates.querySelector('main h1').textContent).toBe('Feed')
-  expect(updates.querySelectorAll('input[type="search"]')).toHaveLength(1)
-  expect(updates.querySelector('nav input[aria-label="Search feed"]').form.getAttribute('action'))
-    .toBe(base + '/updates/')
+  // The navbar's box and the phone menu's, as on any page
+  expect(updates.querySelectorAll('input[type="search"]')).toHaveLength(2)
+  expect(updates.querySelector('nav input[aria-label="Search site"]').form.getAttribute('action'))
+    .toBe(base + '/browse/')
   expect(home.querySelector('nav a[type="application/rss+xml"]')).toBeNull()
   const rss = updates.querySelector('article a[type="application/rss+xml"]')
   expect(rss.previousElementSibling).toBe(updates.querySelector('main h1'))

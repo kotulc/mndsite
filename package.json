@@ -16,11 +16,9 @@
     "test": "jest"
   },
   "dependencies": {
-    "github-slugger": "^2.0.0",
     "js-yaml": "^4.2.0",
     "katex": "^0.16.33",
-    "marked": "^15.0.12",
-    "mndmap": "git+https://github.com/kotulc/mndmap.git#5ce92b646e586be0bdd39cc72942146308b34e14",
+    "mndmap": "git+https://github.com/kotulc/mndmap.git#018b049fe58d3e4569f71291d83e49368feae263",
     "next": "^14.2.0",
     "next-themes": "^0.2.1",
     "nextra": "^2.13.4",

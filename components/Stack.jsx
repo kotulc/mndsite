@@ -3,27 +3,10 @@
 import { useEffect, useState } from 'react'
 import { gather, placed, Problems, read, readPage, Stack as Pile } from 'mndmap'
 import 'mndmap/style.css'
+import { pages_deck, sections_index } from './pagesDeck'
 import { page_items } from './Stage'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
-const MOST = 9
-const words = html => (html || '').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
-
-
-export function pages_deck(pages, title, text, cards = {}) {
-  /** A folder's pages as a deck, from the cards view's index. Many pages or sections take several slides. */
-  const slides = (name, line, nodes) => Array.from({ length: Math.ceil(nodes.length / MOST) }, (_, i) =>
-    ({ title: name, text: line, layout: 'grid', nodes: nodes.slice(i * MOST, (i + 1) * MOST) }))
-  const node = (id, label, body) => ({ id, label, ...(body && { body }) })
-  return read(JSON.stringify({ title, slides: [
-    ...slides(title, text || '', pages.map((p, i) => node(`p${i}`, p.title, p.text))),
-    ...pages.flatMap((p, i) => {
-      const card = cards[p.url.replace(/\/$/, '')]
-      const parts = (card?.kids ?? []).filter(k => k.includes('#')).map(k => cards[k]).filter(Boolean)
-      return slides(p.title, p.text || '', parts.map((c, n) => node(`p${i}s${n}`, c.title, words(c.summary))))
-    }),
-  ] }))
-}
 
 
 async function load({ deck, pages, title, text }) {
@@ -38,8 +21,7 @@ async function load({ deck, pages, title, text }) {
   }
   const held = page_items(pages)
   if (!held.length) throw new Error(`${pages}: no pages there`)
-  const cards = await fetch(`${BASE}/cards.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-  return { deck: pages_deck(held, title ?? pages.replace(/^\/|\/$/g, ''), text, cards.cards), unit: 'pages', count: held.length }
+  return { deck: pages_deck(held, title ?? pages.replace(/^\/|\/$/g, ''), text, await sections_index()), unit: 'pages', count: held.length }
 }
 
 

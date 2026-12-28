@@ -80,7 +80,7 @@ site only wraps its `Player` in a component that loads a deck from the content's
  * are its slides. Sized by `site-deck`; its Present button opens it over the whole window.
  */
 import { useEffect, useState } from 'react'
-import { placed, Player, Problems, read, readPage } from 'mndmap'
+import { gather, placed, Player, Problems, read, readPage } from 'mndmap'
 import 'mndmap/style.css'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
@@ -91,10 +91,11 @@ export default function Deck({ src, start }) {
 
   // Load and read the deck in the browser; a bad deck shows its problems instead
   useEffect(() => {
-    fetch(BASE + src).then(r => r.text()).then(text => {
+    fetch(BASE + src).then(r => r.text()).then(async text => {
       try {
-        const deck = src.endsWith('.md') ? readPage(text) : read(text)
-        setShown({ deck: placed(deck, new URL(BASE + src, window.location.href).href, BASE) })
+        const base = new URL(BASE + src, window.location.href).href
+        const deck = src.endsWith('.md') ? readPage(text, await gather(text, base)) : read(text)
+        setShown({ deck: placed(deck, base, BASE) })
       } catch (e) {
         setShown({ problems: e.problems ?? [e.message] })
       }

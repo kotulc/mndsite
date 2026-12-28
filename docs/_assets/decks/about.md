@@ -76,7 +76,7 @@ nodes:
   - { id: dist, label: Static site, role: folder, hue: 150 }
   - { id: pages, label: Pages, icon: content_text, hue: 210, body: "Sidebar, breadcrumbs, sections" }
   - { id: search, label: Search, icon: content_list, hue: 260, body: "This site, or every MndSite site" }
-  - { id: cards, label: Cards view, icon: role_group, hue: 300, body: "The whole site as cards" }
+  - { id: cards, label: Cards, icon: role_group, hue: 300, body: "A folder or a deck as a stack" }
   - { id: feed, label: Feed, icon: data_queue, hue: 30, body: "Dated posts, RSS, JSON Feed" }
 edges:
   - { from: dist, to: pages }
@@ -89,7 +89,7 @@ builds:
   - show: [search, dist->search]
     text: Search runs in the browser.
   - show: [cards, dist->cards]
-    text: Browse Pages opens the site as cards.
+    text: A folder or a deck shows as a stack of cards.
   - show: [feed, dist->feed]
     text: Dated posts make a feed to subscribe to.
 ```

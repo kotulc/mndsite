@@ -14,7 +14,7 @@ related:
   - title: Deployment
     url: /features/deployment
 status: stable
-reading_cards: [navigation-order, pages-and-search, cards-view, frontmatter-mappings, display, reading-cards, theme, colormaps, related-links, support-banner, build-options]
+reading_cards: [navigation-order, pages-and-search, frontmatter-mappings, display, reading-cards, theme, colormaps, related-links, support-banner, build-options]
 ---
 
 # Configuration
@@ -82,7 +82,6 @@ theme:
 |---|---|---|
 | `nav_order` | `{}` | Sibling order per folder. [Navigation order](#navigation-order) |
 | `landing_page` | `none` | Route to open from `/`, such as `/about/` or the Feed path |
-| `cards_view` | `true` | Browse Pages opens the site as cards; `false` opens the Pages listing. Needs `browse` in `display.navbar`. [Cards view](#cards-view) |
 | `search.global` | MndSite's service | The search service readers search all sites through; `none` turns it off. [All-sites search](#all-sites-search) |
 | `search.ping` | MndSite's service | Told the site's URL after each Pages deploy, so the service re-reads its feed; `none` turns it off |
 
@@ -138,15 +137,29 @@ nav_order:
 
 ## Pages and search [#pages-and-search]
 
-**Pages** (usually `/browse/`) lists every published page with site-wide search
-and label filters. Navbar search and label chips open it.
+**Pages** (usually `/browse/`) lists every published page under its folder, in the sidebar's
+order. The search box in the navbar searches from any page.
 
-- Search covers titles, paths, descriptions, labels, headings, and body text.
-- A result can open the matching reading card directly.
-- **List** and **Cards** switch between the page list and the [cards view](#cards-view).
-- The × in the search box clears the search and any filters.
-- Searches and filters are shareable: `/browse/?q=deployment`, `/browse/?facet=status&tag=stable`.
+- Typing answers under the box without leaving the page: matching tags first, then the best pages. Enter, or **See all**, opens Pages with every result.
+- On Pages, the list itself narrows as you type.
+- Search covers titles, paths, descriptions, tags, headings, and body text. Words typed together come first, then pages with all of them apart. A result can open the matching reading card directly.
+- The × clears the search and its tags. `/` or Ctrl/Cmd-K goes to the box.
 - If your content already has a `browse` page, the listing moves to `/browse-pages/`.
+
+### Filter by tag [#filter-by-tag]
+
+Tags, categories and every other [facet](#facets) filter the same way.
+
+| To | Do |
+|---|---|
+| Add a tag | Choose it under the search box, or press it on Pages or a result |
+| See every tag | Type `#`; `#dep` narrows them, and Enter takes the first |
+| Combine | Add another: pages must carry them all |
+| Take one off | Press it in the box, or Backspace when nothing is typed |
+
+- Tags are tinted with the theme's accent, stronger the more pages use them. A [colormap](#colormaps) colours them by rule instead.
+- Each tag shows how many pages it leaves. One that would leave none, or change nothing, is not offered.
+- Searches and tags are in the address, to share: `/browse/?q=deployment&tag=guide&tag=status:stable`. Tags go by name, other facets as `facet:value`.
 
 ### All-sites search [#all-sites-search]
 
@@ -166,27 +179,6 @@ search:
 - If other sites have nothing, or the service is down, this site's results stand alone with a quiet note.
 - Any service answering the [global search contract](/specifications/global-search) can be named.
 - After a deploy, the Pages workflows post `{"url": <site URL>}` to `search.ping`. The service then re-reads the feed of a site it indexes; a failed ping doesn't fail the deploy.
-
-## Cards view [#cards-view]
-
-The navbar's **Browse Pages** button shows the whole site as cards in place of the
-article: folders hold their pages, pages hold their sections. It opens at the overview
-with the current page picked, in the site's theme.
-
-| Move | Does |
-|---|---|
-| Arrow keys | Pick the nearest card that way; the panel tells it |
-| Enter, a click | Open the picked card; on a section without sections, read the page there |
-| Double click | Read a section's page at its heading |
-| Esc, Backspace | Go back up one level: section, page, folder, overview |
-| Space, Shift+Space | The next or previous card in reading order |
-| Home, Esc held | Back to the overview |
-
-- The panel tells the card in focus in brief: its place, labels, an excerpt, its pages, sections and related cards, and **Read the page** between the back and next steps.
-- Once the cards have been opened, Esc or Backspace on a page opens them again at the card it was read from.
-- The address follows the card in focus, so a card can be linked: `/about/#/about#rules`.
-- Cards follow the page: its title, description, labels, sections, links, code, images and [consumer components](/features/components#consumer-components).
-- Ingest writes the deck to `public/cards.json` when `display.navbar` lists `browse`. Set `cards_view: false` to skip it.
 
 ## Frontmatter mappings [#frontmatter-mappings]
 
@@ -218,7 +210,7 @@ A facet is a label type: its values become chips and Pages filters.
 |---|---|---|
 | `key` | *(required)* | Frontmatter key to read, or a list of keys merged into one facet |
 | `label` | facet name, title-cased | Chip tooltip and filter heading |
-| `color` | next palette color | `blue`, `violet`, `amber`, `rose`, `green`, `teal`, or a hue `0-359` |
+| `color` | next palette color | For a label with no colour of its own, such as a draft's: `blue`, `violet`, `amber`, `rose`, `green`, `teal`, or a hue `0-359` |
 | `sort` | `alpha` | Filter option order: `alpha` or `date` |
 
 ```yaml
@@ -334,9 +326,8 @@ rules:
 
 - A tag may be a path: `risk/critical` matches a rule for `risk/critical` or `risk`, segment by segment.
 - A page takes the **first** rule, in the file's order, that any of its labels match. Its sections wear its colour.
-- That facet's chips are outlined in their rule's colour, and the cards view colours each page's card.
+- That facet's chips are outlined in their rule's colour.
 - A page no rule matches keeps its folder's identity colour.
-- The cards view's panel lists the colours in use with their names, so no colour goes unexplained.
 - A rule with no colour, two colours, or one out of range fails the build.
 
 ## Related links [#related-links]

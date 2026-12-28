@@ -6,7 +6,7 @@
 const yaml = require('js-yaml')
 
 const BLOCKS = {
-  stage: { component: 'Stage', needs: ['url'], also: ['title', 'text', 'image', 'links'] },
+  stage: { component: 'Stage', needs: ['open', 'learn', 'docs'], several: true, also: ['title', 'text', 'image'] },
   stack: { component: 'Stack', needs: ['deck', 'pages'], also: ['title', 'text', 'cover', 'start'] },
 }
 const FENCE = /^ {0,3}(`{3,}|~{3,})\s*(\S*)/
@@ -19,10 +19,11 @@ function read_block(kind, text, source) {
   try { value = yaml.load(text) } catch (error) { fail(`does not read: ${error.message}`) }
   if (kind === 'stage' && value?.pages) return { pages: String(value.pages) }
   const items = [value].flat()
-  const { needs, also } = BLOCKS[kind]
+  const { needs, several, also } = BLOCKS[kind]
   for (const item of items) {
     if (!item || typeof item !== 'object') fail(`holds 'key: value' lines, or a list of them`)
-    if (needs.filter(key => item[key]).length !== 1) fail(`needs ${needs.map(k => `'${k}'`).join(' or ')} for each item`)
+    const given = needs.filter(key => item[key]).length
+    if (several ? !given : given !== 1) fail(`needs ${needs.map(k => `'${k}'`).join(' or ')} for each item`)
     const odd = Object.keys(item).find(key => ![...needs, ...also].includes(key))
     if (odd) fail(`has no '${odd}' (it takes ${[...needs, ...also].join(', ')})`)
   }

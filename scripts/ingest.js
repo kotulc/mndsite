@@ -8,7 +8,7 @@
  * - Preserves frontmatter on output pages; renderer metadata mirrors to site-meta.json
  * - Lays out landing pages written in Markdown (`landing.js`); `_parts/` folders hold their pieces
  * - Copies the content-root _assets/ tree to public/_assets/
- * - With cards_view and the navbar's browse button, writes the site as a deck to public/cards.json
+ * - Writes each page's sections, for stacks of pages, to public/stacks.json
  * - Auto-generates _meta.json at each level; sort order: nav_order > alpha
  * - Puts a site's web app in a page of its own (`layout: app`)
  * - Generates missing landing pages and the root landing_page redirect
@@ -25,7 +25,7 @@ const { execFileSync } = require('child_process')
 const yaml = require('js-yaml')
 const { DEFAULT_CONFIG_PATH, load_config, write_site_config } = require('./config')
 const meta = require('./meta')
-const { plain_text } = require('./text')
+const { first_paragraph, plain_text, section_tree } = require('./text')
 const { block_markup, without_blocks } = require('./blocks')
 const { PARTS, landing_markup, with_parts, without_settings } = require('./landing')
 const { readingDepth, readingMarkup } = require('./reading-cards')
@@ -564,6 +564,40 @@ function sync_output(source, dest) {
   }
 }
 
+function reading_order(pages, nav_order) {
+  /** Pages as the sidebar lists them: a folder's index first, then its pages and folders in turn. */
+  const folders = new Map([['', []]])
+  const hold = dir => {
+    if (folders.has(dir)) return
+    folders.set(dir, [])
+    const up = dir.includes('/') ? path.posix.dirname(dir) : ''
+    hold(up)
+    folders.get(up).push({ slug: path.posix.basename(dir), dir })
+  }
+  for (const page of pages) {
+    const at = page.url.slice(1)
+    const dir = page.slug === 'index' ? at : at.includes('/') ? path.posix.dirname(at) : ''
+    hold(dir)
+    folders.get(dir).push({ slug: page.slug, page })
+  }
+  const walk = dir => sort_entries(folders.get(dir), dir, nav_order)
+    .flatMap(node => node.page ?? walk(node.dir))
+  return walk('')
+}
+
+
+function stack_index(pages, src) {
+  /** Each page's sections by its url, a title and an opening line each: its cards in a stack. */
+  return Object.fromEntries(pages.map(page => {
+    const body = extract_content(page_text(path.join(src, page.source)))
+    return [page.url, section_tree(body).sections.map(section => ({
+      title: plain_text(section.name.replace(/\s*\[#[^\]]+\]\s*$/, '')),
+      text: first_paragraph(section.content, 160) || '',
+    }))]
+  }))
+}
+
+
 async function generate(config) {
   const src = config.content
   console.log(`\nIngesting from: ${src}`)
@@ -601,7 +635,7 @@ async function generate(config) {
   // One spare, as a post's own sidebar leaves itself out
   const recent_posts = (config.feed?.path || config.rss ? entries : []).slice(0, 4)
     .map(({ page }) => ({ href: page.url, name: page.name }))
-  const metadata = { browse, pages, ...(recent_posts.length && { recent_posts }) }
+  const metadata = { browse, pages: reading_order(pages, config.nav_order), ...(recent_posts.length && { recent_posts }) }
   fs.writeFileSync(TARGET.meta, JSON.stringify(metadata, null, 2) + '\n')
   const search = Object.fromEntries(pages.map(page => {
     const body = extract_content(page_text(path.join(src, page.source)))
@@ -610,15 +644,7 @@ async function generate(config) {
     return [page.url, cards ? { text, cards } : text]
   }))
   fs.writeFileSync(path.join(TARGET.public, 'search-index.json'), JSON.stringify(search) + '\n')
-  // The cards view opens from the navbar's Browse Pages button; without it there is no deck
-  if (config.cards_view && config.display.navbar.includes('browse')) {
-    // Its own process, as the reading-card index: its parser and highlighter are ES modules
-    const { title, nav_order } = config
-    const input = JSON.stringify({ pages, content: src, title, nav_order })
-    const deck = execFileSync(process.execPath, [path.join(__dirname, 'cards.mjs')],
-      { input, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-    fs.writeFileSync(path.join(TARGET.public, 'cards.json'), deck)
-  }
+  fs.writeFileSync(path.join(TARGET.public, 'stacks.json'), JSON.stringify(stack_index(pages, src)) + '\n')
   const cards = await post_cards(config, entries)
   write_post_feed(config, cards)
   write_rss(TARGET.public, entries, config, cards)
@@ -660,7 +686,7 @@ async function run(config) {
     fs.mkdirSync(live.public, { recursive: true })
     fs.mkdirSync(path.dirname(live.custom), { recursive: true })
     for (const key of ['assets', 'custom', 'meta']) sync_output(TARGET[key], live[key])
-    for (const name of ['assets', 'cards.json', 'post-feed.json', 'search-index.json']) {
+    for (const name of ['assets', 'stacks.json', 'post-feed.json', 'search-index.json']) {
       sync_output(path.join(TARGET.public, name), path.join(live.public, name))
     }
     if (config.rss) for (const name of SUBSCRIPTION_FILES) {

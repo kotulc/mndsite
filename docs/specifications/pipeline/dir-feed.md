@@ -20,7 +20,7 @@ the site. [Pages and search](/configuration#pages-and-search)
 - Items are generated newest first, with equal dates ordered by route. Public posts keep their original URLs. Sidebar order follows `nav_order` and the tree.
 
 The Feed page links each card to its post and shows the frontmatter description
-or an excerpt. Readers can search the feed, filter by tag or available media types,
+or an excerpt. Readers can filter by tag or available media types,
 and change the date order. Query filters are shareable.
 
 ## Subscription files

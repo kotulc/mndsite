@@ -19,7 +19,7 @@ status: stable
 import Deck from '@site/Deck'
 
 MndSite turns a folder of Markdown or MDX into a static website: navigation, search,
-labels, a cards view of the whole site, and optional feeds. Give it a content folder and an
+labels, slide decks, and optional feeds. Give it a content folder and an
 `mndsite.yaml`, then publish the exported folder on any static host.
 
 <Deck src="/_assets/decks/about.md" />
@@ -48,8 +48,7 @@ These rules hold for every site. The rest of the documentation builds on them.
 | Feature | Guide |
 |---|---|
 | Navigation from the folder tree, with breadcrumbs and per-page sections | [Content Pipeline](/features/content-pipeline) |
-| **Pages**: search and label filters with shareable URLs; optionally every MndSite site at once | [Pages and search](/configuration#pages-and-search) |
-| **Cards view**: the whole site as cards, from folders down to sections | [Cards view](/configuration#cards-view) |
+| **Pages**: search from any page, filters by tag, shareable URLs; optionally every MndSite site at once | [Pages and search](/configuration#pages-and-search) |
 | **Reading cards**: long articles folded into sections you choose | [Reading cards](/configuration#reading-cards) |
 | **Presentations**: mndmap decks played inside a page | [Presentations](/features/presentations) |
 | **Feed** of dated posts, plus RSS, JSON Feed, and an OPML blogroll | [Publishing](/features/publishing) |

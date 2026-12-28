@@ -99,12 +99,10 @@ export function group_chips(values, field_keys = all_field_keys()) {
   return chips
 }
 
-export function browseFilter(key, value, facet) {
+export function chip_label(key, value, facet) {
+  /** The facet and term a chip filters by; null when its field belongs to no facet. */
   const name = facet || Object.keys(configured_facets()).find(name => facet_keys(configured_facets()[name]).includes(key))
   if (!name) return null
-  if (name === 'tags') {
-    const [tag] = normalize_tags([String(value)])
-    return tag ? { tag } : null
-  }
-  return { facet: name, tag: String(value) }
+  const [term] = name === 'tags' ? normalize_tags([String(value)]) : [String(value)]
+  return term ? { facet: name, term } : null
 }

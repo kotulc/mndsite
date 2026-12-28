@@ -1,32 +1,42 @@
+/** The Pages listing: every page by folder, narrowed in place by the search box and by labels. */
+import { useMemo } from 'react'
 import Link from 'next/link'
-import siteMeta from '../public/site-meta.json'
 import siteConfig from '../site.config'
+import { route_label } from './Breadcrumbs'
+import LabelRow from './LabelRow'
 import TagList from './TagList'
-import { group_chips } from './facets'
-import PageLabelFilter, { pageLabelOptions, pageLabelSelection } from './PageLabelFilter'
-import { usePageSearchIndex } from './useListingSearch'
+import { found, pages, shown_phrase } from './pageSearch'
 import { useSiteSearch } from './SiteSearch'
 import { GlobalResults } from './GlobalSearch'
-import { highlight, matchesPageSearch, pageSearchMatch, searchHighlights, searchPhrase, sectionSearchLabel } from './searchExcerpt'
+import { highlight, pageSearchMatch, searchHighlights, sectionSearchLabel } from './searchExcerpt'
 
-const pages = siteMeta.pages.map(page => {
-  const chips = group_chips(page.facets)
-  const filters = new Set(chips.map(({ facet, term }) => JSON.stringify([facet, term])))
-  const searchable = [page.name, page.url, page.desc, page.excerpt, ...chips.map(chip => chip.term)]
-    .filter(Boolean).join(' ')
-  return { page, chips, filters, searchable }
-})
-const options = pageLabelOptions(pages.map(row => row.chips))
-pages.sort((a, b) => a.page.name.localeCompare(b.page.name))
-
-// The cards view opens from the navbar's Browse button, so it is there when that is
-const has_cards = siteConfig.cards_view && siteConfig.display.navbar.includes('browse')
 
 function counted(n, word) {
   return `${n} ${word}${n === 1 ? '' : 's'}`
 }
 
-function SearchResult({ page, chips, body, phrase, highlights }) {
+
+function by_folder(rows) {
+  /** Rows under the folder each is in, folders in the sidebar's order; a folder's index is in it. */
+  const folders = new Map()
+  const holds = new Set(pages.map(({ url }) => url.slice(0, url.lastIndexOf('/')) || '/'))
+  for (const row of rows) {
+    const at = holds.has(row.url) ? row.url : row.url.slice(0, row.url.lastIndexOf('/')) || '/'
+    if (!folders.has(at)) folders.set(at, [])
+    folders.get(at).push(row)
+  }
+  return [...folders].sort(([a], [b]) => (b === '/') - (a === '/'))
+}
+
+
+function folder_name(at) {
+  if (at === '/') return siteConfig.title
+  const parts = at.slice(1).split('/')
+  return parts.map((slug, i) => route_label('/' + parts.slice(0, i + 1).join('/'), slug)).join(' / ')
+}
+
+
+function SearchResult({ page, chips, body, phrase, highlights, onPick }) {
   const match = pageSearchMatch(body, phrase)
   let excerpt = page.desc || page.excerpt
   if (match?.card || (phrase && !(page.desc && phrase.test(page.desc)))) {
@@ -42,20 +52,21 @@ function SearchResult({ page, chips, body, phrase, highlights }) {
     {match?.card && <p>{renderLabel(sectionSearchLabel(match.card))}</p>}
     {showPath && <p>{renderLabel(page.url)}</p>}
     {excerpt && <p>{renderLabel(excerpt)}</p>}
-    <TagList tags={chips} renderLabel={highlights ? renderLabel : undefined} />
+    <TagList tags={chips} renderLabel={highlights ? renderLabel : undefined} onPick={onPick} />
   </li>
 }
 
+
 export default function Browse() {
-  const { basePath, query, text, update, global, network, filtered } = useSiteSearch()
-  const term = text.trim()
+  const { term, labels, toggle, content, global, network } = useSiteSearch()
   const searching = !!term
-  const content = usePageSearchIndex(basePath, searching)
-  const selection = pageLabelSelection(query)
-  const phrase = searchPhrase(term)
+  const matches = useMemo(() => found(pages, { labels, term, content, ranked: true }), [labels, term, content])
   const highlights = searchHighlights(term)
-  const matches = pages.filter(row => (!selection.key || row.filters.has(selection.key)) &&
-    (!phrase || phrase.test(row.searchable) || matchesPageSearch(content?.[row.page.url], phrase)))
+  const pick = label => { if (!labels.some(l => l.key === label.key)) toggle(label) }
+  const list = rows => <ul className="browse-results">
+    {rows.map(row => <SearchResult key={row.url} page={row.page} chips={row.chips} body={content?.[row.url]}
+      phrase={shown_phrase(row, term, content?.[row.url])} highlights={highlights} onPick={pick} />)}
+  </ul>
 
   // All sites: other sites' results over this site's, which never wait for them
   const all = searching && global.on
@@ -65,12 +76,9 @@ export default function Browse() {
     network.late ? 'other sites are slow to answer' : network.waiting ? 'searching other sites…' :
     others ? `${others.length} from other sites` : 'none from other sites'
 
-  return <section aria-label="Pages">
-    <div className="feed-controls">
-      {has_cards && !filtered && <nav className="view-switch" aria-label="View">
-        <span aria-current="true">List</span><Link href="#/">Cards</Link>
-      </nav>}
-      <PageLabelFilter options={options} selection={selection} update={update} />
+  return <section aria-label="Pages" className="browse">
+    <LabelRow rows={pages} shown={matches} labels={labels} toggle={toggle} />
+    <div className="browse-count">
       <span role="status" className="feed-count">{[count, beyond].filter(Boolean).join(' · ')}</span>
     </div>
     {searching && content === false && <p className="feed-empty">Page content is unavailable. Results use page details and labels.</p>}
@@ -81,9 +89,9 @@ export default function Browse() {
     </>}
     {!matches.length && (!searching || content !== null) &&
       <p className="feed-empty">{pages.length ? 'No matching pages.' : 'No published pages yet.'}</p>}
-    <ul className="browse-results">
-      {matches.map(({ page, chips }) => <SearchResult key={page.url} page={page} chips={chips}
-        body={content?.[page.url]} phrase={phrase} highlights={highlights} />)}
-    </ul>
+    {searching ? list(matches) : by_folder(matches).map(([at, rows]) => <section key={at} className="browse-folder">
+      <h2>{folder_name(at)}</h2>
+      {list(rows)}
+    </section>)}
   </section>
 }

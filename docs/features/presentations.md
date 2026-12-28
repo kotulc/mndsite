@@ -56,7 +56,8 @@ deck: /_assets/decks/mndsite.md
 ```
 ````
 
-A folder of pages is a stack too: first its pages as cards, then a slide for each page with its sections.
+A folder of pages is a stack too: first its pages as cards, then a slide for each page with its sections and a
+link to read it.
 A list puts several side by side:
 
 ```stack
@@ -80,10 +81,23 @@ Pressing a neighbour brings it on stage; pressing the one on stage opens it.
 
 ````md
 ```stage
-- { title: One, text: What it is, url: /projects/one/, image: /assets/one.jpg }
-- { title: Two, text: What it is, url: /projects/two/, image: /assets/two.jpg }
+- title: One
+  text: What it is
+  image: /assets/one.jpg
+  open: https://example.org/one/app/
+  learn: /projects/one/
+  docs: https://example.org/one/
+- { title: Two, text: What it is, image: /assets/two.jpg, learn: /projects/two/ }
 ```
 ````
+
+| Button | Leads to |
+|---|---|
+| `open` | The app itself, ready to use |
+| `learn` | A page that explains it: an overview, presentations |
+| `docs` | Its own published docs |
+
+Each needs at least one. The picture opens the first given.
 
 `pages: /projects/` in place of the list shows that folder's pages, each with its `cover`. It suits a
 [landing page](/features/site-projects#landing), which gives it the whole width.

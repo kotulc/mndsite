@@ -3,8 +3,10 @@
  * from the first rule matching it, and the legend naming the rules in use. Without a colormap,
  * nothing is coloured here and pages keep their folder's identity hue.
  */
-import { legend, resolve, tag } from 'mndmap/colormap'
+import { resolve, tag } from 'mndmap/colormap'
 import siteConfig from '../site.config'
+import siteMeta from '../public/site-meta.json'
+import { group_chips } from './facets'
 
 
 const map = siteConfig.colormap?.map
@@ -33,7 +35,31 @@ export function label_colour(facet, term) {
 }
 
 
-export function legend_rows(hits) {
-  /** The legend for the rules `hits` used, in the colormap's order, each named. */
-  return map ? legend(map, hits.filter(Boolean).map(hit => hit.rule)).map(row => ({ name: row.name, css: paint_css(row) })) : []
+// Tints of the accent a chip may take, lightest first, as shares of it; and the count that takes
+// the strongest on a site whose labels are all rarer
+const TINTS = [8, 15, 23, 32, 42]
+const MANY = 8
+
+
+function label_tints() {
+  /** Every label on the site by how many pages have it: the more, the stronger its tint. */
+  const counts = new Map()
+  for (const page of siteMeta.pages || []) for (const { facet, term } of group_chips(page.facets)) {
+    const key = JSON.stringify([facet, term])
+    counts.set(key, (counts.get(key) || 0) + 1)
+  }
+  const most = Math.log(Math.max(MANY, ...counts.values()))
+  return new Map([...counts].map(([key, n]) => [key, TINTS[Math.round(Math.log(n) / most * (TINTS.length - 1))]]))
+}
+
+const tints = label_tints()
+
+
+export function chip_look(facet, term) {
+  /** How one label's chip is coloured: by the colormap's rule for it, else by how much the site
+   *  uses it; as its facet for a label no page has. */
+  const colour = label_colour(facet, term)
+  if (colour) return { className: ' chip-mapped', style: { '--chip-map': colour } }
+  const tint = tints.get(JSON.stringify([facet, term]))
+  return tint === undefined ? { className: '', style: undefined } : { className: ' chip-tint', style: { '--chip-tint': `${tint}%` } }
 }
