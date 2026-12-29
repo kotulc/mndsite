@@ -6,7 +6,8 @@
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/router'
 import { AppTitle, AppTools, useAppBar } from './AppBar'
-import NavbarLink, { is_current } from './NavbarLink'
+import NavbarLink from './NavbarLink'
+import { group_of } from './groups'
 
 
 export default function Ribbon({ links, app = false }) {
@@ -16,23 +17,25 @@ export default function Ribbon({ links, app = false }) {
 
   const bar = useAppBar(asPath.replace(/[?#].*$/, ''))
 
-  // One is current: the nearest above this page
-  const current = links.filter(l => is_current(asPath, l.under ?? l.href)).sort((a, b) => b.href.length - a.href.length)[0]
+  const current = group_of(links, asPath)
 
   // Scrolled by hand: `scrollIntoView` would move the page too
   useEffect(() => {
     const here = row.current?.querySelector('[aria-current]')
-    if (here) row.current.scrollLeft = here.offsetLeft - (row.current.clientWidth - here.offsetWidth) / 2
+    const middle = e => { const { left, width } = e.getBoundingClientRect(); return left + width / 2 }
+    // The row scrolls, or on a phone the whole ribbon
+    if (here) for (const box of [row.current, row.current.parentElement]) box.scrollLeft += middle(here) - middle(box)
   }, [current])
 
   if (!links.length && !app) return null
   return (
-    <nav className={`site-ribbon${bar ? ' site-ribbon-app' : ''}`} aria-label="Sections">
-      {bar && <AppTitle {...bar} />}
+    <nav className="site-ribbon" aria-label="Sections">
+      {/* One for each column of the frame (styles/frame.css), empty or not */}
+      {bar?.title ? <AppTitle {...bar} /> : <span />}
       {!links.length ? <span /> : <div className="site-ribbon-row" ref={row}>
-        {links.map(link => <NavbarLink key={link.href} {...link} current={link === current} />)}
+        {links.map(link => <NavbarLink key={link.href} name={link.name} href={link.href} current={link === current} />)}
       </div>}
-      {bar && <AppTools {...bar} />}
+      {bar ? <div className="site-ribbon-end"><AppTools {...bar} /></div> : <span />}
     </nav>
   )
 }

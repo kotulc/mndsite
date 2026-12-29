@@ -47,7 +47,7 @@ html:is([data-theme="neo"], [data-theme="modern"]) .mnd-feed {
   color: var(--site-gray-900);
 }
 .mnd-feed > :nth-child(even) { --feed-card-fill: var(--feed-stripe); }
-.mnd-feed-entry { container: feed-card / inline-size; min-width: 0; margin-inline: .65rem; border: 1px solid var(--feed-border); border-radius: .25rem; background: var(--feed-card-fill, var(--feed-soft)); }
+.mnd-feed-entry { container: feed-card / inline-size; min-width: 0; border: 1px solid var(--feed-border); border-radius: .25rem; background: var(--feed-card-fill, var(--feed-soft)); }
 .mnd-feed-entry[open] {
   --feed-muted: var(--feed-active-meta);
   --feed-secondary: var(--feed-active-meta);
@@ -141,7 +141,7 @@ html:is([data-theme="neo"], [data-theme="modern"]) .mnd-feed {
 }
 :is(.mnd-feed-entry, .reading-subsection)[open] > .mnd-feed-summary > .mnd-feed-chevron { transform: rotate(225deg); }
 .mnd-feed-chevron-link { transform: rotate(-45deg); }
-.mnd-feed-site, .mnd-feed-meta-item { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mnd-feed-site { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mnd-feed-publication { white-space: nowrap; }
 .mnd-feed-info > .mnd-feed-meta > * + * { border-inline-start: 1px solid var(--feed-divider); padding-inline-start: .55rem; }
 .mnd-feed-context { display: grid; gap: .45rem; padding: 0 1.12rem .85rem; }
@@ -223,7 +223,6 @@ html:is([data-theme="neo"], [data-theme="modern"]) .mnd-feed {
   .mnd-feed-tags { grid-area: 2 / 1 / 3 / -1; }
 }
 @media (max-width: 520px) {
-  .mnd-feed-entry { margin-inline: .35rem; }
   :is(.mnd-feed-entry > .mnd-feed-summary, a.mnd-feed-entry) { padding-inline: .75rem; gap: .5rem; }
   .mnd-feed-entry[open] > .mnd-feed-summary { padding-inline: .85rem; }
   .mnd-feed-context, .mnd-feed-body { padding-inline: .85rem; }

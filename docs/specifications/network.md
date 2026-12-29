@@ -20,6 +20,7 @@ agreed to be in the index.
   "repo": "https://github.com/example/notes",
   "network": "https://index.example.org/",
   "app": "/play/",
+  "system": "/system.json",
   "charts": [
     { "title": "How it works", "text": "A tour", "url": "/_assets/decks/how.md", "page": "/overview" }
   ]
@@ -33,7 +34,8 @@ agreed to be in the index.
 | `description`, `icon`, `repo` | no | `description`, `icon`, `repo_url` |
 | `network` | no | `network`; left out when the index serves the site itself |
 | `app` | no | the first page with `layout: app` |
-| `charts` | yes | the site's own decks shown in a `stack` block or a `Deck`, each once, by the first page showing it |
+| `system` | no | the site's [system cards](/specifications/system-cards), when it has any |
+| `charts` | yes | the deck of its system cards, then the site's own decks shown in a `stack` block or a `Deck`, each once, by the first page showing it |
 
 - Addresses starting with `/` are from the site's root, wherever it is served.
 - Drafts are left out.

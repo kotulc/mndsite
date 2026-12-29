@@ -246,6 +246,8 @@ addEventListener('message', e => {
 - Send `mnd:bar` again whenever something in it changes.
 - A tool's `icon` is one SVG path on a `grid` by `grid` square. It may be `pressed`, `disabled`, or start a `group`.
 - Under 1200px there is no room beside the links: `mnd:bar-taken` says so, and the app draws its own bar.
+- An app can be searched from the site's box. It sends `mnd:finds` once, hears `mnd:find` with the `words` typed, and answers
+  `mnd:found` with those `words` and its `items` (`{ id, label, detail, icon }`). `mnd:pick` brings the `id` chosen.
 - With `ribbon: app` there are no links. The ribbon shows on the app's page alone, at any width.
 
 ## Network lists [#network]

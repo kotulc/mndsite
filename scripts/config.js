@@ -13,8 +13,8 @@ const DEFAULT_CONFIG_PATH = path.join(__dirname, '..', 'mndsite.yaml')
 
 const DISPLAY_ELEMENTS = {
   header:   ['date', 'reading_time', 'facets'],
-  toc:      ['description', 'sections', 'related'],
-  navbar:   ['browse', 'feed', 'github', 'theme'],
+  toc:      ['description', 'sections', 'media', 'activity', 'related'],
+  navbar:   ['theme', 'github', 'feed'],
 }
 
 const FACET_COLORS = { blue: 210, violet: 265, amber: 35, rose: 340, green: 150, teal: 190 }
@@ -41,6 +41,7 @@ const DEFAULTS = {
   description:    'none',
   repo_url:       'none',
   network:        'none',
+  cards:          './cards',
   rss:            false,
   landing_page:   'none',
   footer:         'default',
@@ -48,9 +49,10 @@ const DEFAULTS = {
   theme:          { default: DEFAULT_THEME, color: 'default', typeset: 'sans', navbar: 'none', footer: 'none' },
   display: {
     crumbs: true,
+    pages:  true,
     header: ['date', 'reading_time', 'facets'],
-    toc:    ['description', 'sections', 'related'],
-    navbar: ['browse', 'feed', 'github', 'theme'],
+    toc:    ['description', 'sections', 'media', 'activity', 'related'],
+    navbar: ['theme', 'github', 'feed'],
   },
   nav_order:      {},
   frontmatter: {
@@ -119,6 +121,28 @@ function resolve_network(raw) {
 }
 
 
+function resolve_cards(raw, dir) {
+  /** `cards`: where the site's system cards are, a folder, a page or a list of them, or `{ from, path,
+   *  components, name, title, description }`. Unsaid, a `cards` folder beside the config is read when it holds any. */
+  const usual = path.resolve(dir, DEFAULTS.cards)
+  if (raw === undefined) return fs.existsSync(usual) ? { from: [usual], path: '/system', components: '/components', name: 'System', found: true } : null
+  if (raw === false || (typeof raw !== 'object' && unset(raw))) return null
+  const said = typeof raw === 'object' && !Array.isArray(raw) ? raw : { from: raw }
+  const odd = Object.keys(said).find(key => !['from', 'path', 'components', 'name', 'title', 'description'].includes(key))
+  if (odd) throw new Error(`mndsite.yaml: 'cards' has no '${odd}' (it takes from, path, components, name, title, description)`)
+  const from = [said.from ?? DEFAULTS.cards].flat()
+  if (!from.length || from.some(f => typeof f !== 'string' || !f.trim())) throw new Error("mndsite.yaml: 'cards' must name a folder of cards, such as ./cards, or a list of pages that hold them")
+  const [route, components] = ['path', 'components'].map(key => {
+    const usual = key === 'path' ? 'system' : 'components'
+    const at = String(said[key] ?? usual).replace(/^\/+|\/+$/g, '')
+    if (!/^[a-z0-9][\w-]*$/i.test(at)) throw new Error(`mndsite.yaml: 'cards.${key}' must be one folder of the site, such as /${usual}/`)
+    return at
+  })
+  if (route === components) throw new Error("mndsite.yaml: 'cards.path' and 'cards.components' must be two folders")
+  return { from: from.map(f => path.resolve(dir, f)), path: `/${route}`, components: `/${components}`, name: optional(said.name) || 'System', title: optional(said.title), description: optional(said.description) }
+}
+
+
 function resolve_search(raw, network) {
   /** `search.global` (searched from the search bar) and `search.ping` (told the site's URL after
    *  each deploy): absolute HTTP(S) URLs, the network's when the site is in one, else MndSite's
@@ -164,7 +188,8 @@ function resolve_feed(raw) {
     }
     return entry.endsWith('/') || !/\.mdx?$/i.test(relative) ? relative + '/' : relative
   })
-  return { path: route ? '/' + route : '', include: [...new Set(include)] }
+  if (raw.network != null && typeof raw.network !== 'boolean') throw new Error("mndsite.yaml: 'feed.network' is true or false")
+  return { path: route ? '/' + route : '', include: [...new Set(include)], ...(raw.network && { network: true }) }
 }
 
 
@@ -261,7 +286,10 @@ function resolve_ribbon(raw) {
   return raw.map((item, i) => {
     const link = resolve_navbar_link(item || {}, i, 'ribbon')
     if (!link.href.startsWith('/')) throw new Error(`mndsite.yaml: 'display.ribbon[${i}]' leaves the site: the ribbon holds its own sections, as paths starting with /`)
-    return link
+    if (item.pages == null) return link
+    const pages = [item.pages].flat().map(page => typeof page === 'string' ? page.replace(/^\/+|\/+$/g, '') : '')
+    if (!pages.length || pages.some(page => !page)) throw new Error(`mndsite.yaml: 'display.ribbon[${i}].pages' lists the group's pages and folders, such as [guide, network/join]`)
+    return { ...link, pages }
   })
 }
 
@@ -319,16 +347,19 @@ function header_field_keys(facets) {
 function resolve_display(raw, facets) {
   const raw_display = { ...raw }
   for (const list of Object.keys(raw_display)) {
-    if (list === 'crumbs' || list === 'ribbon') continue
+    if (['crumbs', 'pages', 'ribbon'].includes(list)) continue
     if (!DISPLAY_ELEMENTS[list]) {
       throw new Error(
-        `mndsite.yaml: unknown display list '${list}' — use ${[...Object.keys(DISPLAY_ELEMENTS), 'ribbon', 'crumbs'].join(', ')}`
+        `mndsite.yaml: unknown display list '${list}' — use ${[...Object.keys(DISPLAY_ELEMENTS), 'ribbon', 'crumbs', 'pages'].join(', ')}`
       )
     }
   }
 
   const cfg = { ...DEFAULTS.display, ...raw_display }
   cfg.crumbs = as_bool('display.crumbs', raw_display.crumbs, DEFAULTS.display.crumbs)
+  cfg.pages = as_bool('display.pages', raw_display.pages, DEFAULTS.display.pages)
+  // Once the icon of the page list, which the search box and the sidebar's View now open
+  if (Array.isArray(cfg.navbar)) cfg.navbar = cfg.navbar.filter(item => item !== 'browse')
 
   cfg.ribbon = resolve_ribbon(raw_display.ribbon)
 
@@ -405,6 +436,7 @@ function load_config(yaml_path, { content, output } = {}) {
   cfg.related_links = resolve_related_links(raw.related_links)
   cfg.feed = resolve_feed(raw.feed)
   cfg.network = resolve_network(raw.network)
+  cfg.cards = resolve_cards(raw.cards, dir)
   cfg.search = resolve_search(raw.search, cfg.network)
   cfg.credit = resolve_credit(raw.credit)
   const readingCards = raw.reading_cards

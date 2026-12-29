@@ -9,6 +9,9 @@ jest.mock('../../components/SectionContext', () => ({
   find_page: jest.fn(),
 }))
 jest.mock('../../public/site-meta.json', () => ({}))
+// A block's name, without its count
+const names = container => [...container.querySelectorAll('.mnd-block-name')].map(name => name.textContent)
+
 jest.mock('../../site.config', () => ({
   display: { toc: ['description', 'sections', 'related'] },
 }))
@@ -30,7 +33,7 @@ jest.mock('next/router', () => ({
   }),
 }))
 
-const ORDER = ['description', 'sections', 'related']
+const ORDER = ['description', 'sections', 'media', 'activity', 'related']
 
 function mock_page(page, sections = []) {
   useSection.mockReturnValue({ page: { links: [], related: [], ...page }, sections })
@@ -97,7 +100,7 @@ test('test_page_contents_renders_labeled_description_first', () => {
   mock_page({ desc: 'A page about things.' }, [{ name: 'Fields', id: 'fields', level: 2 }])
   const { container } = render(<PageContents order={ORDER} />)
   const first = container.querySelector('.page-contents').firstElementChild
-  expect(first.querySelector('.panel-label')).toHaveTextContent('Description')
+  expect(names(first)).toEqual(['Description'])
   expect(first).toHaveTextContent('A page about things.')
 })
 
@@ -119,7 +122,7 @@ test('test_page_contents_elides_long_names_but_keeps_them_on_hover', () => {
   expect(link.textContent).not.toContain('column')
 })
 
-test('renders Related Pages, with outside links last, then Recent Posts', () => {
+test('renders the newest posts, then related pages with outside links last', () => {
   mock_page({ links: ['https://example.com/forum', '/other'] })
   find_page.mockImplementation(href => href === '/other' ? { name: 'Other', url: '/other' } : undefined)
   site_config.related_links = [
@@ -128,10 +131,9 @@ test('renders Related Pages, with outside links last, then Recent Posts', () => 
   ]
   siteMeta.recent_posts = [{ name: 'New post', href: '/new' }]
   const { container } = render(<PageContents order={ORDER} />)
-  expect([...container.querySelectorAll('.panel-label')].map(label => label.textContent))
-    .toEqual(['Related Pages', 'Recent Posts'])
-  expect([...container.querySelectorAll('.related-link a')].map(link => link.textContent))
-    .toEqual(['Other', 'Project guide', 'example.com', 'New post'])
+  expect(names(container)).toEqual(['Activity', 'Related pages'])
+  expect([...container.querySelectorAll('a')].map(link => link.textContent))
+    .toEqual(['New postPost', 'Other', 'Project guide', 'example.com'])
 })
 
 test('test_page_contents_omits_current_page', () => {
@@ -141,8 +143,7 @@ test('test_page_contents_omits_current_page', () => {
   site_config.related_links = [{ name: 'Here', href: '/here/' }]
   siteMeta.recent_posts = [{ name: 'Here', href: '/here/' }]
   const { container } = render(<PageContents order={ORDER} />)
-  expect([...container.querySelectorAll('.panel-label')].map(label => label.textContent))
-    .toEqual(['Related Pages'])
+  expect(names(container)).toEqual(['Related pages'])
   expect(screen.queryByRole('link', { name: 'Here' })).not.toBeInTheDocument()
 })
 
@@ -166,7 +167,7 @@ test('test_page_contents_external_links_on_one_host_are_told_apart', () => {
   /** Several links to one host each say where they go; a host linked once stays bare. */
   mock_page({ links: ['https://example.com/', 'https://example.com/a/one', 'https://example.com/two/', 'https://other.org/x'] })
   const { container } = render(<PageContents order={ORDER} />)
-  expect([...container.querySelectorAll('.related-link a')].map(link => link.textContent))
+  expect([...container.querySelectorAll('.page-contents-related a')].map(link => link.textContent))
     .toEqual(['example.com', 'one (example.com)', 'two (example.com)', 'other.org'])
 })
 
@@ -179,13 +180,12 @@ test('test_page_contents_drops_unresolved_internal_and_fragments', () => {
 })
 
 test('test_page_contents_links_and_related_share_one_section', () => {
-  /** Internal links and frontmatter recommendations share the Related Pages label. */
+  /** Internal links and frontmatter recommendations share one block. */
   find_page.mockReturnValue({ name: 'Styling', url: '/features/styling' })
   mock_page({ links: ['/features/styling'], related: [{ name: 'Metadata', url: '/features/metadata' }] })
   const { container } = render(<PageContents order={ORDER} />)
-  const labels = [...container.querySelectorAll('.panel-label')].map(l => l.textContent)
-  expect(labels.filter(l => l === 'Related Pages')).toHaveLength(1)
-  expect(container.querySelectorAll('.related-link')).toHaveLength(2)
+  expect(names(container)).toEqual(['Related pages'])
+  expect(container.querySelectorAll('.page-contents-related a')).toHaveLength(2)
 })
 
 test('test_page_contents_follows_the_supplied_order', () => {
@@ -193,7 +193,7 @@ test('test_page_contents_follows_the_supplied_order', () => {
   mock_page({ desc: 'Summary.' }, [{ name: 'Fields', id: 'fields', level: 2 }])
   render(<PageContents order={['sections']} />)
   expect(screen.queryByText('Summary.')).not.toBeInTheDocument()
-  expect(screen.getByText('Page sections')).toBeInTheDocument()
+  expect(screen.getByText('Sections')).toBeInTheDocument()
 })
 
 test('test_page_contents_related_leaves_panel_open_on_click', () => {
@@ -213,6 +213,16 @@ test('section links retain their native fragment destination when dismissing Con
   expect(link).toHaveAttribute('href', '#fields')
   fireEvent.click(link)
   expect(on_close).toHaveBeenCalled()
+})
+
+test('a block folded stays folded on the next page', () => {
+  mock_page({ desc: 'Summary.' })
+  const { unmount } = render(<PageContents order={ORDER} />)
+  fireEvent.click(screen.getByText('Description'))
+  unmount()
+  const { container } = render(<PageContents order={ORDER} />)
+  expect(container.querySelector('details')).not.toHaveAttribute('open')
+  localStorage.clear()
 })
 
 describe('cap_name', () => {

@@ -1,10 +1,11 @@
-import { createElement, Fragment, useState } from 'react'
-import Markdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
+import { createElement, Fragment, lazy, Suspense, useState } from 'react'
 import { normalize_tags } from './card-meta.mjs'
 import { FacetChip, FeedCard } from './FeedCard'
 
 export { FeedCard }
+
+// Only a post opened in place is read as Markdown; a list of links never is
+const Markdown = lazy(() => import('./FeedMarkdown'))
 
 const media_labels = { article: 'Article', podcast: 'Podcast', youtube: 'YouTube', vimeo: 'Vimeo', audio: 'Audio', video: 'Video', image: 'Image', link: 'Source' }
 const post_icons = {
@@ -119,6 +120,9 @@ function post_type(entry, source, url) {
   return url ? 'link' : 'article'
 }
 
+/** What the reader is offered to show, by an entry's media. */
+export const MEDIA_NAMES = { article: 'Articles', video: 'Video', audio: 'Audio', image: 'Pictures', link: 'Links' }
+
 export function entryMediaType(entry) {
   const source = entry.sources?.[0]
   return post_type(entry, source, web_url(source?.url))
@@ -202,7 +206,7 @@ function Post({ entry, open, focus_on_open, toggle, default_source, resolve_imag
       .map(value => ({ ...facet, value })))
   const show_draft_chip = entry.draft && !publication_controls
   const publication = entry.date && (!entry.draft || publication_controls)
-    ? <time className="mnd-feed-publication" dateTime={entry.date}>{!publication_controls && 'Published '}{entry.date}</time>
+    ? <time className="mnd-feed-publication" dateTime={entry.date}>{!publication_controls && !entry.update && 'Published '}{entry.date}</time>
     : !publication_controls && <span className="mnd-feed-publication">{entry.draft ? 'Unpublished' : 'Published'}</span>
 
   function markdown_url(url, key, node) {
@@ -222,7 +226,7 @@ function Post({ entry, open, focus_on_open, toggle, default_source, resolve_imag
         {show_draft_chip && <FacetChip facet={{ name: 'status', label: 'Status', value: 'draft' }} />}
         {chips.map(facet => <FacetChip key={`${facet.name}:${facet.value}`} facet={facet} />)}
       </span>
-    )} badge={!publication_controls && <span className="mnd-feed-type" data-media={kind}>
+    )} badge={!publication_controls && !entry.update && <span className="mnd-feed-type" data-media={kind}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
             <path d={icon} />
@@ -235,13 +239,13 @@ function Post({ entry, open, focus_on_open, toggle, default_source, resolve_imag
         </div>
       )}
       <div className="mnd-feed-prose">
-        {entry.externalContent ? <ExternalContent content={entry.externalContent} text={entry.body} /> : <Markdown skipHtml remarkPlugins={[remarkGfm]}
+        {entry.externalContent ? <ExternalContent content={entry.externalContent} text={entry.body} /> : <Suspense fallback={null}><Markdown skipHtml
           urlTransform={markdown_url}
           components={{
             a: ({ href, title, children }) => <PostLink href={href} title={title}
               resolve_media={url => resolve_image?.(url, entry)}>{children}</PostLink>,
             img: ({ src, alt }) => src ? <img src={src} alt={alt || ''} loading="lazy" referrerPolicy="no-referrer" /> : <span>{alt}</span>,
-          }}>{entry.body}</Markdown>}
+          }}>{entry.body}</Markdown></Suspense>}
       </div>
       {entry.href && <a className="mnd-feed-permalink" href={entry.href} target="_blank" rel="noreferrer">Open full post</a>}
     </FeedCard>

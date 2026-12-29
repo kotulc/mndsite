@@ -57,22 +57,22 @@ async function open(pathname, query = {}) {
 const type = (box, value) => act(async () => { box.focus(); fireEvent.change(box, { target: { value } }) })
 const press = (box, key) => act(async () => { fireEvent.keyDown(box, { key }) })
 const enter = box => act(async () => { fireEvent.submit(box.form) })
-const results = () => [...document.querySelectorAll('.browse-result > a')].map(a => a.textContent)
+const results = () => [...document.querySelectorAll('.browse-result .mnd-feed-title')].map(a => a.textContent)
 const held = () => screen.queryAllByRole('button', { name: /^Remove / }).map(b => b.textContent.replace('×', ''))
 
 
 test('shows a short body excerpt and marks a literal, case-insensitive match', async () => {
   await open('/browse', { q: 'c++ tools' })
   const result = document.querySelector('.browse-result')
-  expect(result.querySelector('p')).toHaveTextContent('Build the C++ tools before publishing')
-  expect(result.querySelector('p').textContent.length).toBeLessThan(200)
+  expect(result.querySelector('.mnd-feed-search-excerpt')).toHaveTextContent('Build the C++ tools before publishing')
+  expect(result.querySelector('.mnd-feed-search-excerpt').textContent.length).toBeLessThan(200)
   expect([...result.querySelectorAll('mark')].map(mark => mark.textContent)).toEqual(['C++', 'tools'])
 })
 
 test.each([
   ['deployment', 'a[href*="/guides/release"] mark', 'Deployment'],
-  ['guides/release', 'p mark', 'guides/release'],
-  ['stable', '.tag-list mark', 'stable'],
+  ['guides/release', '.mnd-feed-meta mark', 'guides/release'],
+  ['stable', '.mnd-feed-tags mark', 'stable'],
 ])('marks the visible source of a %s match', async (term, selector, expected) => {
   await open('/browse', { q: term })
   expect(document.querySelector('.browse-result').querySelector(selector)).toHaveTextContent(expected)
@@ -122,7 +122,7 @@ test('the arrows take an offered tag, which leaves the words not used for it', a
   const box = await open('/about')
   await type(box, 'overview sta')
   await press(box, 'ArrowDown')
-  expect(document.getElementById(box.getAttribute('aria-activedescendant'))).toHaveTextContent('stable1')
+  expect(document.getElementById(box.getAttribute('aria-activedescendant'))).toHaveTextContent(/^stable$/)
   await enter(box)
   expect(held()).toEqual(['stable'])
   expect(box.value).toBe('overview')
@@ -146,4 +146,24 @@ test('Escape closes the panel and keeps what is typed', async () => {
   await press(box, 'Escape')
   expect(screen.queryByRole('listbox')).toBeNull()
   expect(box.value).toBe('dep')
+})
+
+test('on an app\'s page what the app holds is offered first, and Enter chooses it', async () => {
+  const site = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'site-app' }))
+  const app = site.appendChild(document.createElement('iframe')).contentWindow
+  const sent = jest.spyOn(app, 'postMessage').mockImplementation(() => {})
+  const say = (data, source = app) => act(async () => { window.dispatchEvent(new MessageEvent('message', { origin: window.location.origin, source, data })) })
+  const box = await open('/system/explore')
+  await say({ type: 'mnd:finds' })
+  await type(box, 'theme')
+  expect(sent).toHaveBeenCalledWith({ type: 'mnd:find', words: 'theme' }, window.location.origin)
+  const items = [{ id: 'look', label: 'Theme maker', detail: 'service', icon: 'tag' }, { id: 7, label: 'odd' }]
+  await say({ type: 'mnd:found', words: 'theme', items }, window)
+  expect(screen.queryByText('In this view')).toBeNull()
+  await say({ type: 'mnd:found', words: 'theme', items })
+  expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['Theme makerservice', expect.stringContaining('Themes'), expect.stringContaining('See it in Pages')])
+  await enter(box)
+  expect(sent).toHaveBeenCalledWith({ type: 'mnd:pick', id: 'look' }, window.location.origin)
+  expect(box).toHaveValue('')
+  site.remove()
 })

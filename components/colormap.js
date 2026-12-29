@@ -56,10 +56,10 @@ const tints = label_tints()
 
 
 export function chip_look(facet, term) {
-  /** How one label's chip is coloured: by the colormap's rule for it, else by how much the site
-   *  uses it; as its facet for a label no page has. */
+  /** How one label's chip is coloured: in the colormap's colour for it, else the accent, the stronger the more
+   *  the site uses it; as its facet for a label no page has. */
   const colour = label_colour(facet, term)
-  if (colour) return { className: ' chip-mapped', style: { '--chip-map': colour } }
   const tint = tints.get(JSON.stringify([facet, term]))
+  if (colour) return { className: ' chip-mapped', style: { '--chip-map': colour, ...(tint !== undefined && { '--chip-tint': `${tint}%` }) } }
   return tint === undefined ? { className: '', style: undefined } : { className: ' chip-tint', style: { '--chip-tint': `${tint}%` } }
 }

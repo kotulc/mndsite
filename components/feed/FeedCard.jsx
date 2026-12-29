@@ -58,15 +58,15 @@ function reveal_as_it_resizes(element, header, bounds = () => element.getBoundin
   return stop
 }
 
-export function FacetChip({ facet: { name, label, hue, value } }) {
+export function FacetChip({ facet: { name, label, hue, value }, children = value }) {
   // Coloured as the same label is everywhere on the site; one no page has, a draft's status, as its facet
   const look = chip_look(name, value)
   return <span className={`mnd-feed-facet${look.className}`} title={`${label}: ${value}`}
     data-status={name === 'status' && !look.style ? value.toLowerCase() : undefined}
-    style={look.style ?? (hue === undefined ? undefined : { '--facet-hue': hue })}>{value}</span>
+    style={look.style ?? (hue === undefined ? undefined : { '--facet-hue': hue })}>{children}</span>
 }
 
-export function FeedCard({ title, meta, tags, badge, excerpt, searchExcerpt, preview = searchExcerpt, href, open, focusOnOpen, toggle, children }) {
+export function FeedCard({ title, name = title, meta, tags, badge, excerpt, searchExcerpt, preview = searchExcerpt, href, open, focusOnOpen, toggle, children }) {
   const summary = useRef(null)
 
   useBrowserLayoutEffect(() => {
@@ -90,7 +90,7 @@ export function FeedCard({ title, meta, tags, badge, excerpt, searchExcerpt, pre
 
   const heading = <>
     <span className="mnd-feed-info">
-      <span className="mnd-feed-title" title={title}>{title}</span>
+      <span className="mnd-feed-title" title={title}>{name}</span>
       <span className="mnd-feed-meta">{meta}</span>
       {(!open || href) && preview && <span className="mnd-feed-search-excerpt">{preview}</span>}
     </span>

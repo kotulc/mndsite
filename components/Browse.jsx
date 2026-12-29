@@ -1,10 +1,10 @@
-/** The Pages listing: every page by folder, narrowed in place by the search box and by labels. */
+/** The Pages listing: every page by folder, each as the feed shows a post, narrowed in place by the search box and by labels. */
 import { useMemo } from 'react'
-import Link from 'next/link'
 import siteConfig from '../site.config'
 import { route_label } from './Breadcrumbs'
 import LabelRow from './LabelRow'
-import TagList from './TagList'
+import { FacetChip, FeedCard } from './feed/FeedCard'
+import { field_label } from './facets'
 import { found, pages, shown_phrase } from './pageSearch'
 import { useSiteSearch } from './SiteSearch'
 import { GlobalResults } from './GlobalSearch'
@@ -16,12 +16,16 @@ function counted(n, word) {
 }
 
 
+const HOLDS = new Set(pages.map(({ url }) => url.slice(0, url.lastIndexOf('/')) || '/'))
+/** The folder a page is in; a folder's index is in it. */
+const folder_of = url => HOLDS.has(url) ? url : url.slice(0, url.lastIndexOf('/')) || '/'
+
+
 function by_folder(rows) {
-  /** Rows under the folder each is in, folders in the sidebar's order; a folder's index is in it. */
+  /** Rows under the folder each is in, folders in the sidebar's order. */
   const folders = new Map()
-  const holds = new Set(pages.map(({ url }) => url.slice(0, url.lastIndexOf('/')) || '/'))
   for (const row of rows) {
-    const at = holds.has(row.url) ? row.url : row.url.slice(0, row.url.lastIndexOf('/')) || '/'
+    const at = folder_of(row.url)
     if (!folders.has(at)) folders.set(at, [])
     folders.get(at).push(row)
   }
@@ -36,7 +40,7 @@ function folder_name(at) {
 }
 
 
-function SearchResult({ page, chips, body, phrase, highlights, onPick }) {
+function SearchResult({ page, chips, body, phrase, highlights }) {
   const match = pageSearchMatch(body, phrase)
   let excerpt = page.desc || page.excerpt
   if (match?.card || (phrase && !(page.desc && phrase.test(page.desc)))) {
@@ -48,11 +52,15 @@ function SearchResult({ page, chips, body, phrase, highlights, onPick }) {
     !(excerpt && phrase.test(excerpt)) && !chips.some(chip => phrase.test(chip.term))
   const renderLabel = value => highlight(value, highlights)
   return <li className="browse-result">
-    <Link href={match?.card ? { pathname: page.url, hash: match.card.id } : page.url}>{renderLabel(page.name)}</Link>
-    {match?.card && <p>{renderLabel(sectionSearchLabel(match.card))}</p>}
-    {showPath && <p>{renderLabel(page.url)}</p>}
-    {excerpt && <p>{renderLabel(excerpt)}</p>}
-    <TagList tags={chips} renderLabel={highlights ? renderLabel : undefined} onPick={onPick} />
+    <FeedCard href={match?.card ? { pathname: page.url, hash: match.card.id } : page.url} title={page.name} name={renderLabel(page.name)}
+      meta={<>
+        <span className="mnd-feed-site">{folder_name(folder_of(page.url))}</span>
+        {match?.card && <span className="mnd-feed-site">{renderLabel(sectionSearchLabel(match.card))}</span>}
+        {showPath && <span className="mnd-feed-site">{renderLabel(page.url)}</span>}
+      </>}
+      preview={excerpt && renderLabel(excerpt)}
+      tags={chips.length > 0 && <span className="mnd-feed-tags">{chips.map(chip =>
+        <FacetChip key={`${chip.facet}:${chip.term}`} facet={{ name: chip.facet, label: field_label(chip.group), value: chip.term }}>{renderLabel(chip.term)}</FacetChip>)}</span>} />
   </li>
 }
 
@@ -62,10 +70,9 @@ export default function Browse() {
   const searching = !!term
   const matches = useMemo(() => found(pages, { labels, term, content, ranked: true }), [labels, term, content])
   const highlights = searchHighlights(term)
-  const pick = label => { if (!labels.some(l => l.key === label.key)) toggle(label) }
-  const list = rows => <ul className="browse-results">
+  const list = rows => <ul className="mnd-feed browse-results">
     {rows.map(row => <SearchResult key={row.url} page={row.page} chips={row.chips} body={content?.[row.url]}
-      phrase={shown_phrase(row, term, content?.[row.url])} highlights={highlights} onPick={pick} />)}
+      phrase={shown_phrase(row, term, content?.[row.url])} highlights={highlights} />)}
   </ul>
 
   // All sites: other sites' results over this site's, which never wait for them

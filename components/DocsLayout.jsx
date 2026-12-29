@@ -1,6 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import DocsTheme from 'nextra-theme-docs'
 import { SectionProvider } from './SectionContext'
+import { grouped } from './groups'
+import { ribbon_links } from './Ribbon'
+import siteConfig from '../site.config'
+import siteMeta from '../public/site-meta.json'
+import topLevel from '../pages/_meta.json'
+
+const RIBBON = ribbon_links(siteConfig.display.ribbon, topLevel, siteMeta.pages || [])
 
 export default function DocsLayout(props) {
   useEffect(() => {
@@ -43,11 +50,15 @@ export default function DocsLayout(props) {
     }
   }, [props.pageOpts.filePath])
 
+  // The tree and the links to the next page keep to the page's own group
+  const { pageMap, route } = props.pageOpts
+  const pageOpts = useMemo(() => ({ ...props.pageOpts, pageMap: grouped(pageMap, RIBBON, route) }), [props.pageOpts, pageMap, route])
+
   // Nextra gives a `raw` page no <main> of its own (`layout: landing`, scripts/ingest.js)
   const landing = props.pageOpts.frontMatter?.layout === 'raw'
   return (
     <SectionProvider headings={props.pageOpts.headings} filePath={props.pageOpts.filePath} landing={landing}>
-      <DocsTheme {...props}>
+      <DocsTheme {...props} pageOpts={pageOpts}>
         {landing ? <main className="site-landing">{props.children}</main> : props.children}
       </DocsTheme>
     </SectionProvider>

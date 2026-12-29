@@ -35,7 +35,7 @@ frontmatter:
 display:
   crumbs: true
   header: [date, reading_time, facets]
-  toc: [description, sections, related]
+  toc: [description, sections, media, activity, related]
   ribbon:
     - { title: About, url: /about/ }
     - { title: Getting started, url: /getting-started/ }
@@ -43,11 +43,10 @@ display:
     - { title: Configuration, url: /configuration/ }
     - { title: Updates, url: /updates/ }
   navbar:
-    - { title: Docs, url: /about/, icon: docs }
-    - browse
-    - feed
-    - github
     - theme
+    - { title: Docs, url: /about/, icon: docs }
+    - github
+    - feed
 
 # Appearance and site-wide links
 theme:

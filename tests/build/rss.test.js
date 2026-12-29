@@ -80,8 +80,8 @@ describe('static RSS feed', () => {
     expect(cards.map(card => card.href)).toEqual(['/guide', '/updates/new'])
     expect(cards.map(card => card.summary)).toEqual(['First paragraph.', 'An authored post description.'])
     expect(JSON.parse(read('public/site-meta.json')).recent_posts).toEqual([
-      { href: '/guide', name: 'Selected guide' },
-      { href: '/updates/new', name: 'Selected update' },
+      { href: '/guide', name: 'Selected guide', date: '2026-10-12' },
+      { href: '/updates/new', name: 'Selected update', date: '2026-10-10' },
     ])
     const rss = new DOMParser().parseFromString(read('public/rss.xml'), 'text/xml')
     expect(rss.querySelector('channel > link').textContent).toBe('https://example.org/project/news/feed/')

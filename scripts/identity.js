@@ -1,6 +1,6 @@
 /**
- * What a site says of itself (`mnd.json`): its name, its line, the index it belongs to, its app and
- * the charts it holds. An index reads it (docs/specifications/network.md); naming the index here is
+ * What a site says of itself (`mnd.json`): its name, its line, the index it belongs to, its app, its
+ * system cards and the charts it holds. An index reads it (docs/specifications/network.md); naming the index here is
  * the site's agreement to be in it.
  */
 const fs   = require('fs')
@@ -41,7 +41,7 @@ function charts_of(shown, config) {
 }
 
 
-function identity(config, { app, shown }) {
+function identity(config, { app, shown, system }) {
   return {
     version: 1,
     title: config.title,
@@ -51,6 +51,8 @@ function identity(config, { app, shown }) {
     // A site served by an index is on its list already
     ...(config.network && config.network !== '/' && { network: config.network }),
     ...(app && { app: `${app.replace(/\/*$/, '')}/` }),
+    // Its system cards, for the index to read whole
+    ...(system && { system: '/system.json' }),
     charts: charts_of(shown, config),
   }
 }

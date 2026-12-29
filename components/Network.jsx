@@ -3,6 +3,7 @@
  *  site in no network shows nothing. What the index answers is text and web addresses, never HTML. */
 import { useEffect, useState } from 'react'
 import siteConfig from '../site.config'
+import { NEWS } from './activity.mjs'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 const index = () => siteConfig.network || ''
@@ -10,7 +11,6 @@ const index = () => siteConfig.network || ''
 const USUAL = { projects: 24, activity: 10, charts: 24 }
 const FROM = { projects: 'network', activity: 'activity', charts: 'charts' }
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
-const NEWS = { joined: () => 'joined', added: e => many(e.count, 'new page'), updated: e => `${many(e.count, 'page')} updated`, post: () => 'posted' }
 
 const web = value => typeof value === 'string' && /^https?:\/\//i.test(value)
 const text = value => typeof value === 'string' ? value : ''

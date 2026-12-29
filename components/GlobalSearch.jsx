@@ -5,6 +5,7 @@
  * browser. The service is asked in the background: this site's results never wait for it, and
  * stand alone when it fails or finds nothing.
  */
+import { FacetChip, FeedCard } from './feed/FeedCard'
 import { useEffect, useState } from 'react'
 import siteConfig from '../site.config'
 import { highlight } from './searchExcerpt'
@@ -62,12 +63,12 @@ function valid(result) {
 export function useGlobalMode() {
   /** Whether search covers all sites, as the reader last chose; `told` while the toggle explains
    *  itself after the reader turned it on. */
-  const [on, setOn] = useState(false)
+  const [on, setOn] = useState(true)
   const [told, setTold] = useState(false)
 
   // Read after mounting, so the server's markup and the first render agree
   useEffect(() => {
-    try { setOn(localStorage.getItem(STORE) === '1') } catch { /* storage blocked: local */ }
+    try { const kept = localStorage.getItem(STORE); if (kept) setOn(kept === '1') } catch { /* storage blocked: as it was */ }
   }, [])
 
   const set = (value, { tell = false } = {}) => {
@@ -85,6 +86,29 @@ export function wake() {
   if (woken) return
   woken = true
   fetch(address(''), { credentials: 'same-origin' }).catch(() => { /* the search itself tells */ })
+}
+
+
+// An index also tells which pages of its sites have a tag, beside where it answers searches
+const TAGS = /\/api\/search$/.test(SERVICE) ? SERVICE.replace(/search$/, 'tags') : ''
+let asked
+let told_of = new Map()
+
+
+export function useTagSites(on) {
+  /** Which pages of other sites have a tag, while search covers them: `ask` reads it once a visit, and `of(term)` gives
+   *  `[{ title, count, pages }]`, a site each. Nothing typed is sent. */
+  const [got, setGot] = useState(told_of)
+  const ask = () => {
+    if (!on || !TAGS) return
+    asked ??= fetch(new URL(TAGS, location.origin), { credentials: 'same-origin' }).then(answer => answer.ok ? answer.json() : null)
+      .then(body => {
+        const site = s => typeof s?.title === 'string' && typeof s.url === 'string' && Array.isArray(s.pages) && elsewhere({ url: s.url, site: s })
+        if (Array.isArray(body?.tags)) told_of = new Map(body.tags.filter(t => typeof t?.name === 'string' && Array.isArray(t.sites)).map(t => [t.name, t.sites.filter(site)]))
+      }).catch(() => { /* this site's own are told alone */ })
+    asked.then(() => setGot(told_of))
+  }
+  return { ask, of: term => on ? got.get(term.toLowerCase()) ?? [] : [] }
 }
 
 
@@ -156,14 +180,14 @@ export function GlobalResults({ results, highlights }) {
    *  under them, and the rest when asked. */
   const [all, setAll] = useState(false)
   const mark = value => highlight(value, highlights)
-  return <><ul className="browse-results">
+  return <><ul className="mnd-feed browse-results">
     {(all ? results : results.slice(0, BRIEF)).map(result => {
       const tags = (Array.isArray(result.tags) ? result.tags : []).filter(tag => typeof tag === 'string')
       return <li key={result.url} className="browse-result">
-        <a href={result.url}>{mark(result.title)}</a>
-        <p className="search-source">{result.site.title}{typeof result.date === 'string' && ` · ${result.date}`}</p>
-        {typeof result.summary === 'string' && <p>{mark(result.summary)}</p>}
-        {tags.length > 0 && <p className="search-source">{tags.join(' · ')}</p>}
+        <FeedCard href={result.url} title={result.title} name={mark(result.title)}
+          meta={<><span className="mnd-feed-site">{result.site.title}</span>{typeof result.date === 'string' && <time className="mnd-feed-publication">{result.date}</time>}</>}
+          preview={typeof result.summary === 'string' && mark(result.summary)}
+          tags={tags.length > 0 && <span className="mnd-feed-tags">{tags.map(tag => <FacetChip key={tag} facet={{ name: 'tags', label: 'Tag', value: tag }} />)}</span>} />
       </li>
     })}
   </ul>

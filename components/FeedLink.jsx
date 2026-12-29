@@ -1,8 +1,5 @@
-/**
- * Feed navigation and the subscription link shown on the feed page.
- */
+/** The navbar's link to the feed: its page, or without one the RSS file itself. */
 import Link from 'next/link'
-import { useRouter } from 'next/router'
 import siteConfig from '../site.config'
 
 
@@ -15,7 +12,7 @@ const RSS_ICON = (
 
 
 const section = siteConfig.feed?.path
-const rssUrl = siteConfig.rss && new URL('rss.xml', siteConfig.rss.site_url).href
+export const rss_url = siteConfig.rss && new URL('rss.xml', siteConfig.rss.site_url).href
 
 export default function FeedLink() {
   if (section) return (
@@ -23,16 +20,10 @@ export default function FeedLink() {
       {RSS_ICON}
     </Link>
   )
-  if (!rssUrl) return null
+  if (!rss_url) return null
   return (
-    <a href={rssUrl} className="mnd-tool icon-link" type="application/rss+xml" aria-label="Subscribe to RSS" title="Subscribe to RSS">
+    <a href={rss_url} className="mnd-tool icon-link" type="application/rss+xml" aria-label="Subscribe to RSS" title="Subscribe to RSS">
       {RSS_ICON}
     </a>
   )
-}
-
-export function FeedSubscription() {
-  const { pathname } = useRouter()
-  if (!rssUrl || pathname !== section) return null
-  return <a className="feed-subscribe" href={rssUrl} type="application/rss+xml">Subscribe via RSS</a>
 }

@@ -60,7 +60,7 @@ The request carries no custom headers, and no cookies or credentials to another 
 
 ## Client behavior [#client]
 
-1. Search is local by default. The mode the reader picks is remembered in the browser.
+1. Search covers all sites by default. The mode the reader picks is remembered in the browser.
 2. In global mode, local results show at once while the service answers. Its results go above
    them while the reader's text is unchanged, however late they come: five at first, the rest on
    request. An answer is kept for the visit.
@@ -73,7 +73,7 @@ The request carries no custom headers, and no cookies or credentials to another 
 
 ## Test Cases
 
-- Checked in a browser against a service answering this contract: local by default; the
-  globe turns it on and explains it; the mode survives a reload; off returns local results; a
+- Checked in a browser against a service answering this contract: all sites by default; the
+  globe turns it off and on, and explains it; the mode survives a reload; off returns local results; a
   failing service, an empty answer and one slower than 3 seconds leave local results with a note;
   a late answer goes above them. Automated tests follow once the design settles.

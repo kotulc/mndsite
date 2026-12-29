@@ -14,7 +14,6 @@ test('the root landing page and logo link to About', () => {
   const base = JSON.parse(page.getElementById('__NEXT_DATA__').textContent).assetPrefix || ''
   expect(page.querySelector('main a').getAttribute('href')).toBe(base + '/about/')
   expect(page.querySelector('.site-logo').closest('a').getAttribute('href')).toBe(base + '/about/')
-  expect(page.querySelector('nav a[aria-label="Browse pages"]').getAttribute('href')).toBe(base + '/browse/')
 })
 
 test('test_build_assets_copied', () => {
@@ -40,19 +39,16 @@ test('published documentation links to the exported Feed page and current reposi
   expect(updates.querySelector('main h1').textContent).toBe('Feed')
   // The navbar's box and the phone menu's, as on any page
   expect(updates.querySelectorAll('input[type="search"]')).toHaveLength(2)
-  expect(updates.querySelector('nav input[aria-label="Search site"]').form.getAttribute('action'))
+  expect(updates.querySelector('nav input[aria-label="Search all sites"]').form.getAttribute('action'))
     .toBe(base + '/browse/')
   expect(home.querySelector('nav a[type="application/rss+xml"]')).toBeNull()
-  const rss = updates.querySelector('article a[type="application/rss+xml"]')
-  expect(rss.previousElementSibling).toBe(updates.querySelector('main h1'))
+  const rss = updates.querySelector('.nextra-toc .mnd-block a[type="application/rss+xml"]')
   expect(updates.querySelector('main .nx-border-t a[title]')).toBeNull()
   expect(read('updates/welcome/index.html').querySelector('main .nx-border-t a[title]')).not.toBeNull()
   expect(read('about/index.html').querySelector('main .nx-border-t a[title]')).not.toBeNull()
-  expect([...updates.querySelectorAll('.nextra-sidebar-container button')].some(button => button.textContent.trim() === 'Updates'))
-    .toBe(true)
   expect([...updates.querySelectorAll('.nextra-sidebar-container a[href*="/updates/"]')].map(a => a.textContent))
     .toEqual(['Publishing Updates', 'Welcome'])
-  expect(rss.textContent).toBe('Subscribe via RSS')
+  expect(rss.querySelector('span').firstChild.textContent).toBe('Subscribe via RSS')
   expect(rss.getAttribute('href')).toBe('https://kotulc.github.io/mndsite/rss.xml')
   expect(fs.existsSync(path.join(OUT, 'rss.xml'))).toBe(true)
   const posts = JSON.parse(fs.readFileSync(path.join(OUT, 'post-feed.json'), 'utf8'))
@@ -74,7 +70,7 @@ test('article search and labels link to the published page results', () => {
   const article = parse('about/index.html')
   const base = JSON.parse(article.getElementById('__NEXT_DATA__').textContent).assetPrefix || ''
   const link = meta.browse === '/' ? base + '/' : base + meta.browse + '/'
-  expect(article.querySelector('nav input[aria-label="Search site"]').form.getAttribute('action')).toBe(link)
+  expect(article.querySelector('nav input[aria-label="Search all sites"]').form.getAttribute('action')).toBe(link)
   expect(article.querySelector('.tag-list a.chip-tags').getAttribute('href')).toContain((meta.browse === '/' ? base + '/?' : link + '?'))
   const listingPath = meta.browse === '/' ? 'index.html' : meta.browse.slice(1) + '/index.html'
   const listing = parse(listingPath)
@@ -85,7 +81,7 @@ test('article search and labels link to the published page results', () => {
   expect(listing.querySelector('.nextra-sidebar-container a[href$="/about/"]')).not.toBeNull()
   const results = [...listing.querySelectorAll('.browse-result > a')]
   expect(results).toHaveLength(meta.pages.length)
-  expect(results.some(link => link.textContent === 'Roadmap')).toBe(false)
+  expect(results.some(link => link.querySelector('.mnd-feed-title').textContent === 'Roadmap')).toBe(false)
 })
 
 test('exported Contents links resolve to the rendered headings', () => {
@@ -93,21 +89,21 @@ test('exported Contents links resolve to the rendered headings', () => {
   const page = new DOMParser().parseFromString(html, 'text/html')
   const toc = page.querySelector('.nextra-toc')
   expect(toc).not.toBeNull()
-  expect([...toc.querySelectorAll('.panel-label')].slice(0, 2).map(label => label.textContent))
-    .toEqual(['Description', 'Page sections'])
+  expect([...toc.querySelectorAll('.mnd-block-name')].slice(0, 2).map(name => name.textContent))
+    .toEqual(['Description', 'Sections'])
   expect(page.querySelector('.nextra-menu-desktop a[href^="#"]')).toBeNull()
   const links = toc.querySelectorAll('a[href^="#"]')
   expect(links.length).toBeGreaterThan(0)
   for (const link of links) expect(page.getElementById(link.hash.slice(1))).not.toBeNull()
 })
 
-test('the article sidebar shows related pages and recent posts above the footer', () => {
+test('the article sidebar shows activity and related pages above the footer', () => {
   const html = fs.readFileSync(path.join(OUT, 'configuration/index.html'), 'utf8')
   const page = new DOMParser().parseFromString(html, 'text/html')
-  const blocks = [...page.querySelectorAll('.nextra-toc .page-contents-block')]
-  expect(blocks.map(block => block.querySelector('.panel-label').textContent))
-    .toEqual(['Description', 'Related Pages', 'Recent Posts'])
-  const relatedLinks = [...blocks[1].querySelectorAll('a')].map(link => ({
+  const blocks = [...page.querySelectorAll('.nextra-toc .mnd-block')]
+  expect(blocks.map(block => block.querySelector('.mnd-block-name').textContent))
+    .toEqual(['Description', 'Sections', 'Activity', 'Related pages'])
+  const relatedLinks = [...blocks[3].querySelectorAll('a')].map(link => ({
     text: link.textContent,
     href: link.getAttribute('href'),
   }))
@@ -115,7 +111,7 @@ test('the article sidebar shows related pages and recent posts above the footer'
     { text: 'github.com', href: 'https://github.com/kotulc/mndsite/blob/main/CHANGELOG.md' },
     { text: 'MndSite on GitHub', href: 'https://github.com/kotulc/mndsite' },
   ]))
-  expect([...blocks[2].querySelectorAll('a')].map(link => link.title))
+  expect([...blocks[2].querySelectorAll('a')].map(link => link.querySelector('span').firstChild.textContent))
     .toEqual(['Publishing Updates', 'Welcome'])
   expect(page.querySelector('.support-banner')).toBeNull()
   const footerIcon = page.querySelector('footer .site-footer-icon.site-icon-mask')

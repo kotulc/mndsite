@@ -2,7 +2,7 @@
  *  A tag is named by itself (`?tag=guide`), another facet's label with its facet (`?tag=status:stable`). */
 import siteConfig from '../site.config'
 import { normalize_tags } from './feed/card-meta.mjs'
-import { facet_keys } from './facets'
+import { facet_keys, field_label } from './facets'
 
 const FACETS = siteConfig.frontmatter?.facets || {}
 
@@ -43,13 +43,33 @@ export function labelled(chips) {
 
 
 export function label_counts(rows) {
-  /** Every label in `rows` with how many carry it, most first. */
+  /** Every label in `rows` with how many carry it and their names, most first. */
   const counts = new Map()
   for (const row of rows) for (const l of row.labels) {
-    if (!counts.has(l.key)) counts.set(l.key, { ...l, count: 0 })
-    counts.get(l.key).count += 1
+    if (!counts.has(l.key)) counts.set(l.key, { ...l, count: 0, on: [] })
+    const had = counts.get(l.key)
+    had.count += 1
+    if (row.name && !had.on.includes(row.name)) had.on.push(row.name)
   }
   return [...counts.values()].sort((a, b) => b.count - a.count || a.term.localeCompare(b.term, undefined, { numeric: true }))
+}
+
+
+// How many pages a chip names on a site, and how many sites
+const FEW = 5
+const SITES = 5
+
+function named(pages, count = pages.length) {
+  const more = count - FEW
+  return pages.slice(0, FEW).join(', ') + (more > 0 ? ` and ${more} more` : '')
+}
+
+export function used_on({ facet, term, on = [] }, search) {
+  /** What a chip says when pointed at: the pages with its label, and with search on all sites, whose they are. */
+  const others = (search?.tags?.of(term) ?? []).slice(0, SITES)
+  return [`${field_label(label_group(facet))}: ${term}`,
+    ...(on.length ? [`${search?.global?.on ? `${siteConfig.title}: ` : ''}${named(on)}`] : []),
+    ...others.map(site => `${site.title}: ${named(site.pages, site.count)}`)].join('\n')
 }
 
 
