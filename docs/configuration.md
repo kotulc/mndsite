@@ -65,7 +65,7 @@ theme:
 | `footer` | none | Footer text |
 | `credit` | `true` | A "Built with MndSite" link at the bottom of the footer; `false` removes it, and `{ title, url }` puts a link of yours in its place |
 | `support` | off | Support banner above the footer. [Support banner](#support-banner) |
-| `related_links` | `[]` | Site-wide links at the end of the sidebar's **Related Pages**. [Related links](#related-links) |
+| `related_links` | `[]` | Site-wide links at the end of the sidebar's **Related pages**. [Related links](#related-links) |
 
 ### Paths [#paths]
 
@@ -82,8 +82,10 @@ theme:
 |---|---|---|
 | `nav_order` | `{}` | Sibling order per folder. [Navigation order](#navigation-order) |
 | `landing_page` | `none` | Route to open from `/`, such as `/about/` or the Feed path |
-| `search.global` | MndSite's service | The search service readers search all sites through; `none` turns it off. [All-sites search](#all-sites-search) |
-| `search.ping` | MndSite's service | Told the site's URL after each Pages deploy, so the service re-reads its feed; `none` turns it off |
+| `cards` | `./cards` when it holds any | Where the site's [system cards](/specifications/system-cards) are: a folder, a page, a list of them, or `{ from, path, name, title, description }`; `none` for no cards |
+| `network` | none | The address of the [network](#network) this site joins, such as `https://index.example.org/` |
+| `search.global` | the network's, else MndSite's service | The search service readers search all sites through; `none` turns it off. [All-sites search](#all-sites-search) |
+| `search.ping` | the network's, else MndSite's service | Told the site's URL after each Pages deploy, so the service re-reads its feed; `none` turns it off |
 
 ### Feed and subscriptions [#feed-settings]
 
@@ -91,6 +93,7 @@ theme:
 |---|---|---|
 | `feed.path` | unset | Route of the Feed page and its navbar link |
 | `feed.include` | every dated page | Folders or files, relative to `content`, that feed the Feed, RSS, and JSON Feed |
+| `feed.network` | `false` | `true` puts what is new on the network's other sites in the Feed page too. It needs `network`, and shows only the site's own posts while the index is out of reach |
 | `rss.site_url` | unset | Full public URL, including any subpath. Writes `rss.xml`, `feed.json`, and `feeds.opml`. |
 
 How feeds work: [Publishing and versions](/features/publishing#feed).
@@ -102,8 +105,8 @@ How feeds work: [Publishing and versions](/features/publishing#feed).
 | `frontmatter` | see [mappings](#frontmatter-mappings) | Which frontmatter keys to read, and which label types (facets) exist |
 | `display.crumbs` | `true` | Breadcrumbs above the title |
 | `display.header` | `[date, reading_time, facets]` | Items under the title, in order |
-| `display.toc` | `[description, sections, related]` | Right sidebar blocks to show |
-| `display.navbar` | `[browse, feed, github, theme]` | Navbar icons, left to right |
+| `display.toc` | `[description, sections, media, activity, related]` | Right sidebar blocks to show |
+| `display.navbar` | `[theme, github, feed]` | Navbar icons, left to right |
 | `display.ribbon` | `none` | Links to the main sections, in a row under the navbar: `pages`, `app`, or a list. [Display](#display) |
 | `reading_cards` | off | `{ max_depth: 2 or 3 }` folds every page; `false` turns cards off everywhere. [Reading cards](#reading-cards) |
 
@@ -146,6 +149,10 @@ order. The search box in the navbar searches from any page.
 - The × clears the search and its tags. `/` or Ctrl/Cmd-K goes to the box.
 - If your content already has a `browse` page, the listing moves to `/browse-pages/`.
 
+The site can also be seen as cards: its [system cards](/specifications/system-cards) as a diagram, on the overview's **Explore** page. It shows how work flows through them and how they relate. Pages that are no card stand in the card that holds them, as a map: the more there is to read, the larger. Without system cards, all of it is that map, at `/cards/`.
+
+`display.pages: false` leaves out both.
+
 ### Filter by tag [#filter-by-tag]
 
 Tags, categories and every other [facet](#facets) filter the same way.
@@ -153,13 +160,30 @@ Tags, categories and every other [facet](#facets) filter the same way.
 | To | Do |
 |---|---|
 | Add a tag | Choose it under the search box, or press it on Pages or a result |
-| See every tag | Type `#`; `#dep` narrows them, and Enter takes the first |
+| See every tag | Click into the search box |
+| Find one by name | Type it, or `#dep` to look among tags alone; Enter takes the first |
 | Combine | Add another: pages must carry them all |
 | Take one off | Press it in the box, or Backspace when nothing is typed |
 
-- Tags are tinted with the theme's accent, stronger the more pages use them. A [colormap](#colormaps) colours them by rule instead.
-- Each tag shows how many pages it leaves. One that would leave none, or change nothing, is not offered.
+- Tags are tinted with the theme's accent, stronger the more pages use them. A [colormap](#colormaps) gives them its own colours, in the same strengths.
+- Pointing at a tag names the first pages with it. While search covers all sites of a [network](#network), it names each site and its pages too. One that would leave none, or change nothing, is not offered.
 - Searches and tags are in the address, to share: `/browse/?q=deployment&tag=guide&tag=status:stable`. Tags go by name, other facets as `facet:value`.
+
+### Joining a network [#network]
+
+A network is an index of separate sites, run by you or someone you know. One line joins it:
+
+```yaml
+network: https://index.example.org/
+```
+
+- The site publishes the line in its `mnd.json`, which is how the index knows its owner agreed.
+- Each deploy asks the index to read the site. The first time, the index's owner may have to approve it.
+- The search box's globe searches the network, in place of MndSite's service. A `search` setting still wins.
+- [`network` blocks](/features/site-projects#network) list the network's projects, news and charts.
+- Taking the line out leaves the network.
+
+To run a network, see [mndspace](https://mndspace.io/network/run-your-own/).
 
 ### All-sites search [#all-sites-search]
 
@@ -174,8 +198,8 @@ search:
 `search: none` turns both off.
 
 - A globe in the search box switches between this site and all sites; it lights while on, and the box reads **Search all sites**.
-- Search stays local until a reader turns it on, when it says that searches go to the service. Their choice is remembered in their browser.
-- Other sites' results come first, this site's under them. This site's show at once; the others load in the background.
+- It starts on, so what a reader types goes to the service unless they turn it off. Their choice is remembered in their browser.
+- The box answers in groups: what the open diagram holds, then this site, then other sites. This site's results show at once; the others load in the background.
 - If other sites have nothing, or the service is down, this site's results stand alone with a quiet note.
 - Any service answering the [global search contract](/specifications/global-search) can be named.
 - After a deploy, the Pages workflows post `{"url": <site URL>}` to `search.ping`. The service then re-reads the feed of a site it indexes; a failed ping doesn't fail the deploy.
@@ -227,19 +251,29 @@ frontmatter:
 ## Display [#display]
 
 Each `display` list chooses and orders the elements of one area (`toc` only chooses). Leave an item out
-to hide it, or use `[]` to hide them all. `crumbs` is `true` or `false`.
+to hide it, or use `[]` to hide them all. `crumbs` and `pages` (the [list of pages and the Cards view](#pages-and-search)) are `true` or `false`.
 
 | List | Items |
 |---|---|
 | `header` | `date`, `reading_time`, `facets` (all remaining facets), or a facet name to place it |
-| `toc` | `description`, `sections`, `related` |
-| `navbar` | `browse`, `feed`, `github`, `theme`, or a link: `{ title: Docs, url: /docs/, icon: docs }`. `icon` is `docs`, `app` or `home`; without it the link is text |
-| `ribbon` | A row of links under the navbar: `pages` for the content's top level, `app` for an [app's bar](/features/site-projects#app-bar) alone, or a list of `{ title, url }` paths in this site. Off by default |
+| `toc` | `description`, `sections`, `media`, `activity`, `related` |
+| `navbar` | `feed`, `github`, `theme`, or a link: `{ title: Docs, url: /docs/, icon: docs }`. `icon` is `docs`, `app` or `home`; without it the link is text |
+| `ribbon` | A row of links under the navbar: `pages` for the content's top level, `app` for an [app's bar](/features/site-projects#app-bar) alone, or a list of `{ title, url, pages }` paths in this site. Off by default |
 
 - `ribbon` keeps the navbar to search and icons on a site with several main sections. It shows on every page, centred, and scrolls sideways where it does not fit. It stays in the site: a link to another address fails the build. Link another site from the navbar, as an icon. On an [app page](/features/site-projects#app) it carries the app's title and controls too.
-- Below 1280px wide, the **Page contents** button beside the title opens the `toc` content inline.
-- The sidebar always runs Description, Page sections, Related Pages, Recent Posts; `toc` only chooses which appear. Empty blocks are left out.
-- **Related Pages** lists linked and `related` pages, then outside links and `related_links`. Up to three **Recent Posts** follow. Neither lists the page being read.
+- Each ribbon link leads to a group of pages, and the tree beside a page lists its own group alone. A group is the folder the link opens, or the `pages` it names, wherever they are kept: `{ title: Docs, url: /guide/, pages: [guide, network/join] }`. A page in no group has the whole tree.
+- The sidebar is a stack of blocks that fold, and stay folded from page to page. They always run in the order below; `toc` only chooses which appear. Empty blocks are left out.
+- Below 1280px wide, a button beside the title opens the same blocks inline.
+
+| Block | `toc` | Lists |
+|---|---|---|
+| **Description** | `description` | The page's `description` |
+| **Sections** | `sections` | Its headings, the one being read marked |
+| **Media** | `media` | Its presentations, diagrams, pictures, recordings and files. A row brings its own into view, and a presentation's plays it |
+| **Activity** | `activity` | What is new on the site the page is named after or links to, from the [network's index](/specifications/network), then this site's newest posts |
+| **Related pages** | `related` | Linked and `related` pages, then outside links and `related_links` |
+
+- The [Feed](/features/publishing) page has blocks of its own: **Subscribe**, **Show** and **Tags**.
 - `header: [date, status, tags]` shows status chips between the date and tag chips.
 
 ## Reading cards [#reading-cards]
@@ -341,7 +375,7 @@ related_links:
 ```
 
 Each entry needs a title and an HTTP(S) URL or a path starting with `/`. These
-appear at the end of **Related Pages** with any external links from the article body.
+appear at the end of **Related pages** with any external links from the article body.
 
 ## Support banner [#support-banner]
 

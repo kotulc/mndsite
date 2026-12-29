@@ -6,7 +6,7 @@ export function useReadingSectionHighlight(open, current) {
     const openLinks = new Set(open.map(id => `#${id}`))
     const currentLink = `#${current}`
     const marked = [...document.querySelectorAll(
-      '.nextra-toc > .nextra-scrollbar > ul a[href^="#"], .page-contents-panel .page-contents-list a',
+      '.page-contents-list a[href^="#"]',
     )]
       .filter(link => openLinks.has(link.getAttribute('href')))
 

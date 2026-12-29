@@ -7,10 +7,11 @@ import { useRouter } from 'next/router'
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import siteMeta from '../public/site-meta.json'
 import { single, usePageSearchIndex } from './useListingSearch'
-import { GlobalToggle, useGlobalMode, useNetworkSearch, wake } from './GlobalSearch'
+import { GlobalToggle, useGlobalMode, useNetworkSearch, useTagSites, wake } from './GlobalSearch'
 import { chip_look } from './colormap'
 import { label_group, query_labels, read_text } from './labels'
 import SearchPanel from './SearchPanel'
+import { useAppFinds } from './AppBar'
 
 const SiteSearchContext = createContext(null)
 
@@ -47,6 +48,9 @@ export function SiteSearchProvider({ children }) {
   // Asked from here, so other sites are on their way before the listing opens
   const global = useGlobalMode()
   const network = useNetworkSearch(term, global.on)
+  const tags = useTagSites(global.on)
+  // On an app's page, what the app holds is searched too, and answered first
+  const app = useAppFinds(pathname, term)
   const label = global.on ? 'Search all sites' : 'Search site'
   const filtered = !!text || !!labels.length
 
@@ -117,7 +121,7 @@ export function SiteSearchProvider({ children }) {
 
   return <SiteSearchContext.Provider value={{
     basePath, searchPath, onListing, label, text, term, labels, content, change, toggle, update,
-    clear, navbarInput, global, network, filtered, want: () => setWanted(true),
+    clear, navbarInput, global, network, app, filtered, tags, want: () => { setWanted(true); tags.ask() },
   }}>
     {children}
   </SiteSearchContext.Provider>
@@ -213,6 +217,8 @@ export default function NavbarSearch({ className = '' }) {
         }}
         onChange={event => {
           setOpen(true)
+          // Results take the place of the globe's explanation
+          if (global.told) global.dismiss()
           change({ text: event.target.value }, { composing: composition.current })
         }} />
       {filtered && <button type="button" className="mnd-tool search-clear" aria-label="Clear search and filters"

@@ -21,7 +21,8 @@ the site. [Pages and search](/configuration#pages-and-search)
 
 The Feed page links each card to its post and shows the frontmatter description
 or an excerpt. Readers can filter by tag or available media types,
-and change the date order. Query filters are shareable.
+and change the date order. With `feed.network`, `updates=off` leaves out new and changed pages on other sites, and
+keeps their posts. Query filters are shareable.
 
 ## Subscription files
 

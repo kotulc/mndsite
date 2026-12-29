@@ -53,7 +53,7 @@ export default function Stage({ items, pages }) {
   const { title, text } = shown[on]
 
   return (
-    <section className="site-stage" aria-roledescription="carousel" aria-label="Projects" onKeyDown={keys}>
+    <section className="site-stage" aria-roledescription="carousel" aria-label="Showcase" onKeyDown={keys}>
       <div className="site-stage-row" ref={row} onScroll={scrolled}>
         {shown.map((s, i) => (
           <a key={i} href={at(links_of(s)[0].url)} className="site-stage-item" aria-current={i === on || undefined} aria-label={i === on ? `Open ${s.title}` : `Show ${s.title}`}

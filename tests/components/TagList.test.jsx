@@ -3,6 +3,7 @@ import TagList from '../../components/TagList'
 
 jest.mock('../../public/site-meta.json', () => ({ browse: '/browse', pages: [{ url: '/a', facets: { tags: ['guide', 'cli'] } }, { url: '/b', facets: { tags: ['guide'] } }] }))
 jest.mock('../../site.config', () => ({
+  title: 'Site', display: {},
   frontmatter: { facets: {
     categories: { key: ['categories'], label: 'Topic' },
     tags: { key: ['tags'], label: 'Tags' },

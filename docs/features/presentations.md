@@ -77,7 +77,8 @@ A list puts several side by side:
 ## A stage [#stage]
 
 A `stage` block shows projects or pages one at a time, large, to scan between by swiping, the arrows or the dots.
-Pressing a neighbour brings it on stage; pressing the one on stage opens it.
+Pressing a neighbour brings it on stage; pressing the one on stage opens it. In a page it is as wide as the
+article, so a page can have one for each of its sections.
 
 ````md
 ```stage
@@ -99,8 +100,8 @@ Pressing a neighbour brings it on stage; pressing the one on stage opens it.
 
 Each needs at least one. The picture opens the first given.
 
-`pages: /projects/` in place of the list shows that folder's pages, each with its `cover`. It suits a
-[landing page](/features/site-projects#landing), which gives it the whole width.
+`pages: /projects/` in place of the list shows that folder's pages, each with its `cover`. On a
+[landing page](/features/site-projects#landing) a stage has the whole width.
 
 ## Presenting [#presenting]
 

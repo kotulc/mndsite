@@ -1,11 +1,14 @@
 /**
- * The right sidebar: Description, Page sections, Related Pages, Recent Posts, in that order.
- *
- * Above the xl breakpoint Nextra lists the sections itself; TocTitle puts the description
- * above them and TocExtra the rest below.
+ * The right sidebar: sections that fold: Description, Sections, Media, Activity, Related pages, in that order.
+ * `display.toc` chooses which. Below the xl breakpoint the same blocks open from a button beside the title.
  */
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import { useEffect, useId, useRef, useState } from 'react'
+import Block from './Block'
+import PageActivity from './PageActivity'
+import PageMedia from './PageMedia'
 import { useSection, find_page } from './SectionContext'
 import siteConfig from '../site.config'
 import siteMeta from '../public/site-meta.json'
@@ -16,7 +19,11 @@ import siteMeta from '../public/site-meta.json'
 const NAME_CAP = 26
 
 // The sidebar's blocks, always in this order
-const ORDER = ['description', 'sections', 'related', 'recent']
+const ORDER = ['description', 'feed', 'sections', 'media', 'activity', 'related']
+
+
+// The feed page's own, with the posts they count, so no other page loads them
+const FeedBlocks = dynamic(() => import('./feed/FeedBlocks'))
 
 
 export function cap_name(name) {
@@ -93,65 +100,61 @@ function bare(href) {
 }
 
 
-function Label({ children }) {
-  return <p className="panel-label">{children}</p>
+function useReadingAt(sections, on) {
+  /** The section being read: the last whose heading has passed the top of the window. */
+  const [at, setAt] = useState()
+  useEffect(() => {
+    if (!on || !sections.length) return undefined
+    const heads = sections.map(({ id }) => document.getElementById(id)).filter(Boolean)
+    let frame = 0
+    const look = () => {
+      frame = 0
+      setAt(heads.filter(head => head.getBoundingClientRect().top < window.innerHeight / 4).at(-1)?.id)
+    }
+    const scrolled = () => { frame ||= requestAnimationFrame(look) }
+    look()
+    window.addEventListener('scroll', scrolled, { passive: true })
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', scrolled) }
+  }, [sections, on])
+  return at
 }
 
 
-function Description({ page }) {
+function Sections({ page, sections, on_navigate, format_name }) {
+  // Where the page folds into reading cards, those open are marked by components/ReadingSections.jsx
+  const at = useReadingAt(sections, !page.reading_cards)
   return (
-    <div className="page-contents-block page-contents-summary">
-      <Label>Description</Label>
-      <p className="page-contents-desc">{page.desc}</p>
-    </div>
-  )
-}
-
-
-function Sections({ sections, on_navigate, format_name }) {
-  return (
-    <div className="page-contents-block">
-      <Label>Page sections</Label>
-      <ul className="page-contents-list">
-        {sections.map((section, i) => {
-          const id = section.id
-          return (
-            <li key={`${section.name}-${i}`} className={section.level >= 3 ? 'page-contents-sub' : undefined}>
-              <a
-                href={`#${id}`}
-                title={section.name}
-                onClick={on_navigate}
-              >
-                {format_name(section.name)}
-              </a>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
-}
-
-
-function SidebarLinks({ label, links, format_name }) {
-  return (
-    <div className="page-contents-block">
-      <Label>{label}</Label>
-      <div className="page-contents-links">
-        {links.map(({ href, name, external }) => (
-          <div key={href} className="related-link">
-            {external
-              ? <a href={href} title={name} target="_blank" rel="noopener noreferrer">{format_name(name)}</a>
-              : <Link href={href} title={name}>{format_name(name)}</Link>}
-          </div>
+    <Block name="Sections" count={sections.length}>
+      <ul className="page-contents-list mnd-rows">
+        {sections.map(({ id, name, level }, i) => (
+          <li key={`${name}-${i}`} className={level >= 3 ? 'page-contents-sub' : undefined}>
+            <a href={`#${id}`} title={name} onClick={on_navigate} aria-current={at && at === id ? 'location' : undefined}><span>{format_name(name)}</span></a>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </Block>
   )
 }
 
 
-function ContentsToggle({ children, render_header }) {
+function Related({ links, format_name }) {
+  return (
+    <Block name="Related pages" count={links.length}>
+      <ul className="mnd-rows page-contents-related">
+        {links.map(({ href, name, external }) => (
+          <li key={href}>
+            {external
+              ? <a href={href} title={name} target="_blank" rel="noopener noreferrer"><span>{format_name(name)}</span></a>
+              : <Link href={href} title={name}><span>{format_name(name)}</span></Link>}
+          </li>
+        ))}
+      </ul>
+    </Block>
+  )
+}
+
+
+function ContentsToggle({ label, children, render_header }) {
   const [open, set_open] = useState(false)
   const id = useId()
   const button = useRef(null)
@@ -171,10 +174,10 @@ function ContentsToggle({ children, render_header }) {
   return (
     <>
       {render_header(
-        <button type="button" className="mnd-tool icon-link page-contents-toggle" ref={button}
-          aria-label="Page contents" aria-expanded={open} aria-controls={id} title="Page contents"
+        <button type="button" className={`mnd-tool ${label ? 'mnd-tool-text' : 'icon-link'} page-contents-toggle`} ref={button}
+          aria-label={label ? undefined : 'Page contents'} aria-expanded={open} aria-controls={id} title={label ? undefined : 'Page contents'}
           onClick={() => set_open(!open)}>
-          <span className="page-contents-icon" aria-hidden="true">i</span>
+          {label ?? <span className="page-contents-icon" aria-hidden="true">i</span>}
         </button>
       )}
       <section id={id} className="page-contents-panel" ref={panel} tabIndex={-1}
@@ -187,69 +190,44 @@ function ContentsToggle({ children, render_header }) {
 
 
 export default function PageContents({ order, on_navigate, render_header }) {
-  const { page, sections } = useSection()
+  const { page: listed, sections } = useSection()
+  const { pathname } = useRouter()
+  const feed = Boolean(siteConfig.feed?.path) && bare(pathname) === bare(siteConfig.feed.path)
+  // A feed page nobody wrote is in no list of pages
+  const page = listed ?? (feed ? { url: bare(pathname) } : null)
   if (!page) return render_header?.() ?? null
 
-  // Related: this site's pages, then outside links. Neither it nor Recent Posts lists this page
+  // Related: this site's pages, then outside links, never this page
   const seen = new Set([bare(page.url)])
   const unique = item => !seen.has(bare(item.href)) && seen.add(bare(item.href))
   const related = order.includes('related') ? [...tell_apart(related_items(page)), ...site_links()].filter(unique) : []
   related.sort((a, b) => a.external - b.external)
-  const posts = (siteMeta.recent_posts || []).filter(post => bare(post.href) !== bare(page.url)).slice(0, 3)
   const format_name = render_header ? name => name : cap_name
 
-  // Always in this order; `order` only chooses which appear, and empty blocks are left out
-  const blocks = {
-    description: page.desc && <Description key="description" page={page} />,
-    sections: sections.length > 0 &&
-      <Sections key="sections" sections={sections} on_navigate={on_navigate} format_name={format_name} />,
-    related: related.length > 0 &&
-      <SidebarLinks key="related" label="Related Pages" links={related} format_name={format_name} />,
-    recent: posts.length > 0 &&
-      <SidebarLinks key="recent" label="Recent Posts" links={posts} format_name={format_name} />,
+  // Always in this order; `order` only chooses which appear, and a block with nothing to say is left out
+  const has = {
+    description: Boolean(page.desc), sections: sections.length > 0, related: related.length > 0,
+    // The feed is all media and news already
+    feed, media: !feed, activity: !feed && Boolean(siteConfig.network || (siteMeta.recent_posts || []).some(post => bare(post.href) !== bare(page.url))),
   }
-  const items = ORDER.filter(name => name === 'recent' || order.includes(name))
-    .map(name => blocks[name]).filter(Boolean)
-  if (!items.length) return render_header?.() ?? null
+  const shown = ORDER.filter(name => (name === 'feed' || order.includes(name)) && has[name])
+  // Media is known only in the browser, so it alone is no reason for a button that may open nothing
+  if (!shown.some(name => name !== 'media')) return render_header?.() ?? null
 
-  const contents = <div className="page-contents">{items}</div>
+  const blocks = {
+    description: () => <Block key="description" name="Description"><p className="page-contents-desc">{page.desc}</p></Block>,
+    feed: () => <FeedBlocks key="feed" />,
+    sections: () => <Sections key="sections" page={page} sections={sections} on_navigate={on_navigate} format_name={format_name} />,
+    media: () => <PageMedia key="media" url={page.url} />,
+    activity: () => <PageActivity key="activity" page={page} />,
+    related: () => <Related key="related" links={related} format_name={format_name} />,
+  }
+  const contents = <div className="page-contents mnd-side">{shown.map(name => blocks[name]())}</div>
   if (!render_header) return contents
 
   return (
-    <ContentsToggle key={page.url} render_header={render_header}>
+    <ContentsToggle key={page.url} label={feed ? 'Filter' : undefined} render_header={render_header}>
       {contents}
     </ContentsToggle>
   )
-}
-
-
-const TOC_TAIL = siteConfig.display.toc.filter(item => item !== 'sections')
-
-
-export function TocTitle() {
-  /** The head of the wide sidebar, above Nextra's list of sections: the description, then the
-   *  list's label. Spans only, as Nextra wraps it in a <p>. */
-  const { page } = useSection()
-  const desc = siteConfig.display.toc.includes('description') && page?.desc
-  return <>
-    {desc && <span className="page-contents-block toc-description">
-      <span className="panel-label">Description</span>
-      <span className="page-contents-desc">{desc}</span>
-    </span>}
-    <span className="panel-label page-contents-heading">Page sections</span>
-  </>
-}
-
-
-export function TocHeading({ children }) {
-  /** Nextra's sidebar heading slot, capped the way our own lists are. */
-  if (typeof children !== 'string') return children
-  return <span title={children}>{cap_name(children)}</span>
-}
-
-
-export function TocExtra() {
-  /** The wide sidebar below its sections; the description is in TocTitle when there are any. */
-  const { sections } = useSection()
-  return <PageContents order={sections.length ? TOC_TAIL.filter(item => item !== 'description') : TOC_TAIL} />
 }

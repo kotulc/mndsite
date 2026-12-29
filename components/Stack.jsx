@@ -30,11 +30,13 @@ function One(item) {
   useEffect(() => { load(item).then(setGot).catch(e => setGot({ problems: e.problems ?? [e.message] })) }, [])
   if (got?.problems) return <Problems problems={got.problems} />
   if (!got) return <div className="site-stack-wait" aria-busy="true">{item.title}</div>
-  return <Pile {...got} deck={{ ...got.deck, title: item.title ?? got.deck.title }} text={item.text} start={item.start}
+  return <Pile {...got} deck={{ ...got.deck, title: item.title ?? got.deck.title }} text={item.text} start={item.start} open={item.open}
     cover={item.cover && BASE + item.cover} />
 }
 
 
 export default function Stack({ items }) {
-  return <div className="site-stacks">{items.map((item, i) => <One key={i} {...item} />)}</div>
+  // An address may ask for the first at once (`?present`): what a card in a diagram opens
+  const asked = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('present')
+  return <div className="site-stacks">{items.map((item, i) => <One key={i} {...item} open={asked && !i} />)}</div>
 }

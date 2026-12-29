@@ -19,7 +19,7 @@ export function SiteFooterLayout() {
       )}
       <footer className="nx-bg-gray-100 nx-pb-[env(safe-area-inset-bottom)] dark:nx-bg-neutral-900 print:nx-bg-transparent">
         <hr className="dark:nx-border-neutral-800" />
-        <div className="nx-mx-auto nx-flex nx-max-w-[90rem] nx-justify-center nx-py-12 nx-pl-[max(env(safe-area-inset-left),1.5rem)] nx-pr-[max(env(safe-area-inset-right),1.5rem)]">
+        <div className="site-frame nx-flex nx-justify-center nx-py-12">
           <SiteFooter />
         </div>
       </footer>

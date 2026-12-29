@@ -96,6 +96,8 @@ test('test_ribbon_is_off_the_top_level_or_a_list_of_links', () => {
   expect(ribbon('display: { ribbon: pages }')).toBe('pages')
   expect(ribbon('display: { ribbon: app }')).toBe('app')
   expect(ribbon('display: { ribbon: [{ title: Blog, url: /blog/ }] }')).toEqual([{ name: 'Blog', href: '/blog/' }])
+  expect(ribbon('display: { ribbon: [{ title: Docs, url: /guide/, pages: [guide, /net/join/] }] }')).toEqual([{ name: 'Docs', href: '/guide/', pages: ['guide', 'net/join'] }])
+  expect(() => ribbon('display: { ribbon: [{ title: Docs, url: /guide/, pages: [] }] }')).toThrow('display.ribbon[0].pages')
   const icon = name => load_config(write_yaml(`title: T\ndisplay: { navbar: [{ title: Docs, url: /docs/, icon: ${name} }] }`)).display.navbar
   expect(icon('docs')).toEqual([{ name: 'Docs', href: '/docs/', icon: 'docs' }])
   expect(() => icon('rocket')).toThrow('display.navbar[0].icon')

@@ -3,18 +3,18 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { chip_look } from './colormap'
-import { label_group, offered, read_text } from './labels'
+import { drawn } from './cardface.mjs'
+import { label_group, offered, read_text, used_on } from './labels'
 import { found, pages as rows, shown_phrase } from './pageSearch'
 import { highlight, pageSearchMatch, searchHighlights, sectionSearchLabel } from './searchExcerpt'
 import { useSiteSearch } from './SiteSearch'
 
-// How many labels are offered: unasked, for words typed, and after `#`
-const UNASKED = 10
+// How many labels are offered for words typed, or beside those held; with neither, every one is
 const TYPED = 6
-const NAMING = 24
+const HELD = 10
 
 const PAGES = 6
-const ELSEWHERE = 3
+const ELSEWHERE = 4
 
 
 function told(row, term, entry) {
@@ -28,24 +28,26 @@ function told(row, term, entry) {
 
 
 const SearchPanel = forwardRef(function SearchPanel({ id, input, onDone, onAll }, ref) {
-  const { onListing, text, labels, content, toggle, global, network } = useSiteSearch()
+  const search = useSiteSearch()
+  const { onListing, text, labels, content, toggle, global, network, app, change } = search
   const { term, naming } = read_text(text)
   const [active, setActive] = useState(-1)
   const typed = !!text.trim()
 
   const { rest, offers } = useMemo(() => {
-    // A listing shows its labels itself
-    if (onListing && !typed) return { offers: [] }
     const { rest, offers } = offered(text, labels, words => found(rows, { labels, term: words, content }))
-    return { rest, offers: offers.slice(0, naming !== undefined ? NAMING : typed ? TYPED : UNASKED) }
-  }, [text, labels, content, onListing])
+    return { rest, offers: naming !== undefined ? offers : offers.slice(0, typed ? TYPED : labels.length ? HELD : undefined) }
+  }, [text, labels, content])
   const answered = !onListing && naming === undefined && (!!term || labels.length > 0)
   const pages = useMemo(() => answered ? found(rows, { labels, term, content, ranked: true }) : [], [answered, term, labels, content])
   const others = answered && global.on && term ? (network.results || []).slice(0, ELSEWHERE) : []
 
-  const count = offers.length + Math.min(PAGES, pages.length) + others.length + (answered && pages.length ? 1 : 0)
+  const here = naming === undefined && app?.items || []
+
+  const count = here.length + offers.length + Math.min(PAGES, pages.length) + others.length + (answered && pages.length ? 1 : 0)
   const at = Math.min(active, count - 1)
   const option = n => ({ id: `${id}-${n}`, role: 'option', 'aria-selected': n === at, tabIndex: -1, onMouseMove: () => { if (n !== at) setActive(n) } })
+  const choose = item => { app.pick(item.id); change({ text: '' }); onDone() }
   const pick = offer => {
     toggle(offer, rest)
     setActive(-1)
@@ -69,6 +71,7 @@ const SearchPanel = forwardRef(function SearchPanel({ id, input, onDone, onAll }
     enter() {
       if (at >= 0) document.getElementById(`${id}-${at}`).click()
       else if (naming && offers.length) pick(offers[0])
+      else if (here.length) choose(here[0])
       else return false
       return true
     },
@@ -79,20 +82,26 @@ const SearchPanel = forwardRef(function SearchPanel({ id, input, onDone, onAll }
   let n = 0
   return <div className="search-panel" onMouseDown={event => event.preventDefault()}>
     <div role="listbox" id={id} aria-label="Suggestions">
+      {here.length > 0 && <div role="group" aria-labelledby={`${id}-here`}>
+        <p className="search-panel-head" id={`${id}-here`}>In this view</p>
+        {here.map(item => <div key={item.id} {...option(n++)} className="search-page search-here" onClick={() => choose(item)}>
+          {item.icon && <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" dangerouslySetInnerHTML={{ __html: drawn(item.icon) }} />}
+          <b>{highlight(item.label, marks)}</b>{typeof item.detail === 'string' && <span>{item.detail}</span>}
+        </div>)}
+      </div>}
       {offers.length > 0 && <div role="group" aria-labelledby={`${id}-labels`}>
-        <p className="search-panel-head" id={`${id}-labels`}>{labels.length ? 'Narrow by tag' : 'Filter by tag'}
-          {!typed && <small aria-hidden="true"><kbd>#</kbd> lists every tag</small>}</p>
+        <p className="search-panel-head" id={`${id}-labels`}>{labels.length ? 'Narrow by tag' : 'Filter by tag'}</p>
         <div className="search-offers">{offers.map(offer => {
           const look = chip_look(offer.facet, offer.term)
-          return <div key={offer.key} {...option(n++)} onClick={() => pick(offer)}
+          return <div key={offer.key} {...option(n++)} onClick={() => pick(offer)} title={used_on(offer, search)}
             className={`mnd-chip chip chip-${label_group(offer.facet)}${look.className}`}
             style={look.style}>
-            {highlight(offer.term, naming ? searchHighlights(naming) : marks)}<small>{offer.count}</small>
+            {highlight(offer.term, naming ? searchHighlights(naming) : marks)}
           </div>
         })}</div>
       </div>}
       {pages.length > 0 && <div role="group" aria-labelledby={`${id}-pages`}>
-        <p className="search-panel-head" id={`${id}-pages`}>Pages</p>
+        <p className="search-panel-head" id={`${id}-pages`}>{others.length || here.length ? 'This site' : 'Pages'}</p>
         {pages.slice(0, PAGES).map(row => {
           const { card, said } = told(row, term, content?.[row.url])
           return <Link key={row.url} {...option(n++)} className="search-page" onClick={onDone}

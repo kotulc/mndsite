@@ -1,5 +1,5 @@
 /** Rebuild a site's generated pages in its workspace (`scripts/workspace.js`) whenever its
- *  content, components, assets or configuration change. Used by `mndsite dev`. */
+ *  content, cards, components, assets or configuration change. Used by `mndsite dev`. */
 const fs = require('fs')
 const path = require('path')
 const { load_config, write_site_config } = require('./config')
@@ -20,16 +20,16 @@ function watch(config_path, root, flags = {}) {
     timer = setTimeout(rebuild, 180)
   }
 
-  // Follow the config's folder, and the content, components and assets it names
+  // Follow the config's folder, and the content, cards, components and assets it names
   const follow = config => {
-    const directories = [...new Set([config.content, config.assets, config.components].filter(Boolean))]
+    const directories = [...new Set([config.content, config.assets, config.components, ...(config.cards?.from ?? [])].filter(Boolean))]
     if (JSON.stringify(directories) === watched) return
     for (const watcher of watchers) watcher.close()
     watchers = [fs.watch(path.dirname(config_path), (_, filename) => {
-      if (!filename || [path.basename(config_path), 'feeds.yaml'].includes(filename)) schedule()
+      if (!filename || [path.basename(config_path), 'feeds.yaml', 'cards'].includes(filename)) schedule()
     })]
     for (const directory of directories) {
-      if (fs.existsSync(directory)) watchers.push(fs.watch(directory, { recursive: true }, schedule))
+      if (fs.existsSync(directory)) watchers.push(fs.watch(directory, { recursive: fs.statSync(directory).isDirectory() }, schedule))
     }
     watched = JSON.stringify(directories)
   }

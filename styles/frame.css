@@ -1,0 +1,150 @@
+/* The page frame: the only place that says where things start and end across the window.
+ *
+ *   |pad| side |gap| main                     |gap| side  |pad|
+ *   |   | mark |   | search                   |   | icons |   |   navbar
+ *   |   | title|   |          links           |   | tools |   |   ribbon
+ *   |   | tree |   | article                  |   | page  |   |   body
+ *
+ * One frame for every view: a page, its cards, an app. The sides are one size and stand at the window's
+ * edges, so the search and the links are in the middle of it, and going from one view to another
+ * moves nothing. Never give a kind of page its own sides or its own greatest width: that is what
+ * moved the navbar between views before. Only the article has a greatest width, for reading, and the
+ * search over it the same one. To change a width, change a variable here.
+ * `scripts/check-frame.mjs` measures it in a browser, within each page and from page to page, and
+ * tests/build/frame.test.js keeps other files out of it. */
+
+:root {
+  --frame-main: 52rem;        /* the article and the search over it, at most */
+  --frame-pad: max(1.5rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  --frame-gap: 1.5rem;
+  --frame-side: 14.5rem;
+  --frame-cell: 2.25rem;      /* an icon in the navbar or the ribbon */
+  --frame-icon: 1.25rem;      /* the drawing in it, which is what lines up with the edge */
+  --frame-row: .65rem;        /* a row of the tree, before its words */
+}
+
+@media (width < 480px) { :root { --frame-pad: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right)); } }
+@media (width >= 1280px) { :root { --frame-gap: 3rem; } }
+
+/* A page that scrolls is as wide as one that does not, where the scrollbar takes room: its track is always there.
+   (`scrollbar-gutter` alone does not keep the room in every browser) */
+html { overflow-y: scroll; }
+
+
+/* ---- The grid ---- */
+/* The body is the one that holds an article: an app or a landing page has the window to itself.
+   `.site-frame` is for anything else: inside the frame's edges, as wide as the navbar */
+.site-frame,
+.nextra-nav-container nav,
+.site-ribbon,
+div:has(> .nextra-sidebar-container):has(> article) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--frame-pad);
+}
+
+.nextra-nav-container nav,
+.site-ribbon {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--frame-gap);
+}
+div:has(> .nextra-sidebar-container):has(> article) { display: block; }
+
+@media (width >= 768px) {
+  .nextra-nav-container nav { grid-template-columns: var(--frame-side) minmax(0, 1fr) var(--frame-side); }
+  /* Sides of one size keep the links in the middle, until what is at the end needs the room */
+  .site-ribbon { grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
+  .site-ribbon:has(> .site-app-title) { grid-template-columns: minmax(min(9rem, 20%), 1fr) minmax(0, auto) minmax(max-content, 1fr); }
+
+  .nextra-nav-container nav > *,
+  .site-ribbon > * { grid-row: 1; }
+  .nextra-nav-container nav > a:first-child,
+  .site-ribbon > :first-child { grid-column: 1; }
+  .nextra-nav-container nav > .nextra-search { grid-column: 2; justify-self: center; width: 100%; max-width: var(--frame-main); }
+  .nextra-nav-container nav > .navbar-icons { grid-column: 3; }
+
+  div:has(> .nextra-sidebar-container):has(> article) {
+    display: grid;
+    grid-template-columns: var(--frame-side) minmax(0, 1fr);
+    column-gap: var(--frame-gap);
+  }
+  div:has(> .nextra-sidebar-container):has(> article) > * { grid-area: 1 / 1; }
+  div:has(> .nextra-sidebar-container):has(> article) > article { grid-column: 2 / -1; }
+  /* A page without the tree starts at the frame's edge */
+  div:has(> .nextra-sidebar-container.md\:nx-hidden):has(> article) > article { grid-column: 1 / -1; }
+}
+
+@media (width >= 1280px) {
+  div:has(> .nextra-sidebar-container):has(> article) { grid-template-columns: var(--frame-side) minmax(0, 1fr) var(--frame-side); }
+  div:has(> .nextra-sidebar-container):has(> article) > .nextra-toc { grid-column: 3; width: 100%; }
+  div:has(> .nextra-toc):has(> article) > article { grid-column-end: 3; justify-self: center; width: 100%; max-width: var(--frame-main); }
+}
+
+
+/* ---- What stands in it brings no edges of its own ---- */
+:where(.nextra-nav-container nav, .site-ribbon) > * { min-width: 0; margin-inline: 0; }
+.nextra-nav-container nav > a:first-child { overflow-wrap: anywhere; }
+
+.nextra-content { padding-inline: 0; }
+.nextra-content > main { max-width: none; padding-inline: 0; }
+.nextra-toc { padding-inline: 0; }
+
+/* The mark starts at the frame's edge, over the tree, and the icons end at the other, over the sidebar's:
+   by their drawing, not by the room round it, in cells of one size */
+.navbar-icons,
+.site-ribbon-end,
+.site-app-tools { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: .25rem; }
+nav > .navbar-icons,
+.site-ribbon > .site-ribbon-end { justify-self: end; margin-inline-end: calc((var(--frame-icon) - var(--frame-cell)) / 2); }
+.navbar-icons > .mnd-tool,
+.site-app-tools > button { box-sizing: border-box; flex: none; width: var(--frame-cell); min-width: 0; padding: 0; }
+.navbar-icons > .mnd-tool > svg { width: var(--frame-icon); height: var(--frame-icon); }
+
+/* Without links, an app's title takes their room */
+.site-ribbon:not(:has(> .site-ribbon-row)) > .site-app-title + span { display: none; }
+@media (width >= 768px) { .site-ribbon:not(:has(> .site-ribbon-row)) > .site-app-title { grid-column: 1 / 3; } }
+@media (width < 768px) { .site-ribbon > span:empty { display: none; } }
+
+.site-ribbon-row > .navbar-link { padding-inline: .5rem; }
+
+/* The tree's words stand under the mark; the light on its row reaches past them */
+@media (width >= 768px) {
+  .nextra-sidebar-container.md\:nx-sticky { width: calc(100% + var(--frame-row)); margin-inline-start: calc(-1 * var(--frame-row)); }
+}
+
+/* The tree: pinned, and as tall as its column has room for (components/DocsLayout.jsx) */
+.nextra-sidebar-container > .nx-grow { padding-inline: 0; }
+
+@media (width >= 768px) {
+  .nextra-sidebar-container.md\:nx-sticky,
+  .nextra-toc {
+    position: sticky;
+    top: var(--nextra-navbar-height);
+    align-self: start;
+    box-sizing: border-box;
+    max-height: min(var(--site-sidebar-height, 100vh), calc(100vh - var(--nextra-navbar-height) - var(--support-banner-height, 0px)));
+  }
+  .nextra-sidebar-container.md\:nx-sticky { height: min(var(--site-sidebar-height, 100vh), calc(100vh - var(--nextra-navbar-height) - var(--support-banner-height, 0px))); }
+}
+
+/* A phone: the mark, the icons and the menu; the search opens under them. The tree is the menu, over the page */
+@media (width < 768px) {
+  .nextra-nav-container nav { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 0; }
+  .nextra-nav-container nav > .navbar-icons { margin-inline-end: 0; }
+  .nextra-nav-container nav > .nextra-hamburger { width: var(--frame-cell); margin-inline-end: calc((1.5rem - var(--frame-cell)) / 2); padding: 0; display: grid; place-items: center; }
+  .navbar-icons { gap: 0; }
+  .nextra-sidebar-container { inset-inline: 0; }
+  .nextra-sidebar-container > * { padding-inline: var(--frame-pad); }
+  .site-ribbon { column-gap: .75rem; }
+  /* The links in one row that scrolls, the first link's words on the line of the article's */
+  .site-ribbon:not(:has(> .site-app-title)) { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .site-ribbon:not(:has(> .site-app-title)) > .site-ribbon-row { flex: none; overflow: visible; margin-inline-start: -.5rem; }
+  .site-ribbon:not(:has(> .site-app-title)) > .site-ribbon-end { flex: none; margin-inline-start: auto; }
+  .site-app-tools { gap: 0; }
+}
+
+@media print { div:has(> .nextra-sidebar-container):has(> article) { display: block; padding: 0; } }

@@ -1,13 +1,12 @@
-import Link from 'next/link'
 import { useRouter } from 'next/router'
 import Breadcrumbs from './components/Breadcrumbs'
 import PageHeader from './components/PageHeader'
 import TagList from './components/TagList'
-import PageContents, { TocExtra, TocHeading, TocTitle } from './components/PageContents'
+import PageContents from './components/PageContents'
 import { SiteFooterLayout } from './components/SiteFooter'
 import SiteIcon from './components/SiteIcon'
 import GitHubLink from './components/GitHubLink'
-import FeedLink, { FeedSubscription } from './components/FeedLink'
+import FeedLink from './components/FeedLink'
 import ThemeToggle from './components/ThemeToggle'
 import { Navbar, useConfig } from 'nextra-theme-docs'
 import IconLink from './components/IconLink'
@@ -84,8 +83,6 @@ function chip_rules(groups) {
 
 const RIBBON = ribbon_links(siteConfig.display.ribbon, topLevel, siteMeta.pages || [])
 
-const TOC_HAS_SECTIONS = siteConfig.display.toc.includes('sections')
-
 const THEME_CSS = [
   token_css(siteConfig.theme.tokens),
   siteConfig.theme.font_stack && `:root{--mnd-font:${siteConfig.theme.font_stack}}`,
@@ -104,7 +101,6 @@ function PageTitle({ children, 'data-page-file': sourceFile }) {
       <Breadcrumbs heading={children} />
       <div className="page-title-row">
         {toggle ? <div className="page-title-heading">{heading}{toggle}</div> : heading}
-        <FeedSubscription />
       </div>
       <PageMeta />
     </>
@@ -121,6 +117,11 @@ function PageContentsWithoutTitle({ 'data-page-file': sourceFile }) {
   // An imported MDX fragment shares the page's components and context.
   if (sourceFile !== filePath) return null
   return <PageContents order={siteConfig.display.toc} render_header={toggle => toggle} />
+}
+
+
+function Sidebar() {
+  return <PageContents order={siteConfig.display.toc} />
 }
 
 
@@ -149,16 +150,6 @@ export default {
         {siteConfig.display.navbar.map(item => {
           if (item.icon) return <IconLink key={item.href} {...item} />
           if (item.href) return <NavbarLink key={item.href} {...item} />
-          if (item === 'browse') return (
-            <Link key={item} href={siteMeta.browse} className="mnd-tool icon-link browse-link" aria-label="Browse pages" title="Browse pages">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" rx="1.25" />
-                <rect x="14" y="3" width="7" height="7" rx="1.25" />
-                <rect x="3" y="14" width="7" height="7" rx="1.25" />
-                <rect x="14" y="14" width="7" height="7" rx="1.25" />
-              </svg>
-            </Link>
-          )
           if (item === 'theme') return <ThemeToggle key={item} />
           if (item === 'feed') return <FeedLink key={item} />
           if (item === 'github') return <GitHubLink key={item} />
@@ -184,10 +175,7 @@ export default {
   ),
   feedback: { content: null },
   editLink: { component: null },
-  // Nextra renders the section list and scroll-spy above the page metadata.
-  toc: TOC_HAS_SECTIONS
-    ? { title: <TocTitle />, extraContent: <TocExtra />, headingComponent: TocHeading }
-    : { component: () => <PageContents order={siteConfig.display.toc} /> },
+  toc: { component: Sidebar },
   components: {
     h1: PageTitle,
     'mnd-page-contents': PageContentsWithoutTitle,

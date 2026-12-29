@@ -6,6 +6,7 @@ import { useTheme } from 'next-themes'
 import { ROOM } from './AppBar'
 import siteConfig from '../site.config'
 import { DEFAULT_THEME, THEME_MODES } from '../scripts/theme'
+import siteMeta from '../public/site-meta.json'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
@@ -18,11 +19,17 @@ export default function AppFrame({ src, title }) {
 
   // Known in the browser alone, and set once: a new address would start the app over
   useEffect(() => {
-    const query = new URLSearchParams(window.location.search)
+    // What the page says of the app (`/_reader/?view=map`), then what its own address does
+    const [at, usual] = src.split('?')
+    const query = new URLSearchParams(usual)
+    for (const [key, value] of new URLSearchParams(window.location.search)) query.set(key, value)
     query.set('theme', theme)
+    // Over the site's cards the reader's side panel stands open, where a page has its sidebar
+    const here = window.location.pathname.slice(BASE.length).replace(/\/$/, '')
+    if (siteMeta.cards && here === siteMeta.cards) query.set('panel', 'open')
     // The ribbon draws the app's bar where it has room, so the app opens without its own
     if (siteConfig.display.ribbon.length && window.matchMedia(ROOM).matches) query.set('bar', 'host')
-    setAddress(`${BASE}${src.replace(/\/$/, '/index.html')}?${query}${window.location.hash}`)
+    setAddress(`${BASE}${at.replace(/\/$/, '/index.html')}?${query}${window.location.hash}`)
   }, [src])
 
   const tell = () => frame.current?.contentWindow?.postMessage({ type: 'mnd:theme', theme }, window.location.origin)

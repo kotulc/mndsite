@@ -8,14 +8,35 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
-- **Removed:** the cards view of the whole site, its **List | Cards** switch and `cards_view`. Browse Pages opens the page list; `cards.json` is replaced by the much smaller `stacks.json`. A leftover `cards_view` setting is ignored.
+- System cards: a `cards` folder beside `mndsite.yaml` (or the `cards` setting) gives the site a page for the system and one for each card, a diagram to explore, a deck to present, and search over all of it. The cards are published whole as `system.json` ([system cards](docs/specifications/system-cards.md)).
+- A site can be explored as cards (`explore` under its overview): its system cards as a diagram, with the pages that are no card as a view of their own (**Pages**); without system cards, it is a map of its pages (`/cards/`).
+- `look.yaml` can set one card's look (`cards`), and what a card shows (`show`).
+- The system has one overview page: what it is, its presentation, how work flows through the cards, from their `inputs` and `outputs`, how they relate, and each of them. Its pages are two ordinary folders, `/system/` and `/components/`; `show: flow` draws the first on any page. A card can say what it `contains`.
+- `feed.network: true` puts what is new on a network's other sites in the Feed page.
+- `relations.md` beside the cards defines how they relate: each relation's name, meaning and color. A drawing explains those it has.
+- One frame for every page, the Cards view and apps: the navbar, the ribbon, the content and the side columns share a grid, so their edges line up at every width, and nothing moves between views. The columns stand at the window's edges, the search and the article in the middle. Its widths are variables in `styles/frame.css`, and `.site-frame` puts a component of your own on it. The ribbon's links stay centred over the content. The navbar's icons start where the sidebar does. Room is kept for the scrollbar, so a page that scrolls is as wide as one that does not.
+- The search box finds what the open app holds too, and lists it, this site and other sites apart. All-sites search starts on.
+- Chips and tags are filled blocks with no outline.
+- The page's sidebar is sections that fold, in the look of the diagram's side panel. *On this page* is now **Sections**. New ones: **Media**, what the page shows, and **Activity**, what is new round it (`display.toc: media, activity`).
+- Each ribbon link leads to a group of pages, and the tree lists that group alone. A link's `pages` puts pages from anywhere in its group.
+- The Feed's subscription, filters and tags are sections of its sidebar. Other sites' updates have one switch (`?updates=off`) in place of a badge on each.
+- A diagram's cards show the cards inside them. A thick border is a card that opens onto more, and a stack of slides a `presentation`, never both: the same two marks in MndFlow, MndMap and here. The way down to where you are stays at the drawing's top left.
+- A card's page is an ordinary page: a line, a table of what it says, its prose and its parts.
+- A `cards` block shows one card, a list of them, or a drawing of several, on any page.
+- `network: <address>` joins the site to an index of sites ([mndfeed](https://github.com/kotulc/mndfeed)): its search, and a ping on each deploy. The site publishes who it is, its app and its decks in `mnd.json`.
+- A `network` block lists a network's projects, activity or charts on any page. A site in no network shows nothing there.
+- `search.global` may be a path at the site's own address.
+- Fixed: results stayed hidden for some seconds after turning on all-sites search, behind its explanation.
+- **Removed:** the cards view of the whole site, its **List | Cards** switch and `cards_view`. The search box opens the page list; `cards.json` is replaced by the much smaller `stacks.json`. A leftover `cards_view` setting is ignored.
 - Typing in the search box answers under it, on any page, in place of jumping to Pages: matching tags, then the best pages. Arrows, Enter and Esc work through it.
-- Tags are chosen in the search box (`#` lists them all) or from a row of chips with counts, on Pages and the Feed, in place of the "All labels" menu. Several combine. Addresses take `tag` more than once, and `facet:value` for other facets; older `?facet=&tag=` links still work.
-- Pages lists pages by folder in the sidebar's order, and search results best first. Words typed apart now match.
+- Tags are chosen in the search box (a click into it lists them all) or from a row of chips, on Pages and the Feed, in place of the "All labels" menu. Several combine. Addresses take `tag` more than once, and `facet:value` for other facets; older `?facet=&tag=` links still work.
+- Pages lists pages by folder in the sidebar's order, and search results best first, each in the look of a feed entry. Words typed apart now match.
 - `site-meta.json` lists pages in the sidebar's order, and so do `stage` and `stack` blocks of a folder.
-- Tags are square and tinted with the theme's accent, stronger the more pages use them.
+- The navbar has no icon for the page list: the search box leads to it. `display.pages: false` leaves the list and the Cards view out; `browse` in `display.navbar` is ignored.
+- Tags are square and tinted with the theme's accent, stronger the more pages use them. Pointing at one names the first of them, by site while search covers a network.
 - The search box is the same on the Feed as on every page, and searches the whole site. The Feed itself is filtered by tag and media.
 - A `stage` item takes `open` (its app), `learn` (a page about it) and `docs` (its own docs), shown as buttons.
+- A `stage` of one item is a figure in the page, for a showcase under a heading of its own.
 - A `stack` with one deck spans the text column.
 - Each page's slide in a `stack` of a folder links to the page.
 - Search text and excerpts leave out table rules and keep punctuation after code.
@@ -24,6 +45,9 @@ sections describe the behavior at the time of each release. The
 - An app on a `layout: app` page can hand its title and controls to the ribbon (`mnd:bar`), in place of a bar of its own.
 - A `display.navbar` link can be an icon: `docs`, `app` or `home`.
 - `display.ribbon` puts the site's main sections in a row under the navbar: `pages` for the content's top level, or a list of links within the site.
+- Drawings of cards and decks run their lines straight or with square corners, in place of curves.
+- A deck plays by itself once it is in sight on a page or opened over the window, until the reader takes over; a line under its button shows how long until the next step. Less motion asked for, it waits.
+- The site's name starts at the page's left edge and the icons end at its right, over the outer edges of the tree and the sidebar.
 - A deck opens on a cover: its title, its line, and its `cover` image or first drawing.
 - The navbar is one height on every page; it was shorter on the feed. On an app page its search is centred in the window.
 - `credit` takes a `{ title, url }` link, shown in the footer in place of "Built with MndSite".

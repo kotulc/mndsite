@@ -102,15 +102,31 @@ Site layout
 │   ├── Page metadata                     (display.header)
 │   └── MDX body                          (with optional reading cards)
 └── Right TOC column (wide screens)
-    ├── Page sections                        (Heading list when sections are enabled)
-    └── PageContents                        (Description, Related Pages, Related Links, Recent Posts)
+    └── PageContents                      (the views, then display.toc)
 ```
 
-When `sections` is omitted from `display.toc`, `PageContents` renders the entire sidebar.
-When it is listed, the heading list and scroll highlighting appear before `PageContents`.
+The sidebar's sections are the suite's side panel, shared with the diagram's: `.mnd-side`, `.mnd-block` and `.mnd-rows` in
+`mndmap/theme.css`. `components/Block.jsx` draws one. The `.page-contents-*` and `.page-crumbs` classes in `global.css` style
+what is this site's own. The right column stays pinned and has its own scrollbar.
 
-The `.page-contents-*`, `.contents-*`, `.page-crumbs`, and `.panel-label` classes in
-`global.css` style these regions. The right column stays pinned and has its own scrollbar.
+### The frame [#frame]
+
+The navbar, the ribbon, the page and the footer stand on one grid, so their edges line up at every width. Every kind of
+page has the same grid, an app and the Cards view too, so nothing moves on the way from one to another. The columns stand
+at the window's edges, with the article in the middle. `styles/frame.css` is the only file that sets it, by these variables:
+
+| Variable | Is |
+|---|---|
+| `--frame-main` | The widest the article gets, and the search over it: `52rem` |
+| `--frame-pad` | The space at the window's sides |
+| `--frame-side` | The width of the left and right columns, one size so that the search is in the middle |
+| `--frame-gap` | The space between columns |
+
+- To change a width, change its variable on `html`. Every part follows. A padding on one part puts it out of line.
+- Your own components on a landing page: add the class `site-frame`, or use `padding-inline: var(--frame-pad)`.
+- `node scripts/check-frame.mjs http://localhost:3000 / /docs/` measures the pages you name in a browser. It says what is out of
+  line, and what moves from one page to the next: name a page, the Cards view and an app at least. `--browser firefox` or `webkit`
+  and `--scrollbars` run it another way.
 
 ## Chips
 

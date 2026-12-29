@@ -133,7 +133,8 @@ describe('pages output ordering', () => {
   test('generated landing and browse routes stay out of the site tree', () => {
     const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), '_meta.json'), 'utf8'))
     expect(meta.index).toEqual({ display: 'hidden', theme: { toc: false, pagination: false } })
-    expect(meta.browse).toEqual(meta.index)
+    // The list of pages has the sidebar, for the way to the cards
+    expect(meta.browse).toEqual({ display: 'hidden', theme: { toc: true, pagination: false } })
     expect(Object.values(meta).filter(title => title === 'About')).toHaveLength(1)
     expect(fs.readFileSync(path.join(pages_dir(), 'features', 'index.mdx'), 'utf8')).toContain('<AutoRedirect')
   })

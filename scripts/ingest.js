@@ -8,6 +8,9 @@
  * - Preserves frontmatter on output pages; renderer metadata mirrors to site-meta.json
  * - Lays out landing pages written in Markdown (`landing.js`); `_parts/` folders hold their pieces
  * - Copies the content-root _assets/ tree to public/_assets/
+ * - Writes who the site is, for an index that reads it, to public/mnd.json
+ * - Reads the site's system cards, writes them to public/system.json with a deck that plays them,
+ *   and gives them pages of their own (`system.js`)
  * - Writes each page's sections, for stacks of pages, to public/stacks.json
  * - Auto-generates _meta.json at each level; sort order: nav_order > alpha
  * - Puts a site's web app in a page of its own (`layout: app`)
@@ -26,7 +29,10 @@ const yaml = require('js-yaml')
 const { DEFAULT_CONFIG_PATH, load_config, write_site_config } = require('./config')
 const meta = require('./meta')
 const { first_paragraph, plain_text, section_tree } = require('./text')
-const { block_markup, without_blocks } = require('./blocks')
+const { block_markup, decks_in, without_blocks } = require('./blocks')
+const { identity } = require('./identity')
+const { DATA, PAGES, DECK, READER, prepare_shown, read_site_system, write_pages } = require('./system')
+const { front, outline, system_of_pages } = require('./cards')
 const { PARTS, landing_markup, with_parts, without_settings } = require('./landing')
 const { readingDepth, readingMarkup } = require('./reading-cards')
 const { feed_entries, write_rss, SUBSCRIPTION_FILES } = require('./rss')
@@ -41,6 +47,7 @@ function build_targets(root) {
   /** Generated framework targets. `config.root` redirects them (tests use a temp tree). */
   const pub = path.join(root, 'public')
   return {
+    root,
     pages:  path.join(root, 'pages'),
     custom: path.join(root, 'components', 'custom'),
     public: pub,
@@ -52,6 +59,16 @@ function build_targets(root) {
 
 let TARGET = build_targets(ROOT)
 let _warnings = []
+let _shown = { decks: [], app: '' }   // what the site's identity tells of its pages
+
+let _mndmap = null   // draws the cards, for a site that has them
+let _drawn = { count: 0 }
+let _cards = null   // the site's system cards, and `pages`: where its generated folders are read from
+
+function source_of(page, src) {
+  /** The file a page was read from: the site's content, or the pages its cards were written out as. */
+  return path.join(page.system ? _cards.pages : src, page.source)
+}
 
 function set_target_root(root) {
   /** Redirect the generated targets; tests point them at a temp tree. */
@@ -103,7 +120,7 @@ function app_markup(text, fm, title, source, importPath) {
   return [`import AppFrame from ${JSON.stringify(importPath)}`, '',
     `<h1 className="site-unseen">{${JSON.stringify(title)}}</h1>`,
     `<AppFrame src={${JSON.stringify(app)}} title={${JSON.stringify(title)}} />`,
-    ...(words ? ['', '<div className="site-app-words">', '', words, '', '</div>'] : []), ''].join('\n')
+    ...(words ? ['', '<div className="site-app-words site-frame">', '', words, '', '</div>'] : []), ''].join('\n')
 }
 
 
@@ -196,6 +213,7 @@ function extract_content(mdx) {
 function toSearchText(markdown) {
   return plain_text(markdown
     .replace(/^\s*(?:```|~~~).*$/gm, ' ')
+    .replace(/\s*<br\s*\/?>/gi, ', ')
     .replace(/^( {0,3}#{2,6}[ \t]+.*?)\s+\[#[a-z0-9-]+\](?=[ \t]*#*[ \t]*$)/gm, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'))
 }
@@ -321,7 +339,7 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
   const component = name => path.relative(dest_dir, path.join(TARGET.custom, '..', name)).split(path.sep).join('/')
   const body = app ? app_markup(text, fm, title, source, component('AppFrame'))
     : is_landing(fm) && fm.sections ? landing_markup(text, fm, source) : text
-  const drawn = block_markup(body, source, component)
+  const drawn = block_markup(body, source, component, prepare_shown(_cards, _mndmap, _drawn))
   // Nextra calls a page without its columns `raw`
   const block = bare ? fm_block(raw).replace(/^layout:.*$/m, 'layout: raw') : fm_block(raw)
   fs.writeFileSync(dest, set_fm_title(block, title) + readingMarkup(drawn, depth, fm.reading_cards, component('ReadingArticle')))
@@ -337,6 +355,11 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
     created: fs.statSync(src_entry).mtime.toISOString().slice(0, 10),
     fm,
   }, config)
+  // A page made from the cards: no app of the site's own
+  if (_cards && src_entry.startsWith(_cards.pages + path.sep)) page.system = slug === 'index' ? true : slug
+  if (app && !page.system) _shown.app ||= url
+  const decks = [...decks_in(body, source), ...[...body.matchAll(/<Deck\s[^>]*\bsrc="([^"]+)"/g)].map(found => ({ deck: found[1] }))]
+  _shown.decks.push(...decks.map(({ deck, title, text }) => ({ page, deck: String(deck), title: title && String(title), text: text && String(text) })))
   if (depth) page.reading_cards = true
   // An index page may label its folder apart from its own title
   if (slug === 'index' && fm.folder_title) page.folder_title = String(fm.folder_title)
@@ -356,8 +379,17 @@ function ingest_dir(src_dir, dest_dir, rel, config) {
   const nav_nodes = []
   const pages = []
 
-  for (const entry of fs.readdirSync(src_dir).sort()) {
-    const src_entry = path.join(src_dir, entry)
+  const entries = fs.readdirSync(src_dir).sort().map(entry => [entry, path.join(src_dir, entry)])
+  if (!rel && _cards) {
+    for (const name of Object.keys(_cards.folders)) {
+      if (entries.some(([entry]) => entry.replace(/\.mdx?$/, '') === name)) {
+        const key = config.cards.path === `/${name}` ? 'path' : 'components'
+        throw new Error(`mndsite.yaml: the site's cards would be published at /${name}/, where the content has a page of its own. Set 'cards: { ${key}: /another-name/ }'`)
+      }
+      entries.push([name, path.join(_cards.pages, name)])
+    }
+  }
+  for (const [entry, src_entry] of entries) {
     const stat = fs.statSync(src_entry)
     if (entry === '_assets' || entry === PARTS) continue
 
@@ -469,7 +501,7 @@ function write_feed_page(config, pages) {
 async function post_cards(config, entries) {
   const { card_meta } = await import('../components/feed/card-meta.mjs')
   const cards = entries.map(({ page }) => {
-    const raw = fs.readFileSync(path.join(config.content, page.source), 'utf8')
+    const raw = fs.readFileSync(source_of(page, config.content), 'utf8')
     const frontmatter = parse_fm(raw)
     const sources = Array.isArray(frontmatter.sources) ? frontmatter.sources.filter(source => typeof source?.url === 'string')
       .map(source => Object.fromEntries(['url', 'kind', 'title', 'publisher', 'description', 'image_url', 'audio_url', 'video_url', 'placement']
@@ -484,20 +516,49 @@ async function post_cards(config, entries) {
 }
 
 function write_post_feed(config, cards) {
-  if (!config.feed?.path) return
-  fs.writeFileSync(path.join(TARGET.public, 'post-feed.json'), JSON.stringify(cards) + '\n')
-
+  // Empty without a feed: the sidebar's own feed parts read it in any site
+  fs.writeFileSync(path.join(TARGET.public, 'post-feed.json'), JSON.stringify(config.feed?.path ? cards : []) + '\n')
 }
 
-function write_browse_page() {
-  let slug = 'browse'
+function write_browse_page(config) {
+  return write_free_page('browse', { toc: config.display.pages }, () => `---\ntitle: Pages\n---\n\nimport Browse from '../components/Browse'\n\n# Pages\n\n<Browse />\n`)
+}
+
+function write_free_page(slug, theme, text) {
+  /** A page of our own at the top, clear of the site's pages and out of its sidebar. */
   while (fs.existsSync(path.join(TARGET.pages, slug)) || fs.existsSync(path.join(TARGET.pages, slug + '.mdx'))) {
     slug += '-pages'
   }
-  fs.writeFileSync(path.join(TARGET.pages, slug + '.mdx'),
-    `---\ntitle: Pages\n---\n\nimport Browse from '../components/Browse'\n\n# Pages\n\n<Browse />\n`)
-  add_meta_entry(TARGET.pages, slug, { display: 'hidden', theme: { toc: false, pagination: false } })
+  fs.writeFileSync(path.join(TARGET.pages, slug + '.mdx'), text())
+  add_meta_entry(TARGET.pages, slug, { display: 'hidden', theme: { pagination: false, ...theme } })
   return '/' + slug
+}
+
+function write_cards_view(config, pages) {
+  /** The site as cards, in the explorer, and where that is. Its pages (`pages.json`) stand in the card that holds the
+   *  rest; without system cards they are all there is. A site with `display.pages` off keeps its pages out of it. */
+  const listed = config.display.pages
+  if (listed) {
+    // What is a card already is not a page of one too
+    const own = pages.filter(page => !page.system)
+    const system = system_of_pages({ title: config.title, description: config.description, pages: own.map(({ name, url, desc, excerpt, links, metrics, folder_title }) =>
+      ({ name, url, desc: desc || excerpt, links, size: metrics?.word_count, folder: folder_title })) })
+    fs.writeFileSync(path.join(TARGET.public, PAGES), JSON.stringify(system) + '\n')
+    if (_cards && own.length) {
+      const pages_of = { at: PAGES, ...outline(system) }
+      const holder = _cards.system.cards.find(c => c.id === front(_cards.system))
+      Object.assign(holder ?? _cards.system, { pages: pages_of })
+      fs.writeFileSync(path.join(TARGET.public, DATA), JSON.stringify(_cards.system) + '\n')
+    }
+  }
+  if (_cards) return `/${_cards.system.explorer.replace(/\/$/, '')}`
+  return listed && write_free_page('cards', { toc: false }, () => app_page('Cards', `/${READER}/?system=../${PAGES}`))
+}
+
+function app_page(title, app) {
+  const said = JSON.stringify(title)
+  return `---\ntitle: ${said}\nlayout: raw\napp: ${JSON.stringify(app)}\n---\n\nimport AppFrame from '../components/AppFrame'\n\n`
+    + `<h1 className="site-unseen">{${said}}</h1>\n<AppFrame src={${JSON.stringify(app)}} title={${said}} />\n`
 }
 
 function write_landing_page(config) {
@@ -589,7 +650,7 @@ function reading_order(pages, nav_order) {
 function stack_index(pages, src) {
   /** Each page's sections by its url, a title and an opening line each: its cards in a stack. */
   return Object.fromEntries(pages.map(page => {
-    const body = extract_content(page_text(path.join(src, page.source)))
+    const body = extract_content(page_text(source_of(page, src)))
     return [page.url, section_tree(body).sections.map(section => ({
       title: plain_text(section.name.replace(/\s*\[#[^\]]+\]\s*$/, '')),
       text: first_paragraph(section.content, 160) || '',
@@ -605,10 +666,24 @@ async function generate(config) {
   const assets = copy_content_assets(src)
   if (assets.length) console.log(`  Copied _assets/ (${assets.length} file(s))`)
 
+  _cards = read_site_system(config)
+  _drawn = { count: 0 }
+  if (_cards) {
+    _mndmap ??= await import('mndmap')
+    _cards.pages = path.join(TARGET.root, 'cards')
+    _cards.folders = write_pages(_cards, _cards.pages, config)
+    config.nav_order = { ..._cards.folders, ...config.nav_order }
+    fs.mkdirSync(TARGET.public, { recursive: true })
+    fs.writeFileSync(path.join(TARGET.public, DATA), JSON.stringify(_cards.system) + '\n')
+    fs.writeFileSync(path.join(TARGET.public, DECK), _cards.deck)
+    console.log(`  Read ${_cards.system.cards.filter(c => !c.outside).length} system card(s) into ${config.cards.path}/`)
+    for (const line of _cards.advice.slice(0, 5)) console.log(`    Tip: ${line}`)
+  }
+
   const { pages } = ingest_dir(src, TARGET.pages, '', config)
   const entries = feed_entries(pages, config.feed)
   write_feed_page(config, pages)
-  const browse = write_browse_page()
+  const browse = write_browse_page(config)
   write_landing_page(config)
   pages.sort((a, b) => a.url.localeCompare(b.url))
   fs.mkdirSync(TARGET.public, { recursive: true })
@@ -634,17 +709,21 @@ async function generate(config) {
   }
   // One spare, as a post's own sidebar leaves itself out
   const recent_posts = (config.feed?.path || config.rss ? entries : []).slice(0, 4)
-    .map(({ page }) => ({ href: page.url, name: page.name }))
-  const metadata = { browse, pages: reading_order(pages, config.nav_order), ...(recent_posts.length && { recent_posts }) }
+    .map(({ page }) => ({ href: page.url, name: page.name, ...(page.published && { date: page.published }) }))
+  const ordered = reading_order(pages, config.nav_order)
+  const cards_view = write_cards_view(config, ordered)
+  if (cards_view) fs.cpSync(path.join(ROOT, 'vendor', 'reader'), path.join(TARGET.public, READER), { recursive: true })
+  const metadata = { browse, ...(cards_view && { cards: cards_view }), pages: ordered, ...(recent_posts.length && { recent_posts }) }
   fs.writeFileSync(TARGET.meta, JSON.stringify(metadata, null, 2) + '\n')
   const search = Object.fromEntries(pages.map(page => {
-    const body = extract_content(page_text(path.join(src, page.source)))
+    const body = extract_content(page_text(source_of(page, src)))
     const text = toSearchText(body)
     const cards = sectionsByPage.get(page.url)
     return [page.url, cards ? { text, cards } : text]
   }))
   fs.writeFileSync(path.join(TARGET.public, 'search-index.json'), JSON.stringify(search) + '\n')
   fs.writeFileSync(path.join(TARGET.public, 'stacks.json'), JSON.stringify(stack_index(pages, src)) + '\n')
+  fs.writeFileSync(path.join(TARGET.public, 'mnd.json'), JSON.stringify(identity(config, { app: _shown.app, shown: _shown.decks, system: _cards && _cards.system })) + '\n')
   const cards = await post_cards(config, entries)
   write_post_feed(config, cards)
   write_rss(TARGET.public, entries, config, cards)
@@ -681,12 +760,14 @@ async function run(config) {
   const live = build_targets(config.root || ROOT)
   TARGET = build_targets(staging)
   _warnings = []
+  _shown = { decks: [], app: '' }
+  _cards = null
   try {
     await generate(config)
     fs.mkdirSync(live.public, { recursive: true })
     fs.mkdirSync(path.dirname(live.custom), { recursive: true })
     for (const key of ['assets', 'custom', 'meta']) sync_output(TARGET[key], live[key])
-    for (const name of ['assets', 'stacks.json', 'post-feed.json', 'search-index.json']) {
+    for (const name of ['assets', 'mnd.json', 'stacks.json', 'post-feed.json', 'search-index.json', DATA, DECK, PAGES, READER]) {
       sync_output(path.join(TARGET.public, name), path.join(live.public, name))
     }
     if (config.rss) for (const name of SUBSCRIPTION_FILES) {

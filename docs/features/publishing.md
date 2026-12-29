@@ -53,7 +53,7 @@ rss:
 - An authored page at `feed.path` introduces the cards. Otherwise MndSite generates a **Feed** page.
 - The site root (`/`) and the Feed page itself are never feed items.
 - To open the Feed from `/`, set `landing_page` to the same path.
-- Readers can filter the Feed by tag or media type, and sort by date. Filters are shareable URLs.
+- The Feed's sidebar holds **Subscribe**, **Show** (one kind of post, and whether other sites' updates are listed) and **Tags**. On a small screen the **Filter** button opens them. Filters and order are shareable URLs.
 
 ## Subscriptions [#subscriptions]
 

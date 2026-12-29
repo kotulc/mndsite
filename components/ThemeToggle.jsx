@@ -45,7 +45,8 @@ export default function ThemeToggle() {
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => setMounted(true), [])
-  if (!mounted) return null
+  // Its place is kept, so the icons after it do not move
+  if (!mounted) return <span className="mnd-tool icon-link" aria-hidden="true" />
 
   const current = THEME_MODES.includes(theme) ? theme : (siteConfig.theme.default ?? DEFAULT_THEME)
   const next = THEME_MODES[(THEME_MODES.indexOf(current) + 1) % THEME_MODES.length]
