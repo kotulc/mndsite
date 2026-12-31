@@ -9,14 +9,15 @@
  * - Lays out landing pages written in Markdown (`landing.js`); `_parts/` folders hold their pieces
  * - Copies the content-root _assets/ tree to public/_assets/
  * - Writes who the site is, for an index that reads it, to public/mnd.json
- * - Reads the site's system cards, writes them to public/system.json with a deck that plays them,
- *   and gives them pages of their own (`system.js`)
+ * - Reads the site's system cards and writes them to public/system.json (`system.js`)
  * - Writes each page's sections, for stacks of pages, to public/stacks.json
  * - Auto-generates _meta.json at each level; sort order: nav_order > alpha
  * - Puts a site's web app in a page of its own (`layout: app`)
  * - Generates missing landing pages and the root landing_page redirect
  *
- * Does not extract keywords, run embeddings, flatten directories, or rewrite links.
+ * - Reads ordinary Markdown, with the pictures and files beside it (`plain.js`), and notebooks (`notebook.js`)
+ *
+ * Does not extract keywords, run embeddings or flatten directories.
  *
  * Usage: node scripts/ingest.js [source-dir]   (default: docs/)
  */
@@ -26,12 +27,17 @@ const os = require('os')
 const { randomUUID } = require('crypto')
 const { execFileSync } = require('child_process')
 const yaml = require('js-yaml')
-const { DEFAULT_CONFIG_PATH, load_config, write_site_config } = require('./config')
+const { DEFAULT_CONFIG_PATH, load_config, mirrored, write_site_config } = require('./config')
 const meta = require('./meta')
 const { first_paragraph, plain_text, section_tree } = require('./text')
-const { block_markup, decks_in, without_blocks } = require('./blocks')
+const { BLOCKS, block_markup, decks_in, without_blocks } = require('./blocks')
+const { images_in, kinds_of } = require('./media')
 const { identity } = require('./identity')
-const { DATA, PAGES, DECK, READER, prepare_shown, read_site_system, write_pages } = require('./system')
+const { old_addresses } = require('./moved')
+const { notebook_markdown } = require('./notebook')
+const { copy_picture } = require('./picture')
+const { PAGE, keeper, mdx_ready, outside_code, plain_markdown } = require('./plain')
+const { DATA, PAGES, READER, prepare_shown, read_site_system } = require('./system')
 const { front, outline, system_of_pages } = require('./cards')
 const { PARTS, landing_markup, with_parts, without_settings } = require('./landing')
 const { readingDepth, readingMarkup } = require('./reading-cards')
@@ -52,6 +58,7 @@ function build_targets(root) {
     custom: path.join(root, 'components', 'custom'),
     public: pub,
     assets: path.join(pub, '_assets'),
+    styles: path.join(root, 'site-styles'),
     meta:   path.join(pub, 'site-meta.json'),
   }
 }
@@ -59,15 +66,18 @@ function build_targets(root) {
 
 let TARGET = build_targets(ROOT)
 let _warnings = []
-let _shown = { decks: [], app: '' }   // what the site's identity tells of its pages
+let _numbered = {}   // the order of folders with whole numbers for names (years), which no object keeps
+let _shown = { decks: [], media: [], app: '', moved: [] }   // what the site's identity tells of its pages
 
 let _mndmap = null   // draws the cards, for a site that has them
 let _drawn = { count: 0 }
-let _cards = null   // the site's system cards, and `pages`: where its generated folders are read from
+let _read = new Map()   // each page's text as `read_page` gives it
+let _keep = said => said   // publishes what a page names beside it (`plain.js`)
+let _cards = null   // the site's system cards
 
 function source_of(page, src) {
-  /** The file a page was read from: the site's content, or the pages its cards were written out as. */
-  return path.join(page.system ? _cards.pages : src, page.source)
+  /** The file a page was read from. */
+  return path.join(src, page.source)
 }
 
 function set_target_root(root) {
@@ -103,6 +113,34 @@ function set_fm_title(block, title) {
   // Only a top-level key: a nested `title:` (a related entry, say) is always indented.
   if (/^title:/m.test(block)) return block.replace(/^title:.*$/m, line)
   return block.replace(/^---\r?\n/, `---\n${line}\n`)
+}
+
+
+function read_page(file, config) {
+  /** A page's file as Markdown, frontmatter first: a landing page with its parts, a notebook written out, and what it names
+   *  beside it by its address on the site. Read once a build. */
+  if (_read.has(file)) return _read.get(file)
+  let raw = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n')
+  if (file.endsWith('.ipynb')) raw = notebook_markdown(raw, picture_keeper(file, config))
+  const fm = parse_fm(raw)
+  raw = homed(with_parts(raw, fm, file), config)
+  const front = /^---\n[\s\S]*?\n---(?=\n|$)/.exec(raw)?.[0] ?? ''
+  const text = front.replace(/^(\s*(?:- )?(?:cover|image|url|banner):\s*)(["']?)([^\s"']+\.(?:png|jpe?g|gif|webp|avif|svg))\2[ \t]*$/gim, (all, key, _, src) => key + (_keep(src, file) ?? src))
+    + plain_markdown(raw.slice(front.length), file, _keep, why => _warnings.push(`${path.basename(file)}: ${why}`))
+  _read.set(file, text)
+  return text
+}
+
+
+function picture_keeper(file, config) {
+  /** Publishes what a notebook's cells drew, in a folder of its name. */
+  const at = path.relative(config?.content ?? path.dirname(file), file).replace(/\.ipynb$/, '').split(path.sep).join('/').replace(/^(\.\.\/)+/, '').replace(/[^\w./-]+/g, '-')
+  return (name, bytes) => {
+    const dest = path.join(TARGET.assets, 'pages', ...at.split('/'), name)
+    fs.mkdirSync(path.dirname(dest), { recursive: true })
+    fs.writeFileSync(dest, bytes)
+    return `/_assets/pages/${at}/${name}`
+  }
 }
 
 
@@ -143,9 +181,7 @@ function fallback_title(src_entry, rel, slug, base, site_title) {
 
 function rewrite_asset_refs(content) {
   /** Rewrite mndmap _assets relative paths to absolute public URLs. */
-  let out = content
-    .replace(/\]\(\.\.\/_assets\//g, '](/_assets/')
-    .replace(/\]\(\.\/_assets\//g, '](/_assets/')
+  let out = content.replace(/\]\(\.\.?\/_assets\//g, '](/_assets/')
   // Title words: `"inline"` puts the SVG itself in the page, so `currentColor` follows the
   // theme (a missing file falls back to an <img>); `"wide"` frames it wider than the text
   const titled = /!\[([^\]]*)\]\(\/_assets\/([^)\s]+\.svg)\s+"((?:inline|wide)(?:\s+(?:inline|wide))?)"\)/gi
@@ -186,13 +222,19 @@ function escape_svg_for_mdx(content) {
 }
 
 
-function prepare_body(raw) {
+function is_published(src) {
+  /** Is a picture where the page says, as far as its own files tell? */
+  const [, file] = /^\/_assets\/([^?#]+)/.exec(src) ?? []
+  return file ? fs.existsSync(path.join(TARGET.assets, decodeURIComponent(file))) : /^([a-z]+:|\/)/i.test(src)
+}
+
+
+function prepare_body(raw, html) {
   let body = strip_fm(raw)
   // Escape the page's own SVG first: inlined files are already safe in a string
   body = escape_svg_for_mdx(body)
-  // Code fences and spans show references as written; odd parts of the split are code
-  return body.split(/(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]*`)/)
-    .map((part, i) => i % 2 ? part : rewrite_asset_refs(part)).join('')
+  // Code fences and spans show references as written
+  return outside_code(mdx_ready(outside_code(body, part => part.replace(/\]\(\.\.?\/_assets\//g, '](/_assets/')), { html, published: is_published }), rewrite_asset_refs)
 }
 
 
@@ -211,7 +253,11 @@ function extract_content(mdx) {
 
 
 function toSearchText(markdown) {
+  // A table's row reads as a line: its first cell, then the rest
+  const row = line => { const [first, ...rest] = line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(cell => cell.trim()).filter(Boolean); return first && rest.length ? `${first}: ${rest.join(', ')}.` : first ?? '' }
   return plain_text(markdown
+    .replace(/^[ \t]*\|[ \t]*:?-{3,}[-:| \t]*$/gm, ' ')
+    .replace(/^[ \t]*\|.*\|[ \t]*$/gm, row)
     .replace(/^\s*(?:```|~~~).*$/gm, ' ')
     .replace(/\s*<br\s*\/?>/gi, ', ')
     .replace(/^( {0,3}#{2,6}[ \t]+.*?)\s+\[#[a-z0-9-]+\](?=[ \t]*#*[ \t]*$)/gm, '$1')
@@ -294,7 +340,7 @@ function copy_dir(src, dest) {
     const sf = path.join(src, f)
     const df = path.join(dest, f)
     if (fs.statSync(sf).isDirectory()) copied.push(...copy_dir(sf, df))
-    else { fs.copyFileSync(sf, df); copied.push(f) }
+    else { copy_picture(sf, df); copied.push(f) }
   }
   return copied
 }
@@ -308,19 +354,78 @@ function copy_content_assets(src_dir) {
 }
 
 
-function page_text(file) {
+// Where a page's Markdown or a block names an address to go to: what is shown as code is left as it is written
+const GOES = /(\]\(|^[ \t]*(?:- )?(?:open|learn|docs|url):[ \t]*["']?)(https?:\/\/[^\s)"']+)/gm
+
+const SHOWN = /^((?:`{3,}|~{3,})[^\n]*\n[\s\S]*?^(?:`{3,}|~{3,})[ \t]*$)/m
+
+function homed(text, config) {
+  /** A page's text, its links to a site kept elsewhere too (`mirrors`) leading to the copy served beside this one. */
+  if (!config?.mirrors) return text
+  return text.split(SHOWN).map(part => {
+    // A fence is code, unless it is one of our blocks
+    const kind = /^(?:`{3,}|~{3,})[ \t]*(\S*)/.exec(part)?.[1]
+    return kind === undefined || Object.hasOwn(BLOCKS, kind) ? part.replace(GOES, (all, before, url) => before + mirrored(url, config.mirrors)) : part
+  }).join('')
+}
+
+
+function page_text(file, config) {
   /** What a page says, for search, excerpts and cards: a landing page with its parts, without
    *  its section settings. */
-  const raw = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n')
-  const fm = parse_fm(raw)
-  return without_blocks(is_landing(fm) ? without_settings(with_parts(raw, fm, file)) : raw)
+  const raw = read_page(file, config)
+  return without_blocks(is_landing(parse_fm(raw)) ? without_settings(raw) : raw)
+}
+
+
+function not_pages(name) {
+  /** A folder that holds what pages are made with, and those a tool keeps to itself. */
+  return name === '_assets' || name === PARTS || name.startsWith('.') || name === 'node_modules'
+}
+
+
+function claimed(dir, config, rel = '') {
+  /** The pages that say they are a system card's own (`card: mndmap`), as `{ card, url }`, wherever they are kept. */
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const file = path.join(dir, entry.name)
+    if (not_pages(entry.name)) return []
+    if (entry.isDirectory()) return claimed(file, config, `${rel}/${entry.name}`)
+    if (!PAGE.test(entry.name)) return []
+    const fm = parse_fm(read_page(file, config))
+    const slug = entry.name.replace(PAGE, '')
+    return fm.card && !is_draft(fm, config) ? [{ card: String(fm.card), url: ['home', 'index'].includes(slug) ? rel || '/' : `${rel}/${slug}` }] : []
+  })
+}
+
+
+function launched(config) {
+  /** For a page's `app` blocks: what the app is called and its picture, as its own page says, where the block does not. */
+  return item => {
+    if (!/^\/(?!\/)/.test(item.open)) return
+    const file = ['.md', '.mdx', '/index.md', '/index.mdx'].map(end => path.join(config.content, item.open.replace(/^\/+|\/+$/g, '') + end)).find(at => fs.existsSync(at))
+    const cover = file && meta.parse_cover(parse_fm(read_page(file, config)))
+    if (cover) item.image ??= cover.url
+  }
+}
+
+
+function has_title(body) {
+  /** Does a page's text hold its first heading? */
+  let found = false
+  outside_code(body, part => { found ||= /^# \S|^\S.*\n=+[ \t]*$|<h1[\s>]/m.test(part); return part })
+  return found
+}
+
+
+function escaped(title) {
+  /** A plain title as Markdown. */
+  return String(title).replace(/[\\`*_[\]<>{}]/g, '\\$&')
 }
 
 
 function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
-  const own = fs.readFileSync(src_entry, 'utf8').replace(/\r\n?/g, '\n')
-  const fm  = parse_fm(own)
-  const raw = with_parts(own, fm, src_entry)
+  const raw = read_page(src_entry, config)
+  const fm  = parse_fm(raw)
 
   const frontmatter = config.frontmatter || {}
   // A null mapping disables the field, so no frontmatter key names the title at all.
@@ -329,17 +434,38 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
 
   const dest = path.join(dest_dir, `${slug}.mdx`)
   const source = [rel, path.basename(src_entry)].filter(Boolean).join('/')
-  const text = prepare_body(raw)
+  const markdown = !/\.mdx$/i.test(src_entry)
+  const written = prepare_body(raw, markdown)
   const parts = [...(rel ? rel.split('/') : []), ...(slug === 'index' ? [] : [slug])]
   const url   = '/' + parts.join('/') || '/'
   const listing = config.feed?.path && url === config.feed.path
   const app = fm.layout === 'app'
   const bare = app || is_landing(fm)
+  // Other tools write a page's title in its frontmatter alone. A front page may go without
+  const text = markdown && !bare && !listing && url !== '/' && key && meta.field_value(fm, key) && !has_title(written) ? `\n# ${escaped(title)}\n${written}` : written
   const depth = listing || bare ? 0 : readingDepth(fm, config)
   const component = name => path.relative(dest_dir, path.join(TARGET.custom, '..', name)).split(path.sep).join('/')
   const body = app ? app_markup(text, fm, title, source, component('AppFrame'))
     : is_landing(fm) && fm.sections ? landing_markup(text, fm, source) : text
-  const drawn = block_markup(body, source, component, prepare_shown(_cards, _mndmap, _drawn))
+  const [cards, launch] = [prepare_shown(_cards, _mndmap, _drawn), launched(config)]
+  const media = []
+  const drawn = block_markup(body, source, component, (kind, item, fail) => {
+    for (const key of ['image', 'cover', 'before', 'after']) {
+      const at = typeof item[key] === 'string' && _keep(item[key], src_entry)
+      if (at === null) _warnings.push(`${source}: no picture at ${item[key]}`)
+      if (at) item[key] = at
+    }
+    if (kind === 'compare') media.push(...['before', 'after'].map((key, i) => ({ title: [item.title ?? title, item.names?.[i] ?? key].join(': '), text: item.text, url: item[key] })))
+    if (kind === 'stage' && item.image) media.push({ title: item.title, text: item.text, url: String(item.image) })
+    if (kind !== 'app') {
+      cards(kind, item, fail)
+      if (item.drawn) media.push({ title: item.title ?? _cards.system.title, text: item.text, block: item })
+      return
+    }
+    item.title ??= config.title
+    launch(item)
+    if (item.image) media.push({ title: item.title, url: String(item.image) })
+  })
   // Nextra calls a page without its columns `raw`
   const block = bare ? fm_block(raw).replace(/^layout:.*$/m, 'layout: raw') : fm_block(raw)
   fs.writeFileSync(dest, set_fm_title(block, title) + readingMarkup(drawn, depth, fm.reading_cards, component('ReadingArticle')))
@@ -350,17 +476,22 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
     title,
     url,
     // The page as written: inlined SVGs and image tags are not part of its text
-    content: strip_fm(page_text(src_entry)),
+    content: strip_fm(page_text(src_entry, config)),
     source,
     created: fs.statSync(src_entry).mtime.toISOString().slice(0, 10),
     fm,
   }, config)
-  // A page made from the cards: no app of the site's own
-  if (_cards && src_entry.startsWith(_cards.pages + path.sep)) page.system = slug === 'index' ? true : slug
-  if (app && !page.system) _shown.app ||= url
+  if (app) _shown.app ||= url
   const decks = [...decks_in(body, source), ...[...body.matchAll(/<Deck\s[^>]*\bsrc="([^"]+)"/g)].map(found => ({ deck: found[1] }))]
   _shown.decks.push(...decks.map(({ deck, title, text }) => ({ page, deck: String(deck), title: title && String(title), text: text && String(text) })))
+  const cover = meta.parse_cover(fm)
+  media.push(...images_in(rewrite_asset_refs(strip_fm(raw))), ...(cover && !app ? [{ title, text: page.desc, url: cover.url }] : []),
+    ...(page.banner ? [{ title: page.banner.alt || title, url: page.banner.image }] : []))
+  _shown.media.push(...media.map(item => ({ page, ...item })))
+  const shows = kinds_of(strip_fm(raw), { decks, media })
+  if (shows.length) page.shows = shows
   if (depth) page.reading_cards = true
+  _shown.moved.push(...old_addresses(fm, url))
   // An index page may label its folder apart from its own title
   if (slug === 'index' && fm.folder_title) page.folder_title = String(fm.folder_title)
   return page
@@ -380,18 +511,9 @@ function ingest_dir(src_dir, dest_dir, rel, config) {
   const pages = []
 
   const entries = fs.readdirSync(src_dir).sort().map(entry => [entry, path.join(src_dir, entry)])
-  if (!rel && _cards) {
-    for (const name of Object.keys(_cards.folders)) {
-      if (entries.some(([entry]) => entry.replace(/\.mdx?$/, '') === name)) {
-        const key = config.cards.path === `/${name}` ? 'path' : 'components'
-        throw new Error(`mndsite.yaml: the site's cards would be published at /${name}/, where the content has a page of its own. Set 'cards: { ${key}: /another-name/ }'`)
-      }
-      entries.push([name, path.join(_cards.pages, name)])
-    }
-  }
   for (const [entry, src_entry] of entries) {
     const stat = fs.statSync(src_entry)
-    if (entry === '_assets' || entry === PARTS) continue
+    if (not_pages(entry)) continue
 
     if (stat.isDirectory()) {
       const sub_rel = rel ? `${rel}/${entry}` : entry
@@ -406,12 +528,11 @@ function ingest_dir(src_dir, dest_dir, rel, config) {
       continue
     }
 
-    const is_md  = entry.endsWith('.md')
-    const is_mdx = entry.endsWith('.mdx')
-    if (!is_md && !is_mdx) continue
-    if (is_draft(parse_fm(fs.readFileSync(src_entry, 'utf8')), config)) continue
+    if (!PAGE.test(entry)) continue
+    const fm = parse_fm(read_page(src_entry, config))
+    if (is_draft(fm, config)) continue
 
-    const base = path.basename(entry, is_mdx ? '.mdx' : '.md')
+    const base = entry.replace(PAGE, '')
     const slug = (base === 'home' || base === 'index') ? 'index' : base
     const page = ingest_page(src_entry, dest_dir, rel, slug, base, config)
     pages.push(page)
@@ -432,9 +553,12 @@ function ingest_dir(src_dir, dest_dir, rel, config) {
   }
 
   // Generated home and redirect pages stay out of the site tree.
-  const meta_pairs = sorted.map(node => [node.slug, node.name])
+  const closed = (config.nav_closed ?? []).map(norm_path)
+  const meta_pairs = sorted.map(node => [node.slug, node.type === 'folder' && closed.includes(rel ? `${rel}/${node.slug}` : node.slug)
+    ? { title: node.name, theme: { collapsed: true } } : node.name])
   if (generated_index) meta_pairs.unshift(['index', generated_index])
   write_meta(path.join(dest_dir, '_meta.json'), meta_pairs)
+  if (sorted.some(node => /^\d+$/.test(node.slug))) _numbered[`/${rel}`] = meta_pairs.map(([slug]) => slug)
 
   return { pages, title }
 }
@@ -462,6 +586,16 @@ function sync_assets(assets_dir) {
 
   fs.cpSync(assets_dir, dest, { recursive: true })
   return fs.readdirSync(dest)
+}
+
+function sync_styles(dir) {
+  /** The site's own styles, all of a folder, after every other (`_app.jsx`): one sheet that brings in each by name. */
+  const dest = TARGET.styles
+  fs.mkdirSync(dest, { recursive: true })
+  if (dir) fs.cpSync(dir, dest, { recursive: true })
+  const sheets = dir ? fs.readdirSync(dir).filter(name => name.endsWith('.css')).sort() : []
+  fs.writeFileSync(path.join(dest, '_all.css'), sheets.map(name => `@import './${name}';\n`).join(''))
+  return sheets
 }
 
 function add_meta_entry(directory, slug, value) {
@@ -501,14 +635,14 @@ function write_feed_page(config, pages) {
 async function post_cards(config, entries) {
   const { card_meta } = await import('../components/feed/card-meta.mjs')
   const cards = entries.map(({ page }) => {
-    const raw = fs.readFileSync(source_of(page, config.content), 'utf8')
+    const raw = read_page(source_of(page, config.content), config)
     const frontmatter = parse_fm(raw)
     const sources = Array.isArray(frontmatter.sources) ? frontmatter.sources.filter(source => typeof source?.url === 'string')
       .map(source => Object.fromEntries(['url', 'kind', 'title', 'publisher', 'description', 'image_url', 'audio_url', 'video_url', 'placement']
         .filter(key => typeof source[key] === 'string').map(key => [key, source[key]]))) : []
     return {
       id: page.url, title: page.name, date: page.published, summary: page.desc || page.excerpt,
-      body: strip_fm(raw).replace(/^\s*#\s+.+\r?\n?/, ''), path: page.source,
+      body: without_blocks(strip_fm(raw)).replace(/^\s*#\s+.+\r?\n?/, ''), path: page.source,
       href: page.url, sources, ...card_meta(frontmatter, config.frontmatter?.facets),
     }
   })
@@ -534,25 +668,33 @@ function write_free_page(slug, theme, text) {
   return '/' + slug
 }
 
-function write_cards_view(config, pages) {
-  /** The site as cards, in the explorer, and where that is. Its pages (`pages.json`) stand in the card that holds the
+function write_cards_page(config) {
+  /** The page that explores the site as cards, and its address: one of the site's own where `cards.explorer` names it, none where
+   *  that is another site's app or there is nothing to explore. */
+  const named = _cards?.system.explorer
+  if (named) return !/^https?:/.test(named) && `/${named.replace(/^\.?\/|\/$/g, '')}`
+  if (!_cards && !config.display.pages) return false
+  const at = write_free_page('cards', { toc: false }, () => app_page('Cards', `/${READER}/${_cards ? '' : `?system=../${PAGES}`}`))
+  if (_cards) _cards.system.explorer = `${at.slice(1)}/`
+  return at
+}
+
+function write_systems(config, pages, src) {
+  /** The site's cards (`system.json`) and its pages as cards (`pages.json`), which stand in the card that holds the
    *  rest; without system cards they are all there is. A site with `display.pages` off keeps its pages out of it. */
   const listed = config.display.pages
   if (listed) {
-    // What is a card already is not a page of one too
-    const own = pages.filter(page => !page.system)
-    const system = system_of_pages({ title: config.title, description: config.description, pages: own.map(({ name, url, desc, excerpt, links, metrics, folder_title }) =>
-      ({ name, url, desc: desc || excerpt, links, size: metrics?.word_count, folder: folder_title })) })
+    const system = system_of_pages({ title: config.title, description: config.description, pages: pages.map(page =>
+      ({ name: page.name, url: page.url, desc: page.desc || page.excerpt, links: page.links, size: page.metrics?.word_count, folder: page.folder_title,
+        sections: sections_of(page, src, 120).slice(0, 12).map(({ title, text }) => ({ title, body: text.replace(/^([-*+]|\d+\.)\s+/, '') })) })) })
     fs.writeFileSync(path.join(TARGET.public, PAGES), JSON.stringify(system) + '\n')
-    if (_cards && own.length) {
+    if (_cards && pages.length) {
       const pages_of = { at: PAGES, ...outline(system) }
       const holder = _cards.system.cards.find(c => c.id === front(_cards.system))
       Object.assign(holder ?? _cards.system, { pages: pages_of })
-      fs.writeFileSync(path.join(TARGET.public, DATA), JSON.stringify(_cards.system) + '\n')
     }
   }
-  if (_cards) return `/${_cards.system.explorer.replace(/\/$/, '')}`
-  return listed && write_free_page('cards', { toc: false }, () => app_page('Cards', `/${READER}/?system=../${PAGES}`))
+  if (_cards) fs.writeFileSync(path.join(TARGET.public, DATA), JSON.stringify(_cards.system) + '\n')
 }
 
 function app_page(title, app) {
@@ -625,6 +767,21 @@ function sync_output(source, dest) {
   }
 }
 
+async function check_collections(config, pages, browse) {
+  /** Each link of the ribbon is a collection of pages, apart from every other: the build stops where two overlap or one names what is
+   *  not there, and lists the pages in none. */
+  const links = config.display.ribbon
+  if (links === 'pages' || !links.length) return
+  const { check } = await import('../components/collections.mjs')
+  const apart = [config.feed?.path, browse].filter(place => place && place !== '/')
+  const { wrong, loose } = check(links, ['/', ...apart, ...pages.map(page => page.url)], apart)
+  if (wrong.length) throw new Error(`mndsite.yaml: 'display.ribbon': ${wrong.join('; ')}`)
+  if (!loose.length) return
+  console.warn(`  Warning: ${loose.length} page(s) in no collection of the ribbon. List them in a link's 'pages', or give one link 'pages: all'`)
+  for (const url of loose.slice(0, 5)) console.warn(`    ${url}`)
+}
+
+
 function reading_order(pages, nav_order) {
   /** Pages as the sidebar lists them: a folder's index first, then its pages and folders in turn. */
   const folders = new Map([['', []]])
@@ -647,15 +804,18 @@ function reading_order(pages, nav_order) {
 }
 
 
-function stack_index(pages, src) {
-  /** Each page's sections by its url, a title and an opening line each: its cards in a stack. */
-  return Object.fromEntries(pages.map(page => {
-    const body = extract_content(page_text(source_of(page, src)))
-    return [page.url, section_tree(body).sections.map(section => ({
-      title: plain_text(section.name.replace(/\s*\[#[^\]]+\]\s*$/, '')),
-      text: first_paragraph(section.content, 160) || '',
-    }))]
+function sections_of(page, src, max = 160) {
+  /** A page's sections, a title and an opening line each. */
+  return section_tree(extract_content(page_text(source_of(page, src)))).sections.map(section => ({
+    title: plain_text(section.name.replace(/\s*\[#[^\]]+\]\s*$/, '')),
+    text: first_paragraph(section.content, max) || '',
   }))
+}
+
+
+function stack_index(pages, src) {
+  /** Each page's sections by its url: its cards in a stack. */
+  return Object.fromEntries(pages.map(page => [page.url, sections_of(page, src)]))
 }
 
 
@@ -666,17 +826,14 @@ async function generate(config) {
   const assets = copy_content_assets(src)
   if (assets.length) console.log(`  Copied _assets/ (${assets.length} file(s))`)
 
-  _cards = read_site_system(config)
+  _read = new Map()
+  _numbered = {}
+  _keep = keeper({ content: src, dir: config.dir ?? src, assets: TARGET.assets })
+  _cards = read_site_system(config, claimed(src, config))
   _drawn = { count: 0 }
   if (_cards) {
     _mndmap ??= await import('mndmap')
-    _cards.pages = path.join(TARGET.root, 'cards')
-    _cards.folders = write_pages(_cards, _cards.pages, config)
-    config.nav_order = { ..._cards.folders, ...config.nav_order }
-    fs.mkdirSync(TARGET.public, { recursive: true })
-    fs.writeFileSync(path.join(TARGET.public, DATA), JSON.stringify(_cards.system) + '\n')
-    fs.writeFileSync(path.join(TARGET.public, DECK), _cards.deck)
-    console.log(`  Read ${_cards.system.cards.filter(c => !c.outside).length} system card(s) into ${config.cards.path}/`)
+    console.log(`  Read ${_cards.system.cards.filter(c => !c.outside).length} system card(s)`)
     for (const line of _cards.advice.slice(0, 5)) console.log(`    Tip: ${line}`)
   }
 
@@ -684,7 +841,11 @@ async function generate(config) {
   const entries = feed_entries(pages, config.feed)
   write_feed_page(config, pages)
   const browse = write_browse_page(config)
+  const cards_view = write_cards_page(config)
   write_landing_page(config)
+  await check_collections(config, pages, browse)
+  const gone = config.profile?.pages.find(place => !pages.some(({ url }) => url === `/${place}` || url.startsWith(`/${place}/`)))
+  if (gone !== undefined) throw new Error(`mndsite.yaml: 'profile.pages' lists '${gone}', which is no page or folder`)
   pages.sort((a, b) => a.url.localeCompare(b.url))
   fs.mkdirSync(TARGET.public, { recursive: true })
   const readingPages = pages.filter(page => page.reading_cards)
@@ -711,9 +872,10 @@ async function generate(config) {
   const recent_posts = (config.feed?.path || config.rss ? entries : []).slice(0, 4)
     .map(({ page }) => ({ href: page.url, name: page.name, ...(page.published && { date: page.published }) }))
   const ordered = reading_order(pages, config.nav_order)
-  const cards_view = write_cards_view(config, ordered)
-  if (cards_view) fs.cpSync(path.join(ROOT, 'vendor', 'reader'), path.join(TARGET.public, READER), { recursive: true })
-  const metadata = { browse, ...(cards_view && { cards: cards_view }), pages: ordered, ...(recent_posts.length && { recent_posts }) }
+  write_systems(config, ordered, src)
+  // What a drawing opens in, on its page or on a slide
+  if (_cards || cards_view) fs.cpSync(path.join(ROOT, 'vendor', 'reader'), path.join(TARGET.public, READER), { recursive: true })
+  const metadata = { browse, ...(cards_view && { cards: cards_view }), pages: ordered, ...(recent_posts.length && { recent_posts }), ...(Object.keys(_numbered).length && { numbered: _numbered }) }
   fs.writeFileSync(TARGET.meta, JSON.stringify(metadata, null, 2) + '\n')
   const search = Object.fromEntries(pages.map(page => {
     const body = extract_content(page_text(source_of(page, src)))
@@ -723,7 +885,7 @@ async function generate(config) {
   }))
   fs.writeFileSync(path.join(TARGET.public, 'search-index.json'), JSON.stringify(search) + '\n')
   fs.writeFileSync(path.join(TARGET.public, 'stacks.json'), JSON.stringify(stack_index(pages, src)) + '\n')
-  fs.writeFileSync(path.join(TARGET.public, 'mnd.json'), JSON.stringify(identity(config, { app: _shown.app, shown: _shown.decks, system: _cards && _cards.system })) + '\n')
+  fs.writeFileSync(path.join(TARGET.public, 'mnd.json'), JSON.stringify(identity(config, { app: _shown.app, shown: _shown.decks, media: _shown.media, order: ordered, system: _cards && _cards.system })) + '\n')
   const cards = await post_cards(config, entries)
   write_post_feed(config, cards)
   write_rss(TARGET.public, entries, config, cards)
@@ -735,6 +897,9 @@ async function generate(config) {
 
   const custom = sync_components(config.components)
   if (custom.length) console.log(`  Synced ${custom.length} custom component(s) into components/custom/`)
+
+  const sheets = sync_styles(config.styles)
+  if (sheets.length) console.log(`  Synced ${sheets.length} stylesheet(s) into site-styles/`)
 
   const extra = sync_assets(config.assets)
   if (extra.length) console.log(`  Synced ${extra.length} asset(s) into public/assets/`)
@@ -760,14 +925,14 @@ async function run(config) {
   const live = build_targets(config.root || ROOT)
   TARGET = build_targets(staging)
   _warnings = []
-  _shown = { decks: [], app: '' }
+  _shown = { decks: [], media: [], app: '', moved: [] }
   _cards = null
   try {
     await generate(config)
     fs.mkdirSync(live.public, { recursive: true })
     fs.mkdirSync(path.dirname(live.custom), { recursive: true })
-    for (const key of ['assets', 'custom', 'meta']) sync_output(TARGET[key], live[key])
-    for (const name of ['assets', 'mnd.json', 'stacks.json', 'post-feed.json', 'search-index.json', DATA, DECK, PAGES, READER]) {
+    for (const key of ['assets', 'custom', 'meta', 'styles']) sync_output(TARGET[key], live[key])
+    for (const name of ['assets', 'mnd.json', 'stacks.json', 'post-feed.json', 'search-index.json', DATA, PAGES, READER]) {
       sync_output(path.join(TARGET.public, name), path.join(live.public, name))
     }
     if (config.rss) for (const name of SUBSCRIPTION_FILES) {
@@ -775,6 +940,7 @@ async function run(config) {
     }
     else write_rss(live.public, [], config)
     sync_output(TARGET.pages, live.pages)
+    return { moved: [..._shown.moved, ...(config.moved ?? [])] }
   } finally {
     TARGET = build_targets(ROOT)
     fs.rmSync(staging, { recursive: true, force: true })

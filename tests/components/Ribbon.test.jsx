@@ -1,11 +1,13 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { render } from '@testing-library/react'
 import { useRouter } from 'next/router'
 import Ribbon, { ribbon_links } from '../../components/Ribbon'
+import HubLink from '../../components/HubLink'
 
 const wide = matches => { window.matchMedia = () => ({ matches, addEventListener() {}, removeEventListener() {} }) }
 beforeEach(() => wide(true))
 
-jest.mock('../../site.config', () => ({ display: { ribbon: [] } }), { virtual: true })
+jest.mock('../../site.config', () => ({ title: 'My site', hub: { title: 'Hub', url: '/' }, display: { ribbon: [], navbar: ['theme'] } }), { virtual: true })
+jest.mock('../../public/site-meta.json', () => ({ browse: '/browse', pages: [] }), { virtual: true })
 jest.mock('next/router', () => ({ useRouter: jest.fn() }))
 
 
@@ -17,11 +19,9 @@ test('test_ribbon_pages_are_the_top_level_in_order', () => {
   ])
 })
 
-test('test_ribbon_without_links_is_for_an_app_alone', () => {
+test('test_no_links_no_ribbon', () => {
   useRouter.mockReturnValue({ asPath: '/' })
-  expect(ribbon_links('app', { one: 'One' }, [{ url: '/one' }])).toEqual([])
   expect(render(<Ribbon links={[]} />).container.querySelector('nav')).toBeNull()
-  expect(render(<Ribbon links={[]} app />).container.querySelector('nav')).not.toBeNull()
 })
 
 test('test_ribbon_keeps_listed_links', () => {
@@ -42,17 +42,19 @@ test('test_ribbon_marks_the_section_a_page_is_in', () => {
   expect(current('/elsewhere/')).toEqual([])
 })
 
-test('test_ribbon_draws_the_bar_of_the_app_alone', () => {
-  useRouter.mockReturnValue({ asPath: '/app/' })
-  const { container } = render(<><Ribbon links={[{ name: 'Home', href: '/' }]} /><div className="site-app"><iframe title="app" /></div></>)
-  const app = container.querySelector('iframe').contentWindow
-  const said = jest.spyOn(app, 'postMessage').mockImplementation(() => {})
-  const say = source => act(() => { window.dispatchEvent(new MessageEvent('message', { origin: window.location.origin, source,
-    data: { type: 'mnd:bar', title: 'Deck', tools: [{ id: 'edit', label: 'Edit', icon: 'M0 0' }] } })) })
-  say(window)
-  expect(screen.queryByText('Deck')).toBeNull()
-  say(app)
-  expect(screen.getByText('Deck')).toBeTruthy()
-  fireEvent.click(screen.getByLabelText('Edit'))
-  expect(said).toHaveBeenCalledWith({ type: 'mnd:press', id: 'edit' }, window.location.origin)
+test('test_the_pages_listing_is_in_no_section_unless_a_link_opens_it', () => {
+  const docs = { name: 'Docs', href: '/docs/', pages: 'all' }
+  const current = (asPath, links) => {
+    useRouter.mockReturnValue({ asPath })
+    return [...render(<Ribbon links={links} />).container.querySelectorAll('[aria-current]')].map(a => a.textContent)
+  }
+  expect(current('/guide/', [docs])).toEqual(['Docs'])
+  expect(current('/browse/?q=a', [docs])).toEqual([])
+  expect(current('/browse/', [docs, { name: 'Pages', href: '/browse/' }])).toEqual(['Pages'])
+})
+
+test('test_the_hub_is_an_icon_of_the_navbar_in_the_same_tab', () => {
+  const { container } = render(<HubLink />)
+  const link = container.querySelector('a')
+  expect([link.getAttribute('href'), link.title, link.target]).toEqual(['/', 'Hub', ''])
 })

@@ -8,11 +8,12 @@ jest.mock('../../components/SectionContext', () => ({
   useSection: jest.fn(),
   find_page: jest.fn(),
 }))
-jest.mock('../../public/site-meta.json', () => ({}))
+jest.mock('../../public/site-meta.json', () => ({ pages: [] }))
 // A block's name, without its count
 const names = container => [...container.querySelectorAll('.mnd-block-name')].map(name => name.textContent)
 
 jest.mock('../../site.config', () => ({
+  title: 'My site',
   display: { toc: ['description', 'sections', 'related'] },
 }))
 jest.mock('next/link', () => ({
@@ -87,7 +88,7 @@ test('the contents toggle focuses the panel and Escape returns focus to the butt
   expect(screen.queryByRole('heading', { name: 'Page contents' })).not.toBeInTheDocument()
   expect(panel).toHaveTextContent('Summary.')
   expect(screen.getByRole('link', { name: heading })).toHaveAttribute('href', '#fields')
-  expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', '/guide')
+  expect(screen.getByRole('link', { name: `My site ${link}` })).toHaveAttribute('href', '/guide')
 
   fireEvent.keyDown(panel, { key: 'Escape' })
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -123,7 +124,7 @@ test('test_page_contents_elides_long_names_but_keeps_them_on_hover', () => {
 })
 
 test('renders the newest posts, then related pages with outside links last', () => {
-  mock_page({ links: ['https://example.com/forum', '/other'] })
+  mock_page({ links: ['https://example.com/forum', 'https://example.org/a', 'https://example.org/a#part', '/other'], link_names: { 'https://example.org/a': 'The shop' } })
   find_page.mockImplementation(href => href === '/other' ? { name: 'Other', url: '/other' } : undefined)
   site_config.related_links = [
     { name: 'Forum', href: 'https://example.com/forum' },
@@ -131,9 +132,9 @@ test('renders the newest posts, then related pages with outside links last', () 
   ]
   siteMeta.recent_posts = [{ name: 'New post', href: '/new' }]
   const { container } = render(<PageContents order={ORDER} />)
-  expect(names(container)).toEqual(['Activity', 'Related pages'])
+  expect(names(container)).toEqual(['Activity', 'Related'])
   expect([...container.querySelectorAll('a')].map(link => link.textContent))
-    .toEqual(['New postPost', 'Other', 'Project guide', 'example.com'])
+    .toEqual(['New post', 'My siteOther', 'My siteProject guide', 'example.comforum', 'example.orgThe shop'])
 })
 
 test('test_page_contents_omits_current_page', () => {
@@ -143,8 +144,8 @@ test('test_page_contents_omits_current_page', () => {
   site_config.related_links = [{ name: 'Here', href: '/here/' }]
   siteMeta.recent_posts = [{ name: 'Here', href: '/here/' }]
   const { container } = render(<PageContents order={ORDER} />)
-  expect(names(container)).toEqual(['Related pages'])
-  expect(screen.queryByRole('link', { name: 'Here' })).not.toBeInTheDocument()
+  expect(names(container)).toEqual(['Related'])
+  expect(screen.queryByRole('link', { name: /Here/ })).not.toBeInTheDocument()
 })
 
 test('test_page_contents_link_resolves_to_page_name_not_path', () => {
@@ -164,11 +165,11 @@ test('test_page_contents_external_link_shows_hostname', () => {
 })
 
 test('test_page_contents_external_links_on_one_host_are_told_apart', () => {
-  /** Several links to one host each say where they go; a host linked once stays bare. */
+  /** Several links to one host each say where they go, as one linked once does. */
   mock_page({ links: ['https://example.com/', 'https://example.com/a/one', 'https://example.com/two/', 'https://other.org/x'] })
   const { container } = render(<PageContents order={ORDER} />)
   expect([...container.querySelectorAll('.page-contents-related a')].map(link => link.textContent))
-    .toEqual(['example.com', 'one (example.com)', 'two (example.com)', 'other.org'])
+    .toEqual(['example.comHome', 'example.comone', 'example.comtwo', 'other.orgx'])
 })
 
 test('test_page_contents_drops_unresolved_internal_and_fragments', () => {
@@ -184,7 +185,7 @@ test('test_page_contents_links_and_related_share_one_section', () => {
   find_page.mockReturnValue({ name: 'Styling', url: '/features/styling' })
   mock_page({ links: ['/features/styling'], related: [{ name: 'Metadata', url: '/features/metadata' }] })
   const { container } = render(<PageContents order={ORDER} />)
-  expect(names(container)).toEqual(['Related pages'])
+  expect(names(container)).toEqual(['Related'])
   expect(container.querySelectorAll('.page-contents-related a')).toHaveLength(2)
 })
 
@@ -201,7 +202,7 @@ test('test_page_contents_related_leaves_panel_open_on_click', () => {
   mock_page({ links: ['/other'] })
   const on_close = jest.fn()
   render(<PageContents order={['related']} on_navigate={on_close} />)
-  fireEvent.click(screen.getByRole('link', { name: 'Other' }))
+  fireEvent.click(screen.getByRole('link', { name: /Other$/ }))
   expect(on_close).not.toHaveBeenCalled()
 })
 
@@ -243,4 +244,10 @@ describe('cap_name', () => {
     const word = 'x'.repeat(60)
     expect(cap_name(word)).toBe(`${'x'.repeat(26)}…`)
   })
+})
+
+test('every related page has one step before its name: its folder or this site, or the site it is on', () => {
+  mock_page({ url: '/current', related: [{ url: '/get-started/charts', name: 'Charts' }, { url: '/about', name: 'About' }, { url: 'https://me.github.io/shop/till/', name: 'Till' }, { url: 'https://www.bank.test/', name: 'Rates' }, { url: 'https://me.github.io/shop/', name: 'Shop' }, { url: 'https://bank.test/loans/', name: 'https://bank.test/loans/' }] })
+  const { container } = render(<PageContents order={['related']} />)
+  expect([...container.querySelectorAll('.page-contents-related a')].map(a => a.title)).toEqual(['Get Started / Charts', 'My site / About', 'shop / Till', 'bank.test / Rates', 'me.github.io / Shop', 'bank.test / loans'])
 })

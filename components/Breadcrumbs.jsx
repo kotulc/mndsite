@@ -24,11 +24,10 @@ export default function Breadcrumbs({ heading }) {
   }
 
   return (
-    <nav className="page-crumbs" aria-label="Breadcrumb">
+    <nav className="page-crumbs mnd-crumbs" aria-label="Breadcrumb">
       <ol>
         {items.map(({ href, name }, index) => (
           <li key={href}>
-            {index > 0 && <span aria-hidden="true">/</span>}
             {index === items.length - 1
               ? <span aria-current="page">{name}</span>
               : <Link href={href}>{name}</Link>}

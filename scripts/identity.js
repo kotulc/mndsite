@@ -1,11 +1,12 @@
 /**
  * What a site says of itself (`mnd.json`): its name, its line, the index it belongs to, its app, its
- * system cards and the charts it holds. An index reads it (docs/specifications/network.md); naming the index here is
+ * system cards, the charts it holds and what its pages show. An index reads it (docs/advanced/specifications/network.md); naming the index here is
  * the site's agreement to be in it.
  */
 const fs   = require('fs')
 const path = require('path')
 const yaml = require('js-yaml')
+const { media_of } = require('./media')
 
 
 function deck_title(file) {
@@ -41,7 +42,7 @@ function charts_of(shown, config) {
 }
 
 
-function identity(config, { app, shown, system }) {
+function identity(config, { app, shown, media, order, system }) {
   return {
     version: 1,
     title: config.title,
@@ -54,6 +55,7 @@ function identity(config, { app, shown, system }) {
     // Its system cards, for the index to read whole
     ...(system && { system: '/system.json' }),
     charts: charts_of(shown, config),
+    media: media_of(media, order),
   }
 }
 

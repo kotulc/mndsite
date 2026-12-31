@@ -1,35 +1,30 @@
-/** What the search box offers under it: labels to filter by, and off a listing the first pages found.
+/** What the search box offers under it: labels to filter by, and off a listing the first pages found, site by site.
  *  The arrows move through it while the box keeps the focus; the box asks it to `move` and `enter`. */
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { chip_look } from './colormap'
 import { drawn } from './cardface.mjs'
 import { label_group, offered, read_text, used_on } from './labels'
-import { found, pages as rows, shown_phrase } from './pageSearch'
-import { highlight, pageSearchMatch, searchHighlights, sectionSearchLabel } from './searchExcerpt'
+import { found, matched, pages as rows } from './pageSearch'
+import { highlight, searchHighlights, sectionSearchLabel } from './searchExcerpt'
+import { SiteMark } from './SiteIcon'
 import { useSiteSearch } from './SiteSearch'
+import useResults from './useResults'
 
 // How many labels are offered for words typed, or beside those held; with neither, every one is
 const TYPED = 6
 const HELD = 10
 
-const PAGES = 6
-const ELSEWHERE = 4
-
-
-function told(row, term, entry) {
-  /** A page's line in the panel: where the words are, else what it is about. */
-  const phrase = shown_phrase(row, term, entry)
-  const match = pageSearchMatch(entry, phrase)
-  const own = row.page.desc || row.page.excerpt
-  const said = !phrase || phrase.test(row.name) || (own && phrase.test(own)) ? own : match?.excerpt || own
-  return { card: match?.card, said }
-}
+// How many pages are told of this site, and of each other one, and how many of those
+const PAGES = 4
+const ELSEWHERE = 2
+const SITES = 4
 
 
 const SearchPanel = forwardRef(function SearchPanel({ id, input, onDone, onAll }, ref) {
   const search = useSiteSearch()
-  const { onListing, text, labels, content, toggle, global, network, app, change } = search
+  const { onListing, text, labels, content, toggle, app, change } = search
+  const { groups } = useResults()
   const { term, naming } = read_text(text)
   const [active, setActive] = useState(-1)
   const typed = !!text.trim()
@@ -39,12 +34,15 @@ const SearchPanel = forwardRef(function SearchPanel({ id, input, onDone, onAll }
     return { rest, offers: naming !== undefined ? offers : offers.slice(0, typed ? TYPED : labels.length ? HELD : undefined) }
   }, [text, labels, content])
   const answered = !onListing && naming === undefined && (!!term || labels.length > 0)
-  const pages = useMemo(() => answered ? found(rows, { labels, term, content, ranked: true }) : [], [answered, term, labels, content])
-  const others = answered && global.on && term ? (network.results || []).slice(0, ELSEWHERE) : []
+  const told = !answered ? [] : [...groups.filter(({ own }) => own), ...groups.filter(({ own }) => !own).slice(0, SITES)]
+    .map(group => ({ ...group, best: group.rows.slice(0, group.own ? PAGES : ELSEWHERE) }))
+  const total = answered ? groups.reduce((n, { rows }) => n + rows.length, 0) : 0
 
   const here = naming === undefined && app?.items || []
+  // With nothing asked, the way to every page
+  const browse = !onListing && !typed && !labels.length && rows.length > 0
 
-  const count = here.length + offers.length + Math.min(PAGES, pages.length) + others.length + (answered && pages.length ? 1 : 0)
+  const count = here.length + offers.length + told.reduce((n, { best }) => n + best.length, 0) + (browse || total ? 1 : 0)
   const at = Math.min(active, count - 1)
   const option = n => ({ id: `${id}-${n}`, role: 'option', 'aria-selected': n === at, tabIndex: -1, onMouseMove: () => { if (n !== at) setActive(n) } })
   const choose = item => { app.pick(item.id); change({ text: '' }); onDone() }
@@ -100,28 +98,21 @@ const SearchPanel = forwardRef(function SearchPanel({ id, input, onDone, onAll }
           </div>
         })}</div>
       </div>}
-      {pages.length > 0 && <div role="group" aria-labelledby={`${id}-pages`}>
-        <p className="search-panel-head" id={`${id}-pages`}>{others.length || here.length ? 'This site' : 'Pages'}</p>
-        {pages.slice(0, PAGES).map(row => {
-          const { card, said } = told(row, term, content?.[row.url])
+      {told.map(({ name, own, icon, rows: all, best }, i) => <div key={name} role="group" className="search-site" aria-labelledby={`${id}-site-${i}`}>
+        <p className="search-site-head" id={`${id}-site-${i}`}><SiteMark own={own} icon={icon} name={name} size={18} />{name}<span className="mnd-count">{all.length}</span></p>
+        {best.map(row => {
+          const { card, said } = own ? matched(row, term, content?.[row.url]) : { said: row.page.desc }
           return <Link key={row.url} {...option(n++)} className="search-page" onClick={onDone}
             href={card ? { pathname: row.url, hash: card.id } : row.url}>
-            <b>{highlight(row.name, marks)}{card && <span> › {highlight(sectionSearchLabel(card), marks)}</span>}</b>
-            {said && <span>{highlight(said, marks)}</span>}
+            <b>{highlight(row.name, marks)}</b><span>{card && <>{highlight(sectionSearchLabel(card), marks)}: </>}{highlight(said, marks)}</span>
           </Link>
         })}
-      </div>}
-      {others.length > 0 && <div role="group" aria-labelledby={`${id}-others`}>
-        <p className="search-panel-head" id={`${id}-others`}>Other sites</p>
-        {others.map(result => <a key={result.url} {...option(n++)} className="search-page" href={result.url}>
-          <b>{highlight(result.title, marks)}</b><span>{result.site.title}{typeof result.summary === 'string' && `: ${result.summary}`}</span>
-        </a>)}
-      </div>}
-      {answered && pages.length > 0 && <div {...option(n++)} className="search-all" onClick={onAll}>
-        {pages.length === 1 ? 'See it in Pages' : `See all ${pages.length} pages`}<kbd aria-hidden="true">↵</kbd>
+      </div>)}
+      {(browse || total > 0) && <div {...option(n++)} className="search-all" onClick={onAll}>
+        {browse ? 'Browse all pages' : total === 1 ? 'See it in Pages' : `See all ${total} pages`}<kbd aria-hidden="true">↵</kbd>
       </div>}
     </div>
-    {answered && !pages.length && <p className="search-none" role="status">{content === null && term ? 'Searching…' : 'No matching pages.'}</p>}
+    {answered && !total && <p className="search-none" role="status">{content === null && term ? 'Searching…' : 'No matching pages.'}</p>}
     {naming !== undefined && !offers.length && <p className="search-none" role="status">No tag by that name{term || labels.length ? ' among these pages' : ''}.</p>}
   </div>
 })

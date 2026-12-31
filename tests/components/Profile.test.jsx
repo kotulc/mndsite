@@ -1,0 +1,24 @@
+import { render, screen } from '@testing-library/react'
+import Profile, { profile_tree } from '../../components/Profile'
+import siteConfig from '../../site.config'
+
+jest.mock('../../site.config', () => ({ title: 'Me', profile: { picture: '/assets/me.png', name: 'Me', links: [{ title: 'Code', url: 'https://github.com/me', icon: 'github' }], email: 'me@a.test', pages: ['work'] } }), { virtual: true })
+jest.mock('../../public/site-meta.json', () => ({ pages: [{ url: '/', name: 'Home' }, { url: '/work', name: 'Work' }, { url: '/work/b', name: 'B' }, { url: '/work/a', name: 'A' }, { url: '/work/a/deep', name: 'Deep' }] }), { virtual: true })
+jest.mock('next/router', () => ({ useRouter: () => ({ route: '/' }) }))
+
+
+test('test_a_profile_lists_its_links_then_the_pages_of_its_folders_in_order', () => {
+  render(<Profile />)
+  expect(screen.getAllByRole('link').map(a => a.textContent)).toEqual(['me@a.test', 'Code', 'Work', 'B', 'A'])
+})
+
+test('test_beside_a_page_alone_is_the_profile_or_nothing_and_the_page_stays_known', () => {
+  const page = { kind: 'MdxPage', name: 'index', route: '/' }
+  const map = [{ kind: 'Meta', data: { index: { title: 'Home', theme: { toc: false } } } }, page]
+  const [meta, kept] = profile_tree(map, page)
+  expect(kept).toBe(page)
+  expect(Object.keys(meta.data)).toEqual(['site-profile', 'index'])
+  expect(meta.data.index).toEqual({ title: 'Home', theme: { toc: false }, display: 'hidden' })
+  siteConfig.profile = null
+  expect(Object.keys(profile_tree(map, page)[0].data)).toEqual(['index'])
+})

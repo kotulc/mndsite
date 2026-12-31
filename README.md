@@ -20,7 +20,7 @@ npx github:kotulc/mndsite build    # export the static site to dist/
 ```
 
 Push to `main` and the workflow from `init` publishes to GitHub Pages.
-[Getting Started](docs/getting-started.md)
+[Getting Started](docs/get-started/first-site.md)
 
 
 ## What you get
@@ -46,22 +46,22 @@ Push to `main` and the workflow from `init` publishes to GitHub Pages.
 | Labels are authored, never generated | No keyword extraction, tagging or related-page scoring |
 | Releases live in the changelog | `MAJOR.MINOR` is the config contract; retired keys are ignored |
 
-[All rules](docs/about.md#rules)
+[All rules](docs/home.md#rules)
 
 
 ## Documentation
 
 | Guide | Covers |
 |---|---|
-| [Getting Started](docs/getting-started.md) | Install, build, and local development |
-| [Configuration](docs/configuration.md) | Every `mndsite.yaml` setting |
-| [Frontmatter](docs/frontmatter.md) | Every page-level key |
-| [Site Projects](docs/features/site-projects.md) | A site in its own repository: CLI, components, packages |
-| [Content Pipeline](docs/features/content-pipeline.md) | How folders become pages, navigation, and indexes |
-| [Publishing and versions](docs/features/publishing.md) | Drafts, the Feed, subscriptions, releases |
-| [Presentations](docs/features/presentations.md) | Playing mndmap decks in a page |
-| [Deployment](docs/features/deployment.md) | Hosting, `BASE_PATH`, containers, and CI |
-| [Specifications](docs/specifications/format.md) | Contracts and the tests that verify them |
+| [Getting Started](docs/get-started/first-site.md) | Install, build, and local development |
+| [Configuration](docs/configure/configuration.md) | Every `mndsite.yaml` setting |
+| [Frontmatter](docs/configure/frontmatter.md) | Every page-level key |
+| [Site Projects](docs/advanced/site-projects.md) | A site in its own repository: CLI, components, packages |
+| [Content Pipeline](docs/advanced/content-pipeline.md) | How folders become pages, navigation, and indexes |
+| [Publishing and versions](docs/configure/publishing.md) | Drafts, the Feed, subscriptions, releases |
+| [Presentations](docs/customize/presentations.md) | Playing mndmap decks in a page |
+| [Deployment](docs/configure/deployment.md) | Hosting, `BASE_PATH`, containers, and CI |
+| [Specifications](docs/advanced/specifications/format.md) | Contracts and the tests that verify them |
 | [CHANGELOG](CHANGELOG.md) | Changes and migrations by release |
 
 

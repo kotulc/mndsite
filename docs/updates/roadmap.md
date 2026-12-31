@@ -11,7 +11,7 @@ status: draft
 
 MndSite is the publisher of the mnd suite. Its direction follows the suite's: one look, one card
 and one slide player across mndmap, mndflow and the sites MndSite builds. The
-[feature overview](/features) describes what ships today.
+[feature overview](/get-started/features) describes what ships today.
 
 ## Shipped foundation
 
@@ -32,4 +32,4 @@ and one slide player across mndmap, mndflow and the sites MndSite builds. The
 ## Publishing boundary
 
 Site organization, metadata, diagrams and posts stay in the source tree. The export stays an
-ordinary build step for any static host. [Renderer Architecture](/specifications/specification)
+ordinary build step for any static host. [Renderer Architecture](/advanced/specifications/specification)

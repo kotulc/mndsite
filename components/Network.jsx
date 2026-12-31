@@ -3,7 +3,8 @@
  *  site in no network shows nothing. What the index answers is text and web addresses, never HTML. */
 import { useEffect, useState } from 'react'
 import siteConfig from '../site.config'
-import { NEWS } from './activity.mjs'
+import { known, told } from './activity.mjs'
+import NewsPages from './NewsPages'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 const index = () => siteConfig.network || ''
@@ -22,7 +23,7 @@ function rows_of(show, answer, { kind, limit }) {
   if (answer?.version !== 1) throw new Error('version')
   const rows = answer[show === 'projects' ? 'sites' : show]
   if (!Array.isArray(rows)) throw new Error('rows')
-  return rows.filter(r => web(r?.url) && text(r.title) && (show === 'projects' ? !kind || r.kind === kind : web(r.site?.url) && text(r.site.title)))
+  return rows.filter(r => web(r?.url) && text(r.title) && (show === 'projects' ? !kind || r.kind === kind : web(r.site?.url) && text(r.site.title) && (show !== 'activity' || known(r.kind))))
     .slice(0, limit)
 }
 
@@ -39,11 +40,14 @@ function Project({ title, description, url, app, pages, updated }) {
 }
 
 
-function News({ kind, title, url, summary, at, site, ...rest }) {
+function News(entry) {
+  const { kind, at, site } = entry
+  const { title, summary, href, pages, more } = told(entry)
   return <li>
-    <a href={url}>{title}</a>
-    {text(summary) && <p>{summary}</p>}
-    <p className="site-network-dim">{title !== site.title && `${site.title} · `}{NEWS[kind]?.({ kind, ...rest }) ?? kind} · {day(at)}</p>
+    <a href={href}>{title}</a>
+    {summary && <p>{summary}</p>}
+    {pages && <NewsPages {...{ kind, pages, more }} />}
+    <p className="site-network-dim">{kind === 'post' && `${site.title} · `}{day(at)}</p>
   </li>
 }
 

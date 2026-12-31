@@ -34,10 +34,14 @@ function measure() {
   const { left, width } = whole?.getBoundingClientRect() ?? {}
   // The links' middle, where they have the room to stand in the window's
   const row = seen('.site-ribbon-row')
-  const middle = innerWidth >= 1280 && row && row.scrollWidth <= row.clientWidth && !seen('.site-ribbon > .site-app-title') ? (box('.site-ribbon-row > :first-child', 'left') + box('.site-ribbon-row > :last-child', 'right')) / 2 : undefined
+  const middle = innerWidth >= 1280 && row && row.scrollWidth <= row.clientWidth ? (box('.site-ribbon-row > :first-child', 'left') + box('.site-ribbon-row > :last-child', 'right')) / 2 : undefined
   // An explorer's own panel, in its frame
   const inside = edge => { const f = seen('.site-app iframe'); const e = f?.contentDocument?.querySelector('.rd-panel > :first-child'); return e?.getClientRects().length ? Math.round((f.getBoundingClientRect()[edge] + e.getBoundingClientRect()[edge]) * 10) / 10 : undefined }
   const panel = wide ? inside('left') : undefined
+  // Where one is, over the content of a page and in an app alike, by how far under the navbar it stands
+  const app = seen('.site-app iframe')
+  const crumb = seen('.page-crumbs li') ?? app?.contentDocument?.querySelector('.mnd-crumbs li, .mm-trail > *')
+  const crumbs = crumb && Math.round((crumb.getBoundingClientRect().top + (app ? app.getBoundingClientRect().top : scrollY) - box(seen('.site-ribbon') ? '.site-ribbon' : '.nextra-nav-container', 'bottom')) * 10) / 10
   const [searchLeft, searchRight] = [box('.nextra-nav-container .search-box', 'left'), box('.nextra-nav-container .search-box', 'right')]
   return {
     squeezed: whole && (left > 1 || Math.abs(width - document.documentElement.clientWidth) > 1) ? `its content is ${Math.round(width)}px wide from ${Math.round(left)}` : '',
@@ -45,16 +49,17 @@ function measure() {
     // What stands in the same place on every page that has it
     fixed: {
       window: document.documentElement.clientWidth,
+      breadcrumbs: crumbs,
       brand: box('.nextra-nav-container nav > a:first-child', 'left'),
       'search start': searchLeft, 'search end': searchRight,
       icons: box('.navbar-icons > :first-child svg', 'left'), 'icons end': box('.navbar-icons > :last-child svg', 'right'), 'icons top': box('.navbar-icons > :first-child svg', 'top'),
-      'first link': seen('.site-ribbon > .site-app-title') ? undefined : box('.site-ribbon-row > :first-child', 'left'),
+      'first link': box('.site-ribbon-row > :first-child', 'left'),
       ...(wide && { sidebar: panel ?? box('.nextra-toc .mnd-side > :first-child', 'left'), 'sidebar under the navbar': Math.round(((inside('top') ?? box('.nextra-toc .mnd-side > :first-child', 'top')) - box(seen('.site-ribbon') ? '.site-ribbon' : '.nextra-nav-container', 'bottom')) * 10) / 10 }),
     },
     lines: {
       ...(wide && searchLeft && { centre: { search: (searchLeft + searchRight) / 2, window: document.documentElement.clientWidth / 2 } }),
       middle: { links: middle, window: middle && document.documentElement.clientWidth / 2 },
-      start: { brand: box('.nextra-nav-container nav > a:first-child', 'left'), title: box('.site-ribbon > .site-app-title > b', 'left'), tree: wide ? inner('.nextra-sidebar-container.md\\:nx-sticky li > :is(a, button)', 'left') : undefined, article: wide ? undefined : inner('article > main', 'left'), footer: inner('footer > .site-frame', 'left') },
+      start: { brand: box('.nextra-nav-container nav > a:first-child', 'left'), tree: wide ? inner('.nextra-sidebar-container.md\\:nx-sticky li > :is(a, button)', 'left') : undefined, article: wide ? undefined : inner('article > main', 'left'), footer: inner('footer > .site-frame', 'left') },
       'content start': wide ? { search: box('.nextra-nav-container .search-box', 'left'), article: seen('.nextra-sidebar-container.md\\:nx-sticky') && inner('article > main', 'left') } : {},
       'content end': innerWidth >= 1280 ? { search: box('.nextra-nav-container .search-box', 'right'), article: seen('.nextra-toc') && inner('article > main', 'right') } : {},
       'aside start': wide ? { sidebar: box('.nextra-toc .mnd-side > :first-child', 'left'), section: box('.nextra-toc .mnd-block-name', 'left'), panel: panel } : {},

@@ -14,8 +14,11 @@ const DEFAULT_CONFIG_PATH = path.join(__dirname, '..', 'mndsite.yaml')
 const DISPLAY_ELEMENTS = {
   header:   ['date', 'reading_time', 'facets'],
   toc:      ['description', 'sections', 'media', 'activity', 'related'],
-  navbar:   ['theme', 'github', 'feed'],
+  navbar:   ['github', 'feed', 'theme'],
 }
+
+// The footer's own link: the home of the tools a site is built with
+const CREDIT = { title: 'Powered by MndSite', url: 'https://mndspace.io/' }
 
 const FACET_COLORS = { blue: 210, violet: 265, amber: 35, rose: 340, green: 150, teal: 190 }
 const COLOR_ORDER = Object.keys(FACET_COLORS)
@@ -52,9 +55,10 @@ const DEFAULTS = {
     pages:  true,
     header: ['date', 'reading_time', 'facets'],
     toc:    ['description', 'sections', 'media', 'activity', 'related'],
-    navbar: ['theme', 'github', 'feed'],
+    navbar: ['github', 'feed', 'theme'],
   },
   nav_order:      {},
+  nav_closed:     [],
   frontmatter: {
     title:        'title',
     description:  ['description', 'desc'],
@@ -67,6 +71,7 @@ const DEFAULTS = {
   output:         './dist',
   components:     'none',
   assets:         'none',
+  styles:         'none',
 }
 
 
@@ -122,24 +127,20 @@ function resolve_network(raw) {
 
 
 function resolve_cards(raw, dir) {
-  /** `cards`: where the site's system cards are, a folder, a page or a list of them, or `{ from, path,
-   *  components, name, title, description }`. Unsaid, a `cards` folder beside the config is read when it holds any. */
+  /** `cards`: where the site's system cards are, a folder, a page or a list of them, or `{ from, title, description, explorer }`:
+   *  `explorer` is a page of the site's own, or an app on another, that explores them in place of `/cards/`. Unsaid, a `cards`
+   *  folder beside the config is read when it holds any. */
   const usual = path.resolve(dir, DEFAULTS.cards)
-  if (raw === undefined) return fs.existsSync(usual) ? { from: [usual], path: '/system', components: '/components', name: 'System', found: true } : null
+  if (raw === undefined) return fs.existsSync(usual) ? { from: [usual], found: true } : null
   if (raw === false || (typeof raw !== 'object' && unset(raw))) return null
   const said = typeof raw === 'object' && !Array.isArray(raw) ? raw : { from: raw }
-  const odd = Object.keys(said).find(key => !['from', 'path', 'components', 'name', 'title', 'description'].includes(key))
-  if (odd) throw new Error(`mndsite.yaml: 'cards' has no '${odd}' (it takes from, path, components, name, title, description)`)
+  const odd = Object.keys(said).find(key => !['from', 'title', 'description', 'explorer'].includes(key))
+  if (odd) throw new Error(`mndsite.yaml: 'cards' has no '${odd}' (it takes from, title, description, explorer)`)
   const from = [said.from ?? DEFAULTS.cards].flat()
   if (!from.length || from.some(f => typeof f !== 'string' || !f.trim())) throw new Error("mndsite.yaml: 'cards' must name a folder of cards, such as ./cards, or a list of pages that hold them")
-  const [route, components] = ['path', 'components'].map(key => {
-    const usual = key === 'path' ? 'system' : 'components'
-    const at = String(said[key] ?? usual).replace(/^\/+|\/+$/g, '')
-    if (!/^[a-z0-9][\w-]*$/i.test(at)) throw new Error(`mndsite.yaml: 'cards.${key}' must be one folder of the site, such as /${usual}/`)
-    return at
-  })
-  if (route === components) throw new Error("mndsite.yaml: 'cards.path' and 'cards.components' must be two folders")
-  return { from: from.map(f => path.resolve(dir, f)), path: `/${route}`, components: `/${components}`, name: optional(said.name) || 'System', title: optional(said.title), description: optional(said.description) }
+  const explorer = optional(said.explorer)
+  if (explorer && !/^(https?:\/\/[^\s?#]+|(\/[\w-]+)*)\/$/.test(explorer)) throw new Error("mndsite.yaml: 'cards.explorer' must be a page of the site, such as /app/, or the address of another's, ending with /")
+  return { from: from.map(f => path.resolve(dir, f)), title: optional(said.title), description: optional(said.description), ...(explorer && { explorer }) }
 }
 
 
@@ -176,7 +177,8 @@ function resolve_feed(raw) {
     throw new Error("mndsite.yaml: 'feed.include' must be a list of content-relative paths")
   }
   const route = typeof raw.path === 'string' ? raw.path.trim().replace(/^\/+|\/+$/g, '') : ''
-  if (raw.path != null && (!route || !/^[\w-]+(?:\/[\w-]+)*$/.test(route))) {
+  const front = raw.path === '/'
+  if (raw.path != null && !front && (!route || !/^[\w-]+(?:\/[\w-]+)*$/.test(route))) {
     throw new Error("mndsite.yaml: 'feed.path' must be a site path such as /feed/")
   }
   const include = raw.include.map(value => {
@@ -188,8 +190,8 @@ function resolve_feed(raw) {
     }
     return entry.endsWith('/') || !/\.mdx?$/i.test(relative) ? relative + '/' : relative
   })
-  if (raw.network != null && typeof raw.network !== 'boolean') throw new Error("mndsite.yaml: 'feed.network' is true or false")
-  return { path: route ? '/' + route : '', include: [...new Set(include)], ...(raw.network && { network: true }) }
+  for (const key of ['network', 'lead']) if (raw[key] != null && typeof raw[key] !== 'boolean') throw new Error(`mndsite.yaml: 'feed.${key}' is true or false`)
+  return { path: route || front ? '/' + route : '', include: [...new Set(include)], ...(raw.network && { network: true }), ...(raw.lead && { lead: true }) }
 }
 
 
@@ -278,25 +280,99 @@ function resolve_navbar_link(item, index, list = 'navbar') {
 
 
 function resolve_ribbon(raw) {
-  /** `display.ribbon`: `pages` for the content's top level, `app` for an app page's own bar alone, or the
-   *  links to show; none by default. */
-  if (unset(raw) || raw === false) return []
-  if (raw === 'pages' || raw === 'app') return raw
-  if (!Array.isArray(raw)) throw new Error("mndsite.yaml: 'display.ribbon' must be 'pages', 'app', none, or a list of { title, url } links")
+  /** `display.ribbon`: `pages` for the content's top level, or the links to show; none by default. `app`, an app's own bar
+   *  before 2027, is none: an app has its bar in itself. */
+  if (unset(raw) || raw === false || raw === 'app') return []
+  if (raw === 'pages') return raw
+  if (!Array.isArray(raw)) throw new Error("mndsite.yaml: 'display.ribbon' must be 'pages', none, or a list of { title, url } links")
   return raw.map((item, i) => {
     const link = resolve_navbar_link(item || {}, i, 'ribbon')
     if (!link.href.startsWith('/')) throw new Error(`mndsite.yaml: 'display.ribbon[${i}]' leaves the site: the ribbon holds its own sections, as paths starting with /`)
     if (item.pages == null) return link
-    const pages = [item.pages].flat().map(page => typeof page === 'string' ? page.replace(/^\/+|\/+$/g, '') : '')
+    // Every page no other link has
+    if (item.pages === 'all') return { ...link, pages: 'all' }
+// `/` is the front page alone
+    const pages = [item.pages].flat().map(page => typeof page !== 'string' ? '' : page === '/' ? page : page.replace(/^\/+|\/+$/g, ''))
     if (!pages.length || pages.some(page => !page)) throw new Error(`mndsite.yaml: 'display.ribbon[${i}].pages' lists the group's pages and folders, such as [guide, network/join]`)
     return { ...link, pages }
   })
 }
 
 
+function resolve_hub(raw) {
+  /** `hub`: the site this one belongs to, the first of its navbar's icons; a path is from the address the site is served at,
+   *  whatever folder this one is in. */
+  if (raw == null || raw === false || unset(raw)) return null
+  const title = optional(raw.title)
+  const url = raw.url === '/' ? '/' : resolve_link_url(raw.url)
+  if (!title || !url) throw new Error("mndsite.yaml: 'hub' must be a { title, url } link to the site this one belongs to")
+  return { title, url }
+}
+
+
+function resolve_mirrors(raw) {
+  /** `mirrors`: sites served beside this one under another address than the one its pages name, as `{ published: here }`. */
+  if (raw == null) return null
+  const entries = typeof raw === 'object' && !Array.isArray(raw) ? Object.entries(raw) : [[]]
+  if (entries.some(pair => pair.length !== 2 || pair.some(url => !/^https?:\/\/\S+\/$/.test(String(url))))) {
+    throw new Error("mndsite.yaml: 'mirrors' must be pairs of web addresses, each ending with /")
+  }
+  return Object.fromEntries(entries.sort(([a], [b]) => b.length - a.length))
+}
+
+
+function mirrored(url, mirrors) {
+  /** Where `url` is served here, if it is. A host's front page is only itself, as other sites may be in the host's folders. */
+  const [place] = url.split(/[?#]/)
+  const [from, to] = Object.entries(mirrors ?? {}).find(([from]) => {
+    const whole = place.endsWith('/') ? place : `${place}/`
+    return new URL(from).pathname === '/' ? whole === from : whole.startsWith(from)
+  }) ?? []
+  return from ? to + url.slice(Math.min(place.length, from.length)) : url
+}
+
+
+function resolve_moved(raw) {
+  /** `moved`: addresses this site had, each with where its page went, on this site or another. */
+  if (raw == null) return []
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw new Error("mndsite.yaml: 'moved' must be pairs of an old path and where it leads")
+  return Object.entries(raw).map(([old, to]) => {
+    const url = resolve_link_url(to)
+    const from = old.replace(/^\/+|\/+$/g, '')
+    if (!from || !url || from.split('/').some(part => !/^[\w-][\w.-]*$/.test(part))) throw new Error(`mndsite.yaml: 'moved' leads from a path of this site to a page, not from '${old}' to '${to}'`)
+    return [from, url.startsWith('/') ? url.replace(/(.)\/$/, '$1') : url]
+  })
+}
+
+
+const PROFILE_ICONS = ['mail', 'phone', 'github', 'linkedin', 'instagram', 'facebook', 'youtube', 'link']
+
+function resolve_profile(raw) {
+  /** `profile`: `{ picture, name, text, email, links, pages }`, all optional. `pages` are folders and pages of the site. Each link is a
+   *  `{ title, url, icon }`, its icon told from the address where none is given. */
+  if (raw == null || raw === false) return null
+  const keys = ['picture', 'name', 'text', 'email', 'links', 'pages']
+  const odd = typeof raw !== 'object' || Array.isArray(raw) ? raw : Object.keys(raw).find(key => !keys.includes(key))
+  if (odd !== undefined) throw new Error(`mndsite.yaml: 'profile' takes ${keys.join(', ')}, not '${odd}'`)
+  const email = optional(raw.email)
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("mndsite.yaml: 'profile.email' must be an email address")
+  const links = (raw.links ?? []).map((link, i) => {
+    const title = optional(link?.title)
+    const url = /^(mailto|tel):\S+$/.test(link?.url) ? link.url : resolve_link_url(link?.url)
+    const icon = link?.icon ?? PROFILE_ICONS.find(name => url.includes(`${name}.com`)) ?? (url.startsWith('tel:') ? 'phone' : 'link')
+    if (!title || !url || !PROFILE_ICONS.includes(icon)) throw new Error(`mndsite.yaml: 'profile.links[${i}]' needs a title and a url, and an icon of ${PROFILE_ICONS.join(', ')}`)
+    return { title, url, icon }
+  })
+  const picture = optional(raw.picture)
+  if (picture && !/^(\/(?!\/)|https?:\/\/)/.test(picture)) throw new Error("mndsite.yaml: 'profile.picture' must be a path of the site, such as /assets/me.jpg, or a web address")
+  const pages = [raw.pages ?? []].flat().map(place => String(place).replace(/^\/+|\/+$/g, ''))
+  return { picture, name: optional(raw.name), text: optional(raw.text), email, links, pages }
+}
+
+
 function resolve_credit(raw) {
   /** `credit`: MndSite's own link, none, or a link of the site's in its place. */
-  if (!raw || typeof raw !== 'object') return as_bool('credit', raw, DEFAULTS.credit)
+  if (!raw || typeof raw !== 'object') return as_bool('credit', raw, DEFAULTS.credit) && CREDIT
   const title = optional(raw.title)
   const url = resolve_link_url(raw.url)
   if (!title || !url || url.startsWith('/')) throw new Error("mndsite.yaml: 'credit' must be true, false, or a { title, url } link to an HTTP(S) address")
@@ -423,7 +499,7 @@ function load_config(yaml_path, { content, output } = {}) {
 
   if (!cfg.title) throw new Error(`mndsite.yaml: 'title' is required`)
 
-  for (const key of ['description', 'repo_url', 'footer', 'components', 'assets']) {
+  for (const key of ['brand', 'description', 'repo_url', 'footer', 'components', 'assets', 'styles']) {
     cfg[key] = optional(cfg[key])
   }
   const icon = optional(cfg.icon)
@@ -439,6 +515,12 @@ function load_config(yaml_path, { content, output } = {}) {
   cfg.cards = resolve_cards(raw.cards, dir)
   cfg.search = resolve_search(raw.search, cfg.network)
   cfg.credit = resolve_credit(raw.credit)
+  cfg.hub = resolve_hub(raw.hub)
+  cfg.mirrors = resolve_mirrors(raw.mirrors)
+  cfg.moved = resolve_moved(raw.moved)
+  cfg.profile = resolve_profile(raw.profile)
+  if (cfg.cards?.explorer) cfg.cards.explorer = mirrored(cfg.cards.explorer, cfg.mirrors)
+  if (cfg.credit) cfg.credit = { ...cfg.credit, url: mirrored(cfg.credit.url, cfg.mirrors) }
   const readingCards = raw.reading_cards
   if (readingCards != null && readingCards !== false &&
     (typeof readingCards !== 'object' || ![2, 3].includes(readingCards.max_depth))) {
@@ -454,11 +536,18 @@ function load_config(yaml_path, { content, output } = {}) {
   cfg.frontmatter = resolve_frontmatter(raw.frontmatter)
   cfg.display = resolve_display(raw.display, cfg.frontmatter.facets)
   cfg.dir         = dir
+  // Folders of the sidebar that start closed
+  cfg.nav_closed = [cfg.nav_closed ?? []].flat()
+  if (cfg.nav_closed.some(folder => typeof folder !== 'string')) throw new Error("mndsite.yaml: 'nav_closed' must be a list of folders, such as [posts, guide/advanced]")
 
   cfg.content = path.resolve(dir, cfg.content)
   cfg.output  = path.resolve(dir, cfg.output)
   if (cfg.components) cfg.components = path.resolve(dir, cfg.components)
   if (cfg.assets)     cfg.assets     = path.resolve(dir, cfg.assets)
+  if (cfg.styles) {
+    cfg.styles = path.resolve(dir, cfg.styles)
+    if (!fs.statSync(cfg.styles, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`mndsite.yaml: 'styles' must be a folder of the site's stylesheets, and there is none at ${raw.styles}`)
+  }
   if (content) cfg.content = path.resolve(content)
   if (output)  cfg.output  = path.resolve(output)
 
@@ -469,8 +558,8 @@ function load_config(yaml_path, { content, output } = {}) {
 function write_site_config(config, dest_dir) {
   const dir  = dest_dir || path.join(__dirname, '..')
   const keys = [
-    'title', 'icon', 'icon_mono', 'repo_url', 'feed', 'network', 'search', 'landing_page', 'rss',
-    'description', 'footer', 'credit',
+    'title', 'brand', 'icon', 'icon_mono', 'repo_url', 'feed', 'network', 'search', 'landing_page', 'rss',
+    'description', 'footer', 'credit', 'hub', 'profile',
     'support',
     'theme', 'colormap', 'nav_order', 'frontmatter',
     'display', 'related_links',
@@ -488,5 +577,5 @@ function write_site_config(config, dest_dir) {
 
 
 module.exports = {
-  load_config, write_site_config, unset, DEFAULT_CONFIG_PATH, DEFAULTS, FACET_COLORS, FACET_DEFAULTS,
+  load_config, mirrored, write_site_config, unset, DEFAULT_CONFIG_PATH, DEFAULTS, FACET_COLORS, FACET_DEFAULTS,
 }

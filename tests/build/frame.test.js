@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, '../..')
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 
 // The parts that stand on the frame's lines, as the last thing a selector names
-const PART = /(?:^|[\s>+~])(\.nextra-nav-container nav|\.nextra-nav-container nav > (\*|a:first-child|\.nextra-search|\.navbar-icons)|\.navbar-icons|\.site-ribbon|\.site-ribbon-(row|end|views)|\.site-app|\.nextra-content|\.nextra-content > main|article|article > main|\.nextra-toc|\.nextra-sidebar-container(\.md\\:nx-[\w-]+)?|footer|\.site-frame)(:(not|has|is)\(.*\))*$/
+const PART = /(?:^|[\s>+~])(\.nextra-nav-container nav|\.nextra-nav-container nav > (\*|a:first-child|\.nextra-search|\.navbar-icons)|\.navbar-icons|\.site-ribbon|\.site-ribbon-row|\.site-app|\.nextra-content|\.nextra-content > main|article|article > main|\.nextra-toc|\.nextra-sidebar-container(\.md\\:nx-[\w-]+)?|footer|\.site-frame)(:(not|has|is)\(.*\))*$/
 const EDGE = /(^|[;{\s])(max-width|width|min-width|(padding|margin)(-inline(-start|-end)?|-left|-right)?|inset-inline(-start|-end)?|left|right|grid-template-columns|justify-content)\s*:/
 
 
@@ -26,8 +26,7 @@ test('test_only_the_frame_sets_the_edges_of_its_parts', () => {
 test('test_the_navbar_the_ribbon_and_the_body_share_their_lines', () => {
   const css = rules(read('styles/frame.css'))
   const grids = css.filter(r => /grid-template-columns/.test(r.body))
-  // The ribbon's sides are one size, which is what keeps its links in the middle
-  expect(grids.filter(r => r.selectors.includes('.site-ribbon') && /1fr\) minmax\(0, auto\) minmax\(max-content, 1fr\)/.test(r.body))).toHaveLength(1)
+  expect(css.filter(r => r.selectors.includes('.site-ribbon') && /justify-content: center/.test(r.body))).toHaveLength(1)
   expect(grids.some(r => r.selectors.includes('div:has(> .nextra-sidebar-container):has(> article)') && /var\(--frame-side\)/.test(r.body))).toBe(true)
   // Sides of one size at the window's edges keep the search in the middle of it
   expect(css.some(r => r.selectors.includes('.nextra-nav-container nav') && /var\(--frame-side\) minmax\(0, 1fr\) var\(--frame-side\)/.test(r.body))).toBe(true)

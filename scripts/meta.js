@@ -3,7 +3,7 @@
  * Projects supplied frontmatter through `frontmatter.facets` — frontmatter is inert unless
  * the config names it.
  */
-const { word_count, extract_links, section_tree, first_paragraph } = require('./text')
+const { word_count, extract_links, link_names, section_tree, first_paragraph } = require('./text')
 const { DEFAULTS, FACET_DEFAULTS } = require('./config')
 
 
@@ -94,6 +94,15 @@ function parse_cover(fm) {
 }
 
 
+function parse_banner(fm, source) {
+  /** `banner: photo.jpg`, or `{ image, alt, lines, note }`: a picture across the window, and the words on it. */
+  if (!fm?.banner) return null
+  const { image, alt, lines = [], note } = typeof fm.banner === 'string' ? { image: fm.banner } : fm.banner
+  if (typeof image !== 'string' || !image.trim()) throw new Error(`${source}: 'banner' needs an 'image'`)
+  return { image: image.trim(), alt: String(alt ?? ''), lines: [lines].flat().map(String), ...(note && { note: String(note) }) }
+}
+
+
 function build_sections(section_nodes) {
   return (section_nodes || []).map(node => ({
     name: node.name.replace(/\s+\[#[^\]]+\]$/, ''),
@@ -117,6 +126,8 @@ function build_page({ slug, title, url, content, source, created, fm }, config) 
   if (mins != null) metrics.reading_time = mins
 
   const cover = parse_cover(fm)
+  const banner = parse_banner(fm, source)
+  const named = link_names(content)
   return {
     name: title,
     url,
@@ -127,8 +138,10 @@ function build_page({ slug, title, url, content, source, created, fm }, config) 
     desc:      parse_desc(fm, frontmatter),
     excerpt:   excerpt || '',
     ...(cover && { cover }),
+    ...(banner && { banner }),
     metrics,
     links:     extract_links(content),
+    ...(Object.keys(named).length && { link_names: named }),
     related:   parse_related(fm, frontmatter),
     facets:    build_facets(fm, facets),
     sections:  build_sections(tree),
@@ -140,5 +153,5 @@ module.exports = {
   word_count, extract_links, section_tree,
   field_value, read_field_value, build_facets,
   parse_desc, parse_published, parse_reading_time, parse_related,
-  build_page, build_sections,
+  build_page, build_sections, parse_cover,
 }

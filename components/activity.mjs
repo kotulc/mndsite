@@ -4,14 +4,26 @@ const web = value => typeof value === 'string' && /^https?:\/\//i.test(value)
 const text = value => typeof value === 'string' ? value : ''
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
 
-/** What each kind of news is, in words. */
-export const NEWS = { joined: () => 'joined', added: e => many(e.count, 'new page'), updated: e => `${many(e.count, 'page')} updated`, post: () => 'posted' }
-
+/** Each kind of news in words: what happened, and more of it where there is more to say. */
 const TOLD = {
   joined: e => [`${e.site.title} joined`, `${many(e.count, 'page')} to read.`],
-  added: e => e.count > 1 ? [`${e.count} new pages on ${e.site.title}`, `The first is ${e.title}.`] : [e.title, `A new page on ${e.site.title}.`],
-  updated: e => e.count > 1 ? [`${e.count} pages updated on ${e.site.title}`, `The latest is ${e.title}.`] : [`${e.title} updated`, `A change to this page on ${e.site.title}.`],
+  added: e => [`${many(e.count, 'new page')} on ${e.site.title}`, ''],
+  updated: e => [`${many(e.count, 'page')} updated on ${e.site.title}`, ''],
   post: e => [e.title, text(e.summary)],
+}
+
+
+export const known = kind => Object.hasOwn(TOLD, kind)
+
+/** An entry of `/api/activity` as it is shown: its words, where it leads, and, for pages that are new or changed, each of them
+ *  (`pages`) and how many more there are. An index that does not list them gives the newest alone. */
+export function told(e) {
+  const count = Number(e.count) || 1
+  const [title, summary] = TOLD[e.kind]({ ...e, count })
+  if (e.kind !== 'added' && e.kind !== 'updated') return { title, summary, href: e.url }
+  const listed = (Array.isArray(e.pages) ? e.pages : []).filter(p => web(p?.url) && text(p.title)).map(({ url, title }) => ({ url, title }))
+  const pages = listed.length ? listed : [{ url: e.url, title: e.title }]
+  return { title, summary, href: count > 1 ? e.site.url : e.url, pages, more: Math.max(0, count - pages.length) }
 }
 
 
@@ -30,9 +42,9 @@ export function network_news(index) {
 export function activity_of(answer, here = '') {
   /** The news of every site but the one at `here`, whose own posts are in the feed already. */
   if (answer?.version !== 1 || !Array.isArray(answer.activity)) return []
-  return answer.activity.filter(e => Object.hasOwn(TOLD, e?.kind) && web(e.url) && text(e.title) && web(e.site?.url) && text(e.site.title) && e.site.url !== here && !Number.isNaN(Date.parse(e.at)))
+  return answer.activity.filter(e => known(e?.kind) && web(e.url) && text(e.title) && web(e.site?.url) && text(e.site.title) && e.site.url !== here && !Number.isNaN(Date.parse(e.at)))
     .map(e => {
-      const [title, summary] = TOLD[e.kind]({ ...e, count: Number(e.count) || 1 })
-      return { id: `${e.url}#${e.kind}-${e.at}`, title, summary, body: summary, date: new Date(e.at).toISOString().slice(0, 10), href: e.url, site: e.site.title, base: e.site.url, sources: [], facets: [], ...(e.kind !== 'post' && { update: true }) }
+      const { summary, ...said } = told(e)
+      return { id: `${e.url}#${e.kind}-${e.at}`, ...said, summary, body: summary, kind: e.kind, date: new Date(e.at).toISOString().slice(0, 10), site: e.site.title, base: e.site.url, ...(web(e.site.icon) && { icon: e.site.icon }), sources: [], facets: [], ...(Array.isArray(e.tags) && { tags: e.tags }), ...(e.kind !== 'post' && { update: true }) }
     })
 }

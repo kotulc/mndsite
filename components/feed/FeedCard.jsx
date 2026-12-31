@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import Link from 'next/link'
 import { chip_look } from '../colormap'
+import NewsPages from '../NewsPages'
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -66,7 +67,7 @@ export function FacetChip({ facet: { name, label, hue, value }, children = value
     style={look.style ?? (hue === undefined ? undefined : { '--facet-hue': hue })}>{children}</span>
 }
 
-export function FeedCard({ title, name = title, meta, tags, badge, excerpt, searchExcerpt, preview = searchExcerpt, href, open, focusOnOpen, toggle, children }) {
+export function FeedCard({ title, name = title, meta, tags, badge, excerpt, searchExcerpt, preview = searchExcerpt, href, open, focusOnOpen, toggle, news, children }) {
   const summary = useRef(null)
 
   useBrowserLayoutEffect(() => {
@@ -87,6 +88,15 @@ export function FeedCard({ title, name = title, meta, tags, badge, excerpt, sear
       return media_rect.bottom - rect.top <= available ? { top: rect.top, bottom: media_rect.bottom } : media_rect
     })
   }, [open, focusOnOpen, href])
+
+  // News of several pages leads to each of them, so it is no link as a whole
+  if (news) return <div className="mnd-feed-entry mnd-feed-summary mnd-feed-news">
+    <span className="mnd-feed-info">
+      <Link href={href} className="mnd-feed-title" title={title}>{name}</Link>
+      <span className="mnd-feed-meta">{meta}</span>
+      <NewsPages {...news} />
+    </span>
+  </div>
 
   const heading = <>
     <span className="mnd-feed-info">

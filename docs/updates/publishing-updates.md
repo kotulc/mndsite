@@ -18,4 +18,4 @@ Set `feed.path` to show a public Feed page and `rss.site_url` to publish
 `rss.xml` and `feed.json`. Readers can subscribe using either URL. An adjacent
 `feeds.yaml` can publish recommended subscriptions as `feeds.opml`.
 
-See [Publishing and versions](/features/publishing) for the full workflow and examples.
+See [Publishing and versions](/configure/publishing) for the full workflow and examples.

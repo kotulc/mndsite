@@ -1,5 +1,5 @@
 /** Rebuild a site's generated pages in its workspace (`scripts/workspace.js`) whenever its
- *  content, cards, components, assets or configuration change. Used by `mndsite dev`. */
+ *  content, cards, components, styles, assets or configuration change. Used by `mndsite dev`. */
 const fs = require('fs')
 const path = require('path')
 const { load_config, write_site_config } = require('./config')
@@ -20,9 +20,9 @@ function watch(config_path, root, flags = {}) {
     timer = setTimeout(rebuild, 180)
   }
 
-  // Follow the config's folder, and the content, cards, components and assets it names
+  // Follow the config's folder, and the content, cards, components, styles and assets it names
   const follow = config => {
-    const directories = [...new Set([config.content, config.assets, config.components, ...(config.cards?.from ?? [])].filter(Boolean))]
+    const directories = [...new Set([config.content, config.assets, config.components, config.styles, ...(config.cards?.from ?? [])].filter(Boolean))]
     if (JSON.stringify(directories) === watched) return
     for (const watcher of watchers) watcher.close()
     watchers = [fs.watch(path.dirname(config_path), (_, filename) => {

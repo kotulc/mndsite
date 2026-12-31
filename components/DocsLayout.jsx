@@ -1,7 +1,9 @@
 import { useEffect, useMemo } from 'react'
 import DocsTheme from 'nextra-theme-docs'
 import { SectionProvider } from './SectionContext'
-import { grouped } from './groups'
+import { alone, collected, ordered } from './collections.mjs'
+import useListingTree from './feed/feedTree'
+import { profile_tree } from './Profile'
 import { ribbon_links } from './Ribbon'
 import siteConfig from '../site.config'
 import siteMeta from '../public/site-meta.json'
@@ -50,14 +52,18 @@ export default function DocsLayout(props) {
     }
   }, [props.pageOpts.filePath])
 
-  // The tree and the links to the next page keep to the page's own group
+  // The tree and the links to the next page keep to the page's own collection
   const { pageMap, route } = props.pageOpts
-  const pageOpts = useMemo(() => ({ ...props.pageOpts, pageMap: grouped(pageMap, RIBBON, route) }), [props.pageOpts, pageMap, route])
+  const collection = useMemo(() => collected(ordered(pageMap, siteMeta.numbered), RIBBON, route), [pageMap, route])
+  const listed = useListingTree(collection, route)
+  const page = listed === collection && alone(collection)
+  const tree = useMemo(() => page ? profile_tree(collection, page) : null, [collection, page])
+  const pageOpts = { ...props.pageOpts, pageMap: tree ?? listed }
 
   // Nextra gives a `raw` page no <main> of its own (`layout: landing`, scripts/ingest.js)
   const landing = props.pageOpts.frontMatter?.layout === 'raw'
   return (
-    <SectionProvider headings={props.pageOpts.headings} filePath={props.pageOpts.filePath} landing={landing}>
+    <SectionProvider headings={props.pageOpts.headings} filePath={props.pageOpts.filePath} landing={landing} lone={Boolean(page)}>
       <DocsTheme {...props} pageOpts={pageOpts}>
         {landing ? <main className="site-landing">{props.children}</main> : props.children}
       </DocsTheme>
