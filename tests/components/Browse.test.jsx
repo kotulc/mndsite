@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import NavbarSearch, { SiteSearchProvider } from '../../components/SiteSearch'
 import Browse from '../../components/Browse'
+import { elsewhere } from '../../components/GlobalSearch'
 import BrowseBlocks from '../../components/BrowseBlocks'
 
 let mockRoute
@@ -250,4 +251,11 @@ test('before anything is typed every site\'s pages are listed, and a tag or a si
   // What was listed is no answer to words
   await type(box, 'themes')
   await waitFor(() => expect(results()).toEqual(['Themes']))
+})
+
+test('a site in a folder of this one\'s address is another site', () => {
+  const from = (url, site) => elsewhere({ url, site: { url: site } })
+  expect(from('https://site.test/guides/', 'https://site.test/')).toBe(false)
+  expect(from('https://site.test/shop/prices/', 'https://site.test/shop/')).toBe(true)
+  expect(from('https://other.test/a/', 'https://other.test/')).toBe(true)
 })

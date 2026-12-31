@@ -45,12 +45,13 @@ function address(term) {
 }
 
 
-function elsewhere(result) {
+export function elsewhere(result) {
   /** Is a result another site's? */
   const own = [OWN, `${location.origin}${BASE}/`].filter(Boolean)
   // An index serves its sites under one address, the home site's: they are told apart by name
   if (HERE) return !own.includes(result.site.url)
-  return !own.some(site => result.url.startsWith(site))
+  // A host's front page has other sites in its folders, which are not its own
+  return !own.some(site => result.url.startsWith(site) && !(result.site.url.startsWith(site) && result.site.url.length > site.length))
 }
 
 
