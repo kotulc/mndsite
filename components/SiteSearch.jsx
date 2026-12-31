@@ -11,7 +11,7 @@ import { GlobalToggle, useGlobalMode, useNetworkSearch, useTagSites, wake } from
 import { chip_look } from './colormap'
 import { label_group, query_labels, read_text } from './labels'
 import SearchPanel from './SearchPanel'
-import { useAppFinds } from './AppBar'
+import useAppFinds from './useAppFinds'
 
 const SiteSearchContext = createContext(null)
 
@@ -47,7 +47,7 @@ export function SiteSearchProvider({ children }) {
 
   // Asked from here, so other sites are on their way before the listing opens
   const global = useGlobalMode()
-  const network = useNetworkSearch(term, global.on)
+  const network = useNetworkSearch(term, global.on, onListing || labels.length > 0)
   const tags = useTagSites(global.on)
   // On an app's page, what the app holds is searched too, and answered first
   const app = useAppFinds(pathname, term)
@@ -65,14 +65,14 @@ export function SiteSearchProvider({ children }) {
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  /** Take the box's words and labels, or `changes` to them, to the
-   *  listing's address. */
+  /** Take the box's words and labels, or `changes` to them, to the listing's address, with whatever else
+   *  is in `changes`. */
   async function update(changes = {}, { replace = false } = {}) {
     clearTimeout(timer.current)
     const current = ++revision.current
-    const { q = text, labels: held = labels } = changes
+    const { q = text, labels: held = labels, ...others } = changes
     const words = q.trim() ? q : ''
-    const next = { ...(onListing ? query : {}), q: words, facet: '', tag: held.map(l => l.key) }
+    const next = { ...(onListing ? query : {}), ...others, q: words, facet: '', tag: held.map(l => l.key) }
     for (const key of Object.keys(next)) if (!next[key]?.length) delete next[key]
     setDraft({ text: words, labels: held })
     const pending = { path: searchPath, sign: sign(words, held) }
@@ -115,7 +115,7 @@ export function SiteSearchProvider({ children }) {
 
   /** Empty the box and, on a listing, drop its filters. */
   function clear() {
-    if (onListing) update({ q: '', labels: [] })
+    if (onListing) update({ q: '', labels: [], section: '', site: '', media: '' })
     else change({ text: '', labels: [] })
   }
 

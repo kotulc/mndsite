@@ -2,7 +2,8 @@
  * The blocks any page may hold, as fenced YAML: a `stage` (projects or pages to scan between, one
  * large at a time) and a `stack` (a deck or a folder of pages, closed as a pile of cards, opening
  * over the whole window), and a `network` list (the projects, news or charts of the index the site
- * belongs to), and the site's system `cards` (one, a list, or a drawing of several). Each becomes its component here, so a page stays plain Markdown.
+ * belongs to), an `app` (the way into one), the site's system `cards` (one, a list, or a drawing of several), a `video`, two
+ * pictures to `compare`, and a `form` to write with. Each becomes its component here, so a page stays plain Markdown.
  */
 const yaml = require('js-yaml')
 const { SHOWS } = require('./system')
@@ -11,9 +12,35 @@ const BLOCKS = {
   stage: { component: 'Stage', needs: ['open', 'learn', 'docs'], several: true, also: ['title', 'text', 'image'] },
   stack: { component: 'Stack', needs: ['deck', 'pages'], also: ['title', 'text', 'cover', 'start'] },
   network: { component: 'Network', needs: ['show'], also: ['title', 'limit', 'kind', 'play'], one_of: { show: ['projects', 'activity', 'charts'] } },
-  cards: { component: 'Cards', needs: ['show', 'card'], also: ['cards', 'by', 'inside', 'title', 'text', 'tags'], one_of: { show: ['open', ...SHOWS] } },
+  app: { component: 'Launch', needs: ['open'], also: ['title', 'image'] },
+  cards: { component: 'Cards', needs: ['show', 'card'], also: ['cards', 'by', 'rows', 'columns', 'inside', 'of', 'title', 'text', 'tags'], one_of: { show: SHOWS } },
+  video: { component: 'Video', needs: ['url'], also: ['title', 'image'] },
+  compare: { component: 'Compare', needs: ['before'], also: ['after', 'names', 'title', 'text'] },
+  form: { component: 'Form', needs: ['to', 'action'], also: ['fields', 'button'] },
 }
-const FENCE = /^ {0,3}(`{3,}|~{3,})\s*(\S*)/
+// The kind, then `source` where the page also shows what was written
+const FENCE = /^ {0,3}(`{3,}|~{3,})\s*(\S*)\s*(\S*)/
+
+
+const FIELDS = ['text', 'email', 'tel', 'url', 'number', 'date', 'long']
+
+/** What a block's own words must be, beyond which there are. */
+const CHECKS = {
+  video: (item, fail) => { if (!/^(https?:\/\/|\/(?!\/))\S+$/.test(item.url)) fail(`has 'url: ${item.url}', which is no web address or file of the site`) },
+  compare: (item, fail) => {
+    if (!item.after) fail("needs 'after', the newer picture")
+    if (item.names != null && !(Array.isArray(item.names) && item.names.length === 2)) fail("takes 'names' as two, such as [2020, Today]")
+    if (item.names) item.names = item.names.map(String)
+  },
+  form: (item, fail) => {
+    if (item.to && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(item.to)) fail(`has 'to: ${item.to}', which is no email address`)
+    if (item.action && !/^https:\/\/\S+$/.test(item.action)) fail("needs 'action' to be the https address of a form service")
+    const fields = item.fields ?? ['Name', { name: 'Email', type: 'email', required: true }, { name: 'Message', type: 'long', required: true }]
+    if (!Array.isArray(fields) || !fields.length) fail("takes 'fields' as a list")
+    item.fields = fields.map(field => typeof field === 'object' ? field : { name: field })
+    for (const { name, type } of item.fields) if (!name || (type && !FIELDS.includes(type))) fail(`has a field that needs a 'name', and a 'type' of ${FIELDS.join(', ')}`)
+  },
+}
 
 
 function read_block(kind, text, source, check) {
@@ -34,6 +61,7 @@ function read_block(kind, text, source, check) {
     for (const [key, values] of Object.entries(one_of)) {
       if (item[key] != null && !values.includes(item[key])) fail(`has '${key}: ${item[key]}', which can be ${values.join(', ')}`)
     }
+    CHECKS[kind]?.(item, fail)
     check?.(kind, item, fail)
   }
   return { items }
@@ -48,7 +76,7 @@ function block_markup(body, source, address, check) {
   for (const line of body.split('\n')) {
     const mark = FENCE.exec(line)
     if (!fence) {
-      if (mark) fence = { mark: mark[1], kind: Object.hasOwn(BLOCKS, mark[2]) ? mark[2] : null, lines: [] }
+      if (mark) fence = { mark: mark[1], kind: Object.hasOwn(BLOCKS, mark[2]) ? mark[2] : null, source: mark[3] === 'source', lines: [] }
       if (!fence?.kind) out.push(line)
       continue
     }
@@ -60,6 +88,7 @@ function block_markup(body, source, address, check) {
       used.add(component)
       const props = JSON.parse(JSON.stringify(read_block(fence.kind, fence.lines.join('\n'), source, check)))
       out.push('', `<Site${component} ${Object.entries(props).map(([k, v]) => `${k}={${JSON.stringify(v)}}`).join(' ')} />`, '')
+      if (fence.source) out.push('~~~~~md', '```' + fence.kind, ...fence.lines, '```', '~~~~~', '')
     }
     if (closes) fence = null
   }
@@ -68,17 +97,19 @@ function block_markup(body, source, address, check) {
 }
 
 
+const BLOCK = new RegExp(`^(\`{3,}|~{3,})\\s*(${Object.keys(BLOCKS).join('|')})(?:[ \\t]+source)?\\s*\\n[\\s\\S]*?^\\1\\s*$\\n?`, 'gm')
+
 function without_blocks(text) {
   /** A page's text without its blocks, for search and excerpts. */
-  return text.replace(/^(`{3,}|~{3,})\s*(stage|stack|network|cards)\s*\n[\s\S]*?^\1\s*$\n?/gm, '')
+  return text.replace(BLOCK, '')
 }
 
 
 function decks_in(text, source) {
   /** The decks a page shows in its stacks. */
-  return [...text.matchAll(/^(`{3,}|~{3,})\s*stack\s*\n([\s\S]*?)^\1\s*$/gm)]
+  return [...text.matchAll(/^(`{3,}|~{3,})\s*stack(?:[ \t]+source)?\s*\n([\s\S]*?)^\1\s*$/gm)]
     .flatMap(found => read_block('stack', found[2], source).items).filter(item => item.deck)
 }
 
 
-module.exports = { block_markup, decks_in, without_blocks }
+module.exports = { BLOCKS, block_markup, decks_in, without_blocks }

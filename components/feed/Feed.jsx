@@ -218,7 +218,7 @@ function Post({ entry, open, focus_on_open, toggle, default_source, resolve_imag
   }
   return (
     <FeedCard title={entry.title} excerpt={entry.summary} preview={link_card ? entry.summary : entry.searchExcerpt}
-      href={link_card ? entry.href : undefined} open={open} focusOnOpen={focus_on_open} toggle={toggle} meta={<>
+      news={link_card && entry.pages ? entry : undefined} href={link_card ? entry.href : undefined} open={open} focusOnOpen={focus_on_open} toggle={toggle} meta={<>
       {site && <span className="mnd-feed-site" title={site}>{site}</span>}
       {publication}
     </>} tags={(show_draft_chip || chips.length > 0) && (

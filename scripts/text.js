@@ -6,14 +6,21 @@ const MIN_LEVEL = 2
 const MAX_LEVEL = 3
 
 
+// The tags prose is written with; any other `<word>` is something the text says
+const TAGS = /(`[^`\n]*`)|<\/?(?:a|abbr|b|br|code|details|div|em|figcaption|figure|i|img|kbd|li|ol|p|picture|small|source|span|strong|sub|summary|sup|u|ul|video)(?:\s[^<>]*)?\/?>/gi
+
+
 function plain_text(text) {
   /** Reduce markdown to plain prose: drop code fences and markdown syntax characters. */
   return String(text || '')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/^[ \t]*\|?[ \t]*:?-{3,}[-:| \t]*$/gm, ' ')   // a table's rule, or a page's
+    .replace(TAGS, '$1')
+    .replace(/^[ \t]*[-+][ \t]+/gm, '')
     .replace(/[*`]/g, '')
-    .replace(/[#[\]()!|>]/g, ' ')
+    .replace(/[#[\]!|>]/g, ' ')
     .replace(/\s+/g, ' ')
+    .replace(/ (?=[,.;:](?: |$))/g, '')
     .trim()
 }
 
@@ -86,6 +93,18 @@ function extract_links(content) {
 }
 
 
+function link_names(content) {
+  /** What a page calls each outside page it links to, by address, so that a list of them can say more than the host. */
+  const text = String(content || '').replace(/```[\s\S]*?```/g, ' ')
+  const names = {}
+  for (const m of text.matchAll(/(?<!\!)\[([^\]]+)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/gi)) {
+    const name = m[1].replace(/[*_`]/g, '').trim()
+    if (name && !/^https?:/i.test(name)) names[m[2].replace(/[.,;:!?)]+$/, '')] ??= name
+  }
+  return names
+}
+
+
 function section_tree(body) {
   /** Parse a page body (title removed) into a nested section tree by heading level.
    *  Returns { intro, sections }: intro is text before the first section heading;
@@ -119,5 +138,5 @@ function section_tree(body) {
 
 
 module.exports = {
-  MIN_LEVEL, MAX_LEVEL, plain_text, first_paragraph, word_count, reading_time, extract_links, section_tree,
+  MIN_LEVEL, MAX_LEVEL, plain_text, first_paragraph, word_count, reading_time, extract_links, link_names, section_tree,
 }

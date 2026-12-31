@@ -94,9 +94,10 @@ test('test_ribbon_is_off_the_top_level_or_a_list_of_links', () => {
   expect(ribbon('')).toEqual([])
   expect(ribbon('display: { ribbon: none }')).toEqual([])
   expect(ribbon('display: { ribbon: pages }')).toBe('pages')
-  expect(ribbon('display: { ribbon: app }')).toBe('app')
+  expect(ribbon('display: { ribbon: app }')).toEqual([])
   expect(ribbon('display: { ribbon: [{ title: Blog, url: /blog/ }] }')).toEqual([{ name: 'Blog', href: '/blog/' }])
   expect(ribbon('display: { ribbon: [{ title: Docs, url: /guide/, pages: [guide, /net/join/] }] }')).toEqual([{ name: 'Docs', href: '/guide/', pages: ['guide', 'net/join'] }])
+  expect(ribbon('display: { ribbon: [{ title: About, url: /, pages: [/] }] }')[0].pages).toEqual(['/'])
   expect(() => ribbon('display: { ribbon: [{ title: Docs, url: /guide/, pages: [] }] }')).toThrow('display.ribbon[0].pages')
   const icon = name => load_config(write_yaml(`title: T\ndisplay: { navbar: [{ title: Docs, url: /docs/, icon: ${name} }] }`)).display.navbar
   expect(icon('docs')).toEqual([{ name: 'Docs', href: '/docs/', icon: 'docs' }])
@@ -110,6 +111,11 @@ test('paints the site icon in the text colour or the accent, and rejects anythin
   expect(load_config(write_yaml('title: t\nicon_mono: true')).icon_mono).toBe(true)
   expect(load_config(write_yaml('title: t\nicon_mono: accent')).icon_mono).toBe('accent')
   expect(() => load_config(write_yaml('title: t\nicon_mono: red'))).toThrow(/icon_mono/)
+})
+
+test('test_brand_is_words_in_place_of_the_icon_and_title', () => {
+  expect(load_config(write_yaml('title: t')).brand).toBeFalsy()
+  expect(load_config(write_yaml('title: t\nbrand: example.org')).brand).toBe('example.org')
 })
 
 test('normalizes the configured landing route and rejects off-site destinations', () => {
@@ -378,4 +384,10 @@ describe('write_site_config — generated keys', () => {
     expect(out).not.toHaveProperty('page_tags')
     expect(out).not.toHaveProperty('section_tags')
   })
+})
+
+test('mirrors are pairs of web addresses, the longest first', () => {
+  const said = load_config(write_yaml('title: t\nmirrors:\n  "https://a.org/": "http://localhost:1/"\n  "https://a.org/shop/": "http://localhost:1/shop/"')).mirrors
+  expect(Object.keys(said)).toEqual(['https://a.org/shop/', 'https://a.org/'])
+  expect(() => load_config(write_yaml('title: t\nmirrors: { "https://a.org/": "/shop" }'))).toThrow(/mirrors.*web addresses/)
 })

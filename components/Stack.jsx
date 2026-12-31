@@ -36,7 +36,5 @@ function One(item) {
 
 
 export default function Stack({ items }) {
-  // An address may ask for the first at once (`?present`): what a card in a diagram opens
-  const asked = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('present')
-  return <div className="site-stacks">{items.map((item, i) => <One key={i} {...item} open={asked && !i} />)}</div>
+  return <div className="site-stacks">{items.map((item, i) => <One key={i} {...item} />)}</div>
 }

@@ -3,6 +3,7 @@ pages/
 public/
 site.config.js
 components/custom/
+site-styles/
 
 # Site workspaces (scripts/workspace.js), for configs in subfolders
 .mndsite*/

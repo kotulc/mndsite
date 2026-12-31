@@ -5,7 +5,9 @@ import { useSiteSearch } from './SiteSearch'
 import { chip_look } from './colormap'
 import { label_counts, label_group, used_on } from './labels'
 
+// How many are shown until the rest are asked for, and how few are not worth asking for
 const BRIEF = 12
+const FEW = 3
 
 
 export function has_labels(rows, labels = []) {
@@ -26,8 +28,8 @@ export default function LabelRow({ rows, shown, labels, toggle }) {
   ]
   // With none left to press, a row that had some stays, so the list under it keeps its place
   if (!useful.length && !has_labels(rows)) return null
-  const brief = all ? useful : useful.filter((l, i) => i < BRIEF || held.has(l.key))
-  const more = useful.length - brief.length
+  const long = useful.length > BRIEF + FEW
+  const brief = all || !long ? useful : useful.filter((l, i) => i < BRIEF || held.has(l.key))
 
   return <div className="label-row" role="group" aria-label="Filter by tag" onPointerEnter={search?.tags.ask}>
     {brief.map(({ key, facet, term }) => {
@@ -38,7 +40,12 @@ export default function LabelRow({ rows, shown, labels, toggle }) {
         {term}{held.has(key) && <span aria-hidden="true">×</span>}
       </button>
     })}
-    {(more > 0 || (all && useful.length > BRIEF)) && <button type="button" className="label-more" aria-expanded={all}
-      onClick={() => setAll(!all)}>{all ? 'Fewer' : `${more} more`}</button>}
+    {long && <button type="button" className="label-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Fewer' : `${useful.length - brief.length} more`}</button>}
   </div>
+}
+
+
+export function Held({ name, drop }) {
+  /** What holds a listing narrow, over it: pressed, it lets go. */
+  return <button type="button" className="mnd-chip chip" aria-label={`Stop filtering by ${name}`} onClick={drop}>{name}<span aria-hidden="true">×</span></button>
 }

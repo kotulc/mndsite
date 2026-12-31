@@ -2,12 +2,12 @@ import { render, screen } from '@testing-library/react'
 import SiteFooter, { SiteFooterLayout } from '../../components/SiteFooter'
 import siteConfig from '../../site.config'
 
-jest.mock('../../site.config', () => ({ title: 'testsite', footer: '', credit: true }))
+jest.mock('../../site.config', () => ({ title: 'testsite', footer: '', credit: null }))
 
 
 afterEach(() => {
   siteConfig.footer = ''
-  siteConfig.credit = true
+  siteConfig.credit = null
   delete siteConfig.icon
   delete siteConfig.support
   jest.restoreAllMocks()
@@ -19,18 +19,14 @@ test('the support banner renders its configured link text', () => {
   expect(screen.getByRole('link', { name: 'Support the project' })).toHaveAttribute('href', 'https://example.com/support')
 })
 
-test.each([[true, 1], [false, 0]])('test_site_footer_credit_%s', (credit, count) => {
-  /** The MndSite credit links back unless `credit: false`. */
-  siteConfig.credit = credit
-  render(<SiteFooter />)
-  expect(screen.queryAllByRole('link', { name: 'Built with MndSite' })).toHaveLength(count)
-})
-
-test('a site can credit another in its place', () => {
+test('the credit is a link in the same tab, where there is one', () => {
+  const { unmount } = render(<SiteFooter />)
+  expect(screen.queryByRole('link')).toBeNull()
+  unmount()
   siteConfig.credit = { title: 'Powered by Example', url: 'https://example.com/' }
   render(<SiteFooter />)
   expect(screen.getByRole('link', { name: 'Powered by Example' })).toHaveAttribute('href', 'https://example.com/')
-  expect(screen.queryByRole('link', { name: 'Built with MndSite' })).toBeNull()
+  expect(screen.getByRole('link')).not.toHaveAttribute('target')
 })
 
 test('test_site_footer_custom_text', () => {

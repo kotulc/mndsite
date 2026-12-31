@@ -3,15 +3,50 @@
 The release's `MAJOR.MINOR` identifies the `mndsite.yaml` config contract.
 The **Unreleased** section documents changes in the working tree. The release
 sections describe the behavior at the time of each release. The
-[configuration reference](docs/configuration.md) covers current behavior.
+[configuration reference](docs/configure/configuration.md) covers current behavior.
 
 
 ## Unreleased
 
-- System cards: a `cards` folder beside `mndsite.yaml` (or the `cards` setting) gives the site a page for the system and one for each card, a diagram to explore, a deck to present, and search over all of it. The cards are published whole as `system.json` ([system cards](docs/specifications/system-cards.md)).
-- A site can be explored as cards (`explore` under its overview): its system cards as a diagram, with the pages that are no card as a view of their own (**Pages**); without system cards, it is a map of its pages (`/cards/`).
+- **Changed:** each link of the ribbon is a collection of pages, apart from every other. A link to one page is a collection of that page, where the whole site stood beside it before, and a page in no collection has its own folder. The build stops where two overlap, or where one names what is not there, and lists the pages in none. `/` in `pages` is the front page. [Organize pages](docs/configure/organize.md)
+- Ordinary Markdown builds as it is: pictures and files beside a page are published with it (`images/a.jpg`), links between `.md` files lead to their pages, and HTML that MDX refuses is written as it wants it. A missing picture is a warning. Dot folders and `node_modules` are not read.
+- A site can be built in a folder that held another app: its `postcss` settings and module type are left alone.
+- A page whose title is in its frontmatter alone opens with that title, its breadcrumbs, date and labels.
+- `nav_order` holds for folders named by a number too, such as years.
+- A Jupyter notebook (`.ipynb`) in the content is a page.
+- New blocks: `video` (a player only once it is pressed; a YouTube or Vimeo address alone on a line is one too), `compare` (two pictures, before and after) and `form` (an email, or a form service). A picture's title is its caption, and pictures in one paragraph stand in a row.
+- New settings: `brand` (words at the start of the navbar in place of the icon and the title), `nav_closed` (folders that start closed in the sidebar), `styles` (a folder of the site's own CSS), `profile` (whose site it is, beside a page alone in its collection, which has no list of pages), and `moved` (old addresses that are now on another site). `banner` in a page's frontmatter is a picture across the window.
+- `feed.path: /` puts the feed on the front page, and `feed.lead: true` shows the newest post there with its picture.
+- `mirrors` takes a host's front page as itself alone, not as every site on the host.
+- Search of all sites works over a network that is only files: its one answer is searched in the browser.
+- `mnd.json` lists the images and diagrams the pages show (`media`), for MndMap's library.
+- A `cards` block takes `show: matrix`: cards as columns and what you ask of them as `rows`, or a table by two of status, type, tag and part of (`rows`, `columns`). What a card lists stands in its answer as chips.
+- A drawing of the system's cards opens in what explores the cards, at the same place in the system. It opened a one-slide presentation before. A slide drawn from the cards has MndFlow's reader behind **Explore**. `system.json` names the reader the site carries (`reader`).
+- The Pages listing has the Feed's layout, with its filters in the sidebar: what a page holds (`?media=`: posts, presentations, diagrams, pictures, video, audio, code), the sections of the one site picked (`?section=`) and the most used tags, with the rest behind **more**. `site-meta.json` tells what each page holds (`shows`). The tree lists the sites a search covers. A search of all sites is grouped by site, in the box and on Pages, this site first: the best of each, and a link to the rest (`?site=`), which the tree at the left offers too. **Media** in the sidebar is one line for each thing, as Activity is, and **Related** (was Related pages) gives one step before every name: the page's folder, or the site it is on.
+- Pages lists every site's pages from the start, where search covers all sites of a network, and tags narrow all of them. No link of the ribbon is current on it.
+- A `stage` opens on its middle item. The search box offers every page before anything is typed.
+- Search text and excerpts leave out HTML tags and list marks, and a result shows the page's own description where it holds the words.
+- An app (`layout: app`) shows where one is in it above its own content, where a page has its breadcrumbs, and the ribbon holds the site's sections alone. **Removed:** `ribbon: app` and the `mnd:bar` messages; a leftover `ribbon: app` is no ribbon.
+- **Activity** in the sidebar is one line for each site of the network: its icon, its name and the day.
+- **Related pages** lists an outside page once, whichever of its places are linked to.
+- `cards.explorer` may be `/`, for a site whose front page is the app.
+- Beside a Feed with other sites' news (`feed.network`) the tree lists the sites, each a filter (`?site=`), in place of the feed's own posts.
+- News of a site's pages, in the Feed and in a `network` block, names each page that is new or changed as a chip that leads to it.
+- The navbar's icons are `[github, feed, theme]` by default, in that order. The footer's "Built with MndSite" is now "Powered by MndSite", and leads to mndspace.io.
+- A block shows its own text under it with `source` after its kind (```` ```stage source ````).
+- A card's status shows on its face only where `look.yaml` asks for it (`show: [status, ...]`).
+- `hub: { title, url }` puts a link to the site this one belongs to first among the navbar's icons, on every page.
+- A link in a page opens in the same tab, on another site too, so that Back comes back. `mirrors` leads links to a published site to the copy served beside this one.
+- An `app` block is a way into an app from any page, as a picture of it.
+- Where one is in an app is kept in the page's address (`mnd:at`), and an app is told its site and its network's index.
+- `card` in a page's frontmatter says which system card it is about. `cards.explorer` names a page that explores the cards, or an app on another site, in place of `/cards/`.
+- A ribbon link takes `pages: all`: every page no other link has.
+- **Related pages** calls an outside page what the page calls it, in place of its host.
+- `moved_from` in a page's frontmatter lists its old addresses, whose readers the published site sends to it.
+- System cards: a `cards` folder beside `mndsite.yaml` (or the `cards` setting) is published whole as `system.json`, for pages to draw and other tools to read ([system cards](docs/advanced/specifications/system-cards.md)). The cards make no pages of their own.
+- A site can be explored as cards, at `/cards/`: its system cards as a diagram, with its pages as a view of their own (**Pages**); without system cards, it is a map of its pages.
 - `look.yaml` can set one card's look (`cards`), and what a card shows (`show`).
-- The system has one overview page: what it is, its presentation, how work flows through the cards, from their `inputs` and `outputs`, how they relate, and each of them. Its pages are two ordinary folders, `/system/` and `/components/`; `show: flow` draws the first on any page. A card can say what it `contains`.
+- `show: flow` draws how work flows through the cards, from their `inputs` and `outputs`, on any page. A card can say what it `contains`.
 - `feed.network: true` puts what is new on a network's other sites in the Feed page.
 - `relations.md` beside the cards defines how they relate: each relation's name, meaning and color. A drawing explains those it has.
 - One frame for every page, the Cards view and apps: the navbar, the ribbon, the content and the side columns share a grid, so their edges line up at every width, and nothing moves between views. The columns stand at the window's edges, the search and the article in the middle. Its widths are variables in `styles/frame.css`, and `.site-frame` puts a component of your own on it. The ribbon's links stay centred over the content. The navbar's icons start where the sidebar does. Room is kept for the scrollbar, so a page that scrolls is as wide as one that does not.
@@ -19,9 +54,8 @@ sections describe the behavior at the time of each release. The
 - Chips and tags are filled blocks with no outline.
 - The page's sidebar is sections that fold, in the look of the diagram's side panel. *On this page* is now **Sections**. New ones: **Media**, what the page shows, and **Activity**, what is new round it (`display.toc: media, activity`).
 - Each ribbon link leads to a group of pages, and the tree lists that group alone. A link's `pages` puts pages from anywhere in its group.
-- The Feed's subscription, filters and tags are sections of its sidebar. Other sites' updates have one switch (`?updates=off`) in place of a badge on each.
+- The Feed's subscription, filters and tags are sections of its sidebar. Its filters are the Pages listing's: posts, their kinds and other sites' updates (`?media=`), in place of a badge on each.
 - A diagram's cards show the cards inside them. A thick border is a card that opens onto more, and a stack of slides a `presentation`, never both: the same two marks in MndFlow, MndMap and here. The way down to where you are stays at the drawing's top left.
-- A card's page is an ordinary page: a line, a table of what it says, its prose and its parts.
 - A `cards` block shows one card, a list of them, or a drawing of several, on any page.
 - `network: <address>` joins the site to an index of sites ([mndfeed](https://github.com/kotulc/mndfeed)): its search, and a ping on each deploy. The site publishes who it is, its app and its decks in `mnd.json`.
 - A `network` block lists a network's projects, activity or charts on any page. A site in no network shows nothing there.
@@ -42,7 +76,6 @@ sections describe the behavior at the time of each release. The
 - Search text and excerpts leave out table rules and keep punctuation after code.
 - On a phone the navbar's icons no longer run into the site's name.
 - A `stack` block shows a deck, or a folder of pages, as a closed pile of cards that opens over the whole window. A `stage` block shows projects or pages one large at a time. Both are fenced YAML in any page.
-- An app on a `layout: app` page can hand its title and controls to the ribbon (`mnd:bar`), in place of a bar of its own.
 - A `display.navbar` link can be an icon: `docs`, `app` or `home`.
 - `display.ribbon` puts the site's main sections in a row under the navbar: `pages` for the content's top level, or a list of links within the site.
 - Drawings of cards and decks run their lines straight or with square corners, in place of curves.
@@ -109,7 +142,7 @@ sections describe the behavior at the time of each release. The
 - `![alt](/_assets/x.svg "inline")` inlines the SVG so `currentColor` follows the theme.
 - The Feed filters by any facet, as the Pages listing does, not just tags.
 - Fixed: on Windows, a build run from a path whose drive letter differs in case (`c:` and `C:`) crashed every page with "NextRouter was not mounted".
-- `search.global` names a search service: a globe in the search bar switches between this site and all sites, remembered per reader, falling back to local results when the service fails. [Global search contract](docs/specifications/global-search.md)
+- `search.global` names a search service: a globe in the search bar switches between this site and all sites, remembered per reader, falling back to local results when the service fails. [Global search contract](docs/advanced/specifications/global-search.md)
 
 ## 0.4.1 — 2026-12-04
 

@@ -12,6 +12,9 @@ const { load_config } = require('../../scripts/config')
 const ingest = require('../../scripts/ingest')
 
 
+/** This site's own config without its system cards, which are tested apart (system.test.js). */
+const own_config = () => ({ ...load_config(ROOT_CFG), cards: null })
+
 function entry(slug, opts = {}) {
   return { slug, title: slug, published: opts.date || '' }
 }
@@ -97,25 +100,25 @@ const pages_dir = () => path.join(root, 'pages')
 
 beforeAll(async () => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'mndsite-ingest-'))
-  await ingest.run({ ...load_config(ROOT_CFG), root })
+  await ingest.run({ ...own_config(), root })
 })
 
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }))
 
 describe('pages output ordering', () => {
   test('repeat ingestion preserves unchanged routes and removes obsolete output', async () => {
-    const article = path.join(pages_dir(), 'about.mdx')
+    const article = path.join(pages_dir(), 'configure/frontmatter.mdx')
     const stale = path.join(pages_dir(), 'obsolete.mdx')
     fs.utimesSync(article, 100, 100)
     fs.writeFileSync(stale, '# Obsolete')
-    await ingest.run({ ...load_config(ROOT_CFG), root })
+    await ingest.run({ ...own_config(), root })
     expect(fs.statSync(article).mtimeMs).toBe(100000)
     expect(fs.existsSync(stale)).toBe(false)
   })
 
-  test('test_pages_features_meta_follows_nav_order', () => {
-    const expected = load_config(ROOT_CFG).nav_order.features
-    const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), 'features', '_meta.json'), 'utf8'))
+  test('test_folder_meta_follows_nav_order', () => {
+    const expected = own_config().nav_order.configure
+    const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), 'configure', '_meta.json'), 'utf8'))
     const keys = Object.keys(meta).filter(k => k !== 'index')
     expect(keys.slice(0, expected.length)).toEqual(expected)
   })
@@ -130,20 +133,19 @@ describe('pages output ordering', () => {
     expect(nav.updates).toBe('Updates')
   })
 
-  test('generated landing and browse routes stay out of the site tree', () => {
+  test('the browse route stays out of the site tree, and the home page is in it', () => {
     const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), '_meta.json'), 'utf8'))
-    expect(meta.index).toEqual({ display: 'hidden', theme: { toc: false, pagination: false } })
+    expect(meta.index).toBe('Introduction')
     // The list of pages has the sidebar, for the way to the cards
     expect(meta.browse).toEqual({ display: 'hidden', theme: { toc: true, pagination: false } })
-    expect(Object.values(meta).filter(title => title === 'About')).toHaveLength(1)
-    expect(fs.readFileSync(path.join(pages_dir(), 'features', 'index.mdx'), 'utf8')).toContain('<AutoRedirect')
+    expect(fs.readFileSync(path.join(pages_dir(), 'configure', 'index.mdx'), 'utf8')).toContain('<AutoRedirect')
   })
 
-  test('the configured landing opens About and Pages renders at Browse', () => {
+  test('the home page is at the root and Pages renders at Browse', () => {
     const site = JSON.parse(fs.readFileSync(path.join(root, 'public/site-meta.json'), 'utf8'))
     expect(site.browse).toBe('/browse')
     expect(fs.readFileSync(path.join(pages_dir(), 'browse.mdx'), 'utf8')).toContain('<Browse />')
-    expect(fs.readFileSync(path.join(pages_dir(), 'index.mdx'), 'utf8')).toContain('<AutoRedirect to="/about/"')
+    expect(site.pages[0].url).toBe('/')
   })
 })
 
@@ -159,7 +161,7 @@ test('reading card indexing uses rendered heading IDs and honors page overrides'
   fs.writeFileSync(path.join(content, 'plain.md'), '---\nreading_cards: false\n---\n\n# Plain\n\n## Stays visible\n')
   fs.writeFileSync(path.join(content, 'default.md'), '# Default\n\n## Card\n\n### Inline\n\nInline prose.\n')
   fs.writeFileSync(path.join(content, 'summary.md'), '---\nreading_cards:\n  card: A short preview\n---\n\n# Summary\n\n## Card\n')
-  const config = { ...load_config(ROOT_CFG), reading_cards: { max_depth: 2 }, content, root: destination, feed: null, landing_page: '' }
+  const config = { ...own_config(), reading_cards: { max_depth: 2 }, content, root: destination, feed: null, landing_page: '' }
   // Start without a live pages/ directory, as on the deployment runner.
   execFileSync(process.execPath, [
     '-e', "require(process.argv[1]).run(JSON.parse(require('node:fs').readFileSync(0, 'utf8')))",
@@ -202,7 +204,7 @@ describe('site meta output', () => {
 
   test('test_site_meta_page_fields', () => {
     if (!has_pages()) return
-    const page = load().pages.find(p => p.url === '/configuration')
+    const page = load().pages.find(p => p.url === '/configure/configuration')
     expect(page).toMatchObject({ slug: 'configuration' })
     expect(page.metrics.word_count).toBeGreaterThan(0)
     expect(page.sections.map(s => s.name)).toContain('Settings')
@@ -212,7 +214,7 @@ describe('site meta output', () => {
   })
 
   test('test_pages_preserve_frontmatter', () => {
-    for (const f of ['getting-started.mdx', 'configuration.mdx']) {
+    for (const f of ['get-started/first-site.mdx', 'configure/configuration.mdx']) {
       const p = path.join(pages_dir(), f)
       if (!fs.existsSync(p)) return
       const content = fs.readFileSync(p, 'utf8')
@@ -225,7 +227,7 @@ describe('site meta output', () => {
 
 describe('navtree naming', () => {
   test('test_nav_label_from_frontmatter_title', () => {
-    const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), 'specifications', '_meta.json'), 'utf8'))
+    const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), 'advanced/specifications', '_meta.json'), 'utf8'))
     expect(meta['page-metadata']).toBe('Page Metadata')
   })
 
@@ -255,10 +257,11 @@ test('test_pages_follow_the_sidebar_and_stacks_hold_their_sections', async () =>
   write('guides/index.md', '# Guides\n')
   write('guides/b.md', '# B\n')
   write('guides/a.md', '# A\n')
-  const config = { ...load_config(ROOT_CFG), nav_order: { '': ['zebra', 'guides'], guides: ['b'] }, content, root: path.join(root, 'out'), feed: null, rss: false, landing_page: '' }
+  const config = { ...own_config(), nav_order: { '': ['zebra', 'guides'], guides: ['b'] }, nav_closed: ['/guides/'], content, root: path.join(root, 'out'), feed: null, rss: false, landing_page: '' }
   await ingest.run(config)
   const read = file => JSON.parse(fs.readFileSync(path.join(root, 'out/public', file), 'utf8'))
   expect(read('site-meta.json').pages.map(p => p.url)).toEqual(['/zebra', '/guides', '/guides/b', '/guides/a', '/about'])
+  expect(read('../pages/_meta.json').guides).toEqual({ title: 'Guides', theme: { collapsed: true } })
   expect(read('stacks.json')['/about']).toEqual([{ title: 'Rules', text: 'One rule, kept.' }])
   expect(read('stacks.json')['/zebra']).toEqual([{ title: 'Fit', text: 'Together.' }])
   fs.rmSync(root, { recursive: true, force: true })

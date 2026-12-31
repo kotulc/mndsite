@@ -8,10 +8,10 @@ tags:
   - nextjs
   - static-site
 related:
-  - title: Getting Started
-    url: /getting-started
+  - title: Your first site
+    url: /get-started/first-site
   - title: Content Pipeline
-    url: /features/content-pipeline
+    url: /advanced/content-pipeline
 status: stable
 ---
 
@@ -19,7 +19,7 @@ status: stable
 
 This launch post uses its own source file to show how mndsite renders a Markdown
 page with frontmatter, labels, and an image from the content tree. For the current
-capabilities, see the [feature overview](/features).
+capabilities, see the [feature overview](/get-started/features).
 
 ![Rendered page preview](../_assets/example.svg)
 
@@ -33,7 +33,7 @@ MndSite builds a static site from your Markdown tree and site configuration.
 Markdown and assets + mndsite.yaml → MndSite → static export
 ```
 
-For standalone use, write markdown with frontmatter, run one build command, and get a fully built static site. The [content pipeline](/features/content-pipeline) handles mirroring, asset copying, navigation generation, and static export.
+For standalone use, write markdown with frontmatter, run one build command, and get a fully built static site. The [content pipeline](/advanced/content-pipeline) handles mirroring, asset copying, navigation generation, and static export.
 
 ## Source structure
 
@@ -46,6 +46,6 @@ and rewrites the relative reference to an absolute path.
 
 ## Next steps
 
-- Read the [Getting Started](/getting-started) guide
-- Browse the [Features](/features) section
+- Build [your first site](/get-started/first-site)
+- Browse the [features](/get-started/features)
 - Point mndsite at your own Markdown tree

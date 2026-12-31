@@ -7,7 +7,7 @@ import { useRouter } from 'next/router'
 
 
 const OUTSIDE = /^https?:/i
-const bare = path => path.replace(/[?#].*$/, '').replace(/\/+$/, '')
+export const bare = path => path.replace(/[?#].*$/, '').replace(/\/+$/, '')
 
 
 export function is_current(asPath, href) {

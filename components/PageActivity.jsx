@@ -1,40 +1,45 @@
-/** What is new round a page, in the sidebar: news of the site it is about, from the network's index when the site is in one,
- *  and the newest posts. */
+/** What is new, in the sidebar: one line for each site of the network, the newest first, by its icon, its name and the day.
+ *  A site in no network has its newest posts there instead. */
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import Block from './Block'
+import { SiteMark } from './SiteIcon'
 import { network_news } from './activity.mjs'
 import siteConfig from '../site.config'
 import siteMeta from '../public/site-meta.json'
 
-const MOST = 4
+const MOST = 5
+const POSTS = 3
 const bare = url => String(url).replace(/\/+$/, '')
-const same = (a, b) => String(a ?? '').toLowerCase() === String(b ?? '').toLowerCase()
+const day = date => new Date(date).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 
-export function news_about(all, page) {
-  /** News of the site a page is named after, or, where it is named after none, of those it links to. */
-  const named = all.filter(e => same(e.site, page.name) || same(e.site, page.slug))
-  if (named.length) return named
-  return all.filter(e => e.base && (page.links || []).some(href => bare(href).startsWith(bare(e.base))))
+export function by_site(news, most = MOST) {
+  /** The newest of each site, newest first. */
+  const newest = new Map()
+  for (const e of news) if (!newest.has(e.base) || newest.get(e.base).date < e.date) newest.set(e.base, e)
+  return [...newest.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, most)
 }
 
 
 export default function PageActivity({ page }) {
-  const [found, setFound] = useState([])
+  const [news, setNews] = useState([])
   useEffect(() => {
     if (!siteConfig.network) return undefined
     let live = true
-    network_news(siteConfig.network).then(all => live && setFound(news_about(all, page).slice(0, MOST)))
+    network_news(siteConfig.network).then(all => live && setNews(all))
     return () => { live = false }
-  }, [page])
+  }, [])
 
   const posts = (siteMeta.recent_posts || []).filter(post => bare(post.href) !== bare(page.url))
-    .map(post => ({ title: post.name, href: post.href, date: post.date, own: true }))
-  const rows = [...found, ...posts].slice(0, found.length ? MOST : 3)
+    .map(post => ({ own: true, base: '', site: siteConfig.title, title: post.name, href: post.href, date: post.date || '' }))
+  const rows = news.length ? by_site([...news, ...posts]) : posts.slice(0, POSTS)
   if (!rows.length) return null
-  return <Block name="Activity"><ul className="mnd-rows">{rows.map(row => {
-    const said = <span>{row.title}<small>{[row.own ? 'Post' : row.site, row.date].filter(Boolean).join(' · ')}</small></span>
-    return <li key={row.id ?? row.href}>{row.own ? <Link href={row.href}>{said}</Link> : <a href={row.href}>{said}</a>}</li>
+  return <Block name="Activity"><ul className="mnd-rows side-lines">{rows.map(row => {
+    const said = <>
+      {news.length > 0 && <SiteMark own={row.own} icon={row.icon} name={row.site} />}
+      <span>{news.length > 0 ? row.site : row.title}</span>{row.date && <time className="mnd-count" dateTime={row.date}>{day(row.date)}</time>}
+    </>
+    return <li key={row.id ?? row.href}>{row.own ? <Link href={row.href} title={row.title}>{said}</Link> : <a href={row.href} title={row.title}>{said}</a>}</li>
   })}</ul></Block>
 }

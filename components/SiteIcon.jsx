@@ -18,3 +18,11 @@ export default function SiteIcon({ size, className }) {
   return <span className={classes} aria-hidden="true"
     style={{ width: size, height: size, '--site-icon': `url("${src}")` }} />
 }
+
+
+export function SiteMark({ own, icon, name, size = 16 }) {
+  /** Any site's mark before its name, in the colour of the words: this site's own, another's icon, or its first letter. */
+  if (own && siteConfig.icon) return <SiteIcon size={size} />
+  return icon ? <span className="site-icon-mask" aria-hidden="true" style={{ width: size, height: size, '--site-icon': `url("${encodeURI(icon)}")` }} />
+    : <span className="site-initial" aria-hidden="true">{name.slice(0, 1)}</span>
+}

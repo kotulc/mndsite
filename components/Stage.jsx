@@ -1,8 +1,9 @@
 /** Projects or pages on a stage (a `stage` block): one large at a time, its neighbours at the sides,
- *  scanned by scrolling, swiping, the arrows or the dots. A neighbour pressed comes on stage first. */
-import { useRef, useState } from 'react'
+ *  scanned by scrolling, swiping, the arrows or the dots. It opens on the middle one, with neighbours at both sides. A neighbour pressed comes on stage first. */
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import siteMeta from '../public/site-meta.json'
 
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 const at = url => /^\/(?!\/)/.test(url) ? BASE + url : url
 
@@ -29,17 +30,18 @@ export function page_items(folder) {
 export default function Stage({ items, pages }) {
   const shown = items ?? page_items(pages)
   const row = useRef(null)
-  const [on, setOn] = useState(0)
+  const middle = Math.max(0, Math.floor((shown.length - 1) / 2))
+  const [on, setOn] = useState(middle)
 
   // Where each stands is read from the row itself, so a swipe, a key and a dot all agree
-  const bring = i => {
+  const bring = (i, behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth') => {
     const slide = row.current?.children[i]
-    if (slide) row.current.scrollTo({ left: slide.offsetLeft - (row.current.clientWidth - slide.offsetWidth) / 2,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    if (slide) row.current.scrollTo({ left: slide.offsetLeft - (row.current.clientWidth - slide.offsetWidth) / 2, behavior })
   }
+  useBrowserLayoutEffect(() => { if (middle) bring(middle, 'instant') }, [middle])
   const scrolled = () => {
-    const middle = row.current.scrollLeft + row.current.clientWidth / 2
-    const far = [...row.current.children].map(s => Math.abs(s.offsetLeft + s.offsetWidth / 2 - middle))
+    const centre = row.current.scrollLeft + row.current.clientWidth / 2
+    const far = [...row.current.children].map(s => Math.abs(s.offsetLeft + s.offsetWidth / 2 - centre))
     setOn(far.indexOf(Math.min(...far)))
   }
 

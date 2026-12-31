@@ -18,7 +18,7 @@
   "dependencies": {
     "js-yaml": "^4.2.0",
     "katex": "^0.16.33",
-    "mndmap": "git+https://github.com/kotulc/mndmap.git#02d56e5a5d9aa12586ab6541ba2133d40bab8dd6",
+    "mndmap": "git+https://github.com/kotulc/mndmap.git#8926897537e9f89eec72114a50b569d4dac74b16",
     "next": "^14.2.0",
     "next-themes": "^0.2.1",
     "nextra": "^2.13.4",

@@ -134,3 +134,16 @@ describe('app pages', () => {
     await expect(build('---\ntitle: App\nlayout: app\napp: //evil.example/\n---\n')).rejects.toThrow(/needs 'app'/)
   })
 })
+
+test('links to a mirrored site go to its copy, and code is left as written', async () => {
+  const config = site('title: t\nmirrors: { "https://a.org/shop/": "http://localhost:1/shop/" }\n', {
+    'index.md': '# Home\n\n[Shop](https://a.org/shop/app/) and [others](https://a.org/other/)\n\n```app\nopen: https://a.org/shop/app/\ntitle: Shop\n```\n\nRead `https://a.org/shop/`.\n\n```yaml\nurl: https://a.org/shop/\n```\n',
+  })
+  const out = path.join(root, 'out')
+  await ingest.run({ ...config, root: out })
+  const page = fs.readFileSync(path.join(out, 'pages/index.mdx'), 'utf8')
+  expect(page).toContain('[Shop](http://localhost:1/shop/app/) and [others](https://a.org/other/)')
+  expect(page).toContain('"open":"http://localhost:1/shop/app/"')
+  expect(page).toContain('Read `https://a.org/shop/`')
+  expect(page).toContain('```yaml\nurl: https://a.org/shop/\n```')
+})

@@ -160,8 +160,8 @@ var PATHS = {
   // What a system card is about, where its author names an icon (`@mnd/cards` `ICONS`).
   about_search: "M10.5 4.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15 15l5 5",
   about_globe: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M3.5 12h17M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5s1.1-6.2 3.5-8.5",
-  /** A deck: the slide on top, played, over the edges of those behind it. */
-  about_slides: "M3.5 9h17v11.5h-17zM5.5 6h13M7.5 3h9M10.25 11.75l4.5 3-4.5 3z",
+  /** A deck: the slide in front, played, and two of its size behind it. */
+  about_slides: "M4 6.75h16v10.5H4zM8.25 3.5H23v9.75M1 10.75v9.75h14.75M10.25 9.5l4.5 2.5-4.5 2.5z",
   about_graph: "M6 4a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5M18 7.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5M9 15.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5M8.2 6.9l7.65 2.2M6.65 8.4l1.75 7.15M10.7 16.3l5.7-4.95",
   about_hub: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 3v6M12 15v6M3 12h6M15 12h6",
   about_feed: "M5.5 17a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M4 11a9 9 0 0 1 9 9M4 5a15 15 0 0 1 15 15",

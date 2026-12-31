@@ -13,9 +13,11 @@ const KINDS = [
   ['audio', 'audio'],
   ['image', 'img[alt]:not([alt=""])'],
 ]
-const USUAL = { presentation: 'Presentation', diagram: 'Diagram', video: 'Video', audio: 'Audio', image: 'Image' }
+const USUAL = { presentation: 'Slides', diagram: 'Diagram', video: 'Video', audio: 'Audio', image: 'Image' }
 const ICONS = { presentation: 'about_slides', diagram: 'about_graph', video: 'play', audio: 'play', image: 'content_image' }
 const MOST = 12
+// This list's own rows are in the page too, on a narrow screen
+const OWN = '.page-contents-panel'
 
 
 export function media_in(main) {
@@ -23,13 +25,13 @@ export function media_in(main) {
   const found = new Map()
   for (const [kind, where] of KINDS) for (const at of main.querySelectorAll(where)) {
     // A picture inside a deck or a drawing is part of it
-    if ([...found.keys()].some(had => had.contains(at)) || at.closest('.site-stage, .site-cards, .site-network-card')) continue
+    if ([...found.keys()].some(had => had.contains(at)) || at.closest(`${OWN}, .site-stage, .site-cards, .site-network-card`)) continue
     const heading = at.querySelector?.('.mm-stack-title, h2, h3, svg > title')?.textContent
     found.set(at, { kind, at, name: (at.dataset.title || at.getAttribute('alt') || at.getAttribute('title') || heading || USUAL[kind]).trim() })
   }
   for (const at of main.querySelectorAll('a[href]')) {
     const href = at.getAttribute('href').replace(/[?#].*$/, '')
-    if (FILE.test(href)) found.set(at, { kind: 'file', at, href: at.href, name: at.textContent.trim() || href.split('/').at(-1) })
+    if (FILE.test(href) && !at.closest(OWN)) found.set(at, { kind: 'file', at, href: at.href, name: at.textContent.trim() || href.split('/').at(-1) })
   }
   return [...found.values()].sort((a, b) => a.at.compareDocumentPosition(b.at) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1).slice(0, MOST)
 }
@@ -63,8 +65,11 @@ export default function PageMedia({ url }) {
   }, [url])
 
   if (!found.length) return null
-  return <Block name="Media" count={found.length}><ul className="mnd-rows">{found.map((m, i) => <li key={i}>
-    {m.href ? <a href={m.href}><Icon name="data_file" /><span>{m.name}<small>File</small></span></a>
-      : <button type="button" onClick={() => show(m)}><Icon name={ICONS[m.kind]} /><span>{m.name}<small>{m.kind === 'presentation' ? 'Play the presentation' : USUAL[m.kind]}</small></span></button>}
-  </li>)}</ul></Block>
+  return <Block name="Media" count={found.length}><ul className="mnd-rows side-lines">{found.map((m, i) => {
+    const kind = m.href ? new URL(m.href).pathname.split('.').at(-1).toUpperCase() : USUAL[m.kind]
+    // A thing with no name of its own goes by its kind, said once
+    const said = <><Icon name={m.href ? 'data_file' : ICONS[m.kind]} /><span>{m.name}</span>{m.name !== kind && <span className="mnd-count">{kind}</span>}</>
+    return <li key={i}>{m.href ? <a href={m.href} title={m.name}>{said}</a>
+      : <button type="button" title={m.kind === 'presentation' ? `Play ${m.name}` : m.name} onClick={() => show(m)}>{said}</button>}</li>
+  })}</ul></Block>
 }

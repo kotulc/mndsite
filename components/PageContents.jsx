@@ -1,5 +1,5 @@
 /**
- * The right sidebar: sections that fold: Description, Sections, Media, Activity, Related pages, in that order.
+ * The right sidebar: sections that fold: Description, Sections, Media, Activity, Related, in that order.
  * `display.toc` chooses which. Below the xl breakpoint the same blocks open from a button beside the title.
  */
 import dynamic from 'next/dynamic'
@@ -10,6 +10,7 @@ import Block from './Block'
 import PageActivity from './PageActivity'
 import PageMedia from './PageMedia'
 import { useSection, find_page } from './SectionContext'
+import { folder_of } from './useResults'
 import siteConfig from '../site.config'
 import siteMeta from '../public/site-meta.json'
 
@@ -19,11 +20,12 @@ import siteMeta from '../public/site-meta.json'
 const NAME_CAP = 26
 
 // The sidebar's blocks, always in this order
-const ORDER = ['description', 'feed', 'sections', 'media', 'activity', 'related']
+const ORDER = ['feed', 'browse', 'description', 'sections', 'media', 'activity', 'related']
 
 
-// The feed page's own, with the posts they count, so no other page loads them
+// The Feed's and the Pages listing's own, with what they count, so no other page loads them
 const FeedBlocks = dynamic(() => import('./feed/FeedBlocks'))
+const BrowseBlocks = dynamic(() => import('./BrowseBlocks'))
 
 
 export function cap_name(name) {
@@ -31,23 +33,6 @@ export function cap_name(name) {
   const text = String(name || '')
   if (text.length <= NAME_CAP) return text
   return `${text.slice(0, NAME_CAP).replace(/\s+\S*$/, '')}…`
-}
-
-
-function external_label(href) {
-  try { return new URL(href).hostname.replace(/^www\./, '') }
-  catch { return href }
-}
-
-
-function tell_apart(items) {
-  /** Outside links that share a host, told apart by where they go: `mndmap (github.com)`. */
-  const hosts = items.filter(item => item.external).map(item => item.name)
-  return items.map(item => {
-    const shared = item.external && hosts.filter(host => host === item.name).length > 1
-    const place = shared && new URL(item.href).pathname.split('/').filter(Boolean).at(-1)
-    return place ? { ...item, name: `${decode(place)} (${item.name})` } : item
-  })
 }
 
 
@@ -71,9 +56,11 @@ function related_items(page) {
       continue
     }
     if (/^https?:\/\//i.test(href)) {
-      if (seen.has(href)) continue
-      seen.add(href)
-      items.push({ href, name: external_label(href), external: true })
+      // One page, whichever of its places are linked to
+      const place = href.split('#')[0]
+      if (seen.has(place)) continue
+      seen.add(place)
+      items.push({ href, name: page.link_names?.[href], external: true })
     }
     // Fragments / unresolved internals are dropped — not useful in Related
   }
@@ -81,10 +68,32 @@ function related_items(page) {
   for (const r of page.related || []) {
     if (!r?.url || seen.has(r.url)) continue
     seen.add(r.url)
-    items.push({ href: r.url, name: r.name, external: /^https?:\/\//i.test(r.url) })
+    // A bare address was given no name
+    items.push({ href: r.url, name: r.name !== r.url ? r.name : find_page(r.url)?.name, external: /^https?:\/\//i.test(r.url) })
   }
 
   return items
+}
+
+
+const OWN_HOST = siteConfig.rss?.site_url && new URL(siteConfig.rss.site_url).host
+
+const same = (a, b) => a.toLowerCase() === String(b).toLowerCase()
+
+function told({ href, name, external }) {
+  /** A related page as one step and its name: the folder it is in here, else this site; or the site it is on, else its host. */
+  if (!external) {
+    // A folder's own page is in the one above
+    const folder = folder_of({ url: bare(String(href).replace(/[?#].*$/, '')) }).split(' / ').filter(step => !same(step, name || '')).at(-1)
+    return { place: folder || siteConfig.title, name: name || href }
+  }
+  const { host, pathname } = new URL(href)
+  const short = host.replace(/^www\./, '')
+  // One the page gives no name goes by the end of its address
+  if (!name || name === href || same(short, name)) return { place: short, name: decode(pathname.split('/').filter(Boolean).at(-1) ?? 'Home') }
+  // One host may serve a site in each of its folders
+  const site = (host === OWN_HOST || host.endsWith('.github.io')) && pathname.split('/')[1] || short
+  return { place: same(site, name) ? short : site, name }
 }
 
 
@@ -101,7 +110,7 @@ function bare(href) {
 
 
 function useReadingAt(sections, on) {
-  /** The section being read: the last whose heading has passed the top of the window. */
+  /** The section being read: the last whose heading has passed the top of the window, of those that are shown. */
   const [at, setAt] = useState()
   useEffect(() => {
     if (!on || !sections.length) return undefined
@@ -109,7 +118,7 @@ function useReadingAt(sections, on) {
     let frame = 0
     const look = () => {
       frame = 0
-      setAt(heads.filter(head => head.getBoundingClientRect().top < window.innerHeight / 4).at(-1)?.id)
+      setAt(heads.filter(head => head.offsetParent && head.getBoundingClientRect().top < window.innerHeight / 4).at(-1)?.id)
     }
     const scrolled = () => { frame ||= requestAnimationFrame(look) }
     look()
@@ -137,17 +146,17 @@ function Sections({ page, sections, on_navigate, format_name }) {
 }
 
 
-function Related({ links, format_name }) {
+function Related({ links }) {
   return (
-    <Block name="Related pages" count={links.length}>
-      <ul className="mnd-rows page-contents-related">
-        {links.map(({ href, name, external }) => (
-          <li key={href}>
-            {external
-              ? <a href={href} title={name} target="_blank" rel="noopener noreferrer"><span>{format_name(name)}</span></a>
-              : <Link href={href} title={name}><span>{format_name(name)}</span></Link>}
-          </li>
-        ))}
+    <Block name="Related" count={links.length}>
+      <ul className="mnd-rows side-lines page-contents-related">
+        {links.map(link => {
+          const { href, external } = link
+          const { place, name } = told(link)
+          const said = <><small>{place}</small><span>{name}</span></>
+          const title = `${place} / ${name}`
+          return <li key={href}>{external ? <a href={href} title={title}>{said}</a> : <Link href={href} title={title}>{said}</Link>}</li>
+        })}
       </ul>
     </Block>
   )
@@ -193,40 +202,43 @@ export default function PageContents({ order, on_navigate, render_header }) {
   const { page: listed, sections } = useSection()
   const { pathname } = useRouter()
   const feed = Boolean(siteConfig.feed?.path) && bare(pathname) === bare(siteConfig.feed.path)
-  // A feed page nobody wrote is in no list of pages
-  const page = listed ?? (feed ? { url: bare(pathname) } : null)
+  const browse = Boolean(siteMeta.browse) && bare(pathname) === siteMeta.browse
+  const listing = feed || browse
+  // A listing nobody wrote is in no list of pages
+  const page = listed ?? (listing ? { url: bare(pathname) } : null)
   if (!page) return render_header?.() ?? null
 
   // Related: this site's pages, then outside links, never this page
   const seen = new Set([bare(page.url)])
   const unique = item => !seen.has(bare(item.href)) && seen.add(bare(item.href))
-  const related = order.includes('related') ? [...tell_apart(related_items(page)), ...site_links()].filter(unique) : []
+  const related = order.includes('related') ? [...related_items(page), ...site_links()].filter(unique) : []
   related.sort((a, b) => a.external - b.external)
   const format_name = render_header ? name => name : cap_name
 
   // Always in this order; `order` only chooses which appear, and a block with nothing to say is left out
   const has = {
     description: Boolean(page.desc), sections: sections.length > 0, related: related.length > 0,
-    // The feed is all media and news already
-    feed, media: !feed, activity: !feed && Boolean(siteConfig.network || (siteMeta.recent_posts || []).some(post => bare(post.href) !== bare(page.url))),
+    // A listing is all media and news already
+    feed, browse, media: !listing, activity: !listing && Boolean(siteConfig.network || (siteMeta.recent_posts || []).some(post => bare(post.href) !== bare(page.url))),
   }
-  const shown = ORDER.filter(name => (name === 'feed' || order.includes(name)) && has[name])
+  const shown = ORDER.filter(name => (name === 'feed' || name === 'browse' || order.includes(name)) && has[name])
   // Media is known only in the browser, so it alone is no reason for a button that may open nothing
   if (!shown.some(name => name !== 'media')) return render_header?.() ?? null
 
   const blocks = {
     description: () => <Block key="description" name="Description"><p className="page-contents-desc">{page.desc}</p></Block>,
     feed: () => <FeedBlocks key="feed" />,
+    browse: () => <BrowseBlocks key="browse" />,
     sections: () => <Sections key="sections" page={page} sections={sections} on_navigate={on_navigate} format_name={format_name} />,
     media: () => <PageMedia key="media" url={page.url} />,
     activity: () => <PageActivity key="activity" page={page} />,
-    related: () => <Related key="related" links={related} format_name={format_name} />,
+    related: () => <Related key="related" links={related} />,
   }
   const contents = <div className="page-contents mnd-side">{shown.map(name => blocks[name]())}</div>
   if (!render_header) return contents
 
   return (
-    <ContentsToggle key={page.url} label={feed ? 'Filter' : undefined} render_header={render_header}>
+    <ContentsToggle key={page.url} label={listing ? 'Filter' : undefined} render_header={render_header}>
       {contents}
     </ContentsToggle>
   )

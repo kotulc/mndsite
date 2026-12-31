@@ -1,14 +1,17 @@
 import { useRouter } from 'next/router'
+import Banner from './components/Banner'
 import Breadcrumbs from './components/Breadcrumbs'
 import PageHeader from './components/PageHeader'
 import TagList from './components/TagList'
 import PageContents from './components/PageContents'
+import Profile from './components/Profile'
 import { SiteFooterLayout } from './components/SiteFooter'
 import SiteIcon from './components/SiteIcon'
 import GitHubLink from './components/GitHubLink'
+import HubLink from './components/HubLink'
 import FeedLink from './components/FeedLink'
 import ThemeToggle from './components/ThemeToggle'
-import { Navbar, useConfig } from 'nextra-theme-docs'
+import { Link, Navbar } from 'nextra-theme-docs'
 import IconLink from './components/IconLink'
 import NavbarLink from './components/NavbarLink'
 import Ribbon, { ribbon_links } from './components/Ribbon'
@@ -93,7 +96,7 @@ const THEME_CSS = [
 
 
 function PageTitle({ children, 'data-page-file': sourceFile }) {
-  const { filePath, landing } = useSection()
+  const { filePath, landing, lone } = useSection()
   const heading = <PageHeading>{children}</PageHeading>
   if (landing) return heading
   const render_header = toggle => (
@@ -103,6 +106,7 @@ function PageTitle({ children, 'data-page-file': sourceFile }) {
         {toggle ? <div className="page-title-heading">{heading}{toggle}</div> : heading}
       </div>
       <PageMeta />
+      {lone && siteConfig.profile && <Profile inline />}
     </>
   )
 
@@ -126,8 +130,7 @@ function Sidebar() {
 
 
 function NavbarWithRibbon(props) {
-  const { frontMatter } = useConfig()
-  return <><Navbar {...props} /><Ribbon links={RIBBON} app={!!frontMatter?.app} /></>
+  return <><Navbar {...props} /><Ribbon links={RIBBON} /><Banner /></>
 }
 
 
@@ -135,8 +138,9 @@ export default {
   logoLink: siteConfig.landing_page || true,
   logo: (
     <span className="site-logo">
-      <SiteIcon size={28} />
-      <span>{siteConfig.title}</span>
+      {/* `brand`: words of their own, in place of the icon and the title */}
+      {!siteConfig.brand && <SiteIcon size={28} />}
+      <span>{siteConfig.brand || siteConfig.title}</span>
     </span>
   ),
   primaryHue: siteConfig.theme.hue,
@@ -144,9 +148,10 @@ export default {
   darkMode: false,   // the navbar toggle is ours; Nextra's sidebar copy is never used
   search: { component: NavbarSearch },
   navbar: {
-    ...(siteConfig.display.ribbon.length && { component: NavbarWithRibbon }),
+    component: NavbarWithRibbon,
     extraContent: (
       <div className="navbar-icons">
+        <HubLink />
         {siteConfig.display.navbar.map(item => {
           if (item.icon) return <IconLink key={item.href} {...item} />
           if (item.href) return <NavbarLink key={item.href} {...item} />
@@ -178,6 +183,8 @@ export default {
   toc: { component: Sidebar },
   components: {
     h1: PageTitle,
+    // A link goes where it says in the same tab, so that Back comes back
+    a: props => <Link {...props} newWindow={false} />,
     'mnd-page-contents': PageContentsWithoutTitle,
   },
 }

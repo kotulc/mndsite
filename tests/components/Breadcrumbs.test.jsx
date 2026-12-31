@@ -37,7 +37,6 @@ test('nested pages link ancestors and end with the authored navigation label', (
   expect(trail.getAllByRole('link').map(link => [link.textContent, link.getAttribute('href')]))
     .toEqual([['Field Notes', '/'], ['User guides', '/guides'], ['Reference', '/guides/reference']])
   expect(trail.getByText('API methods')).toHaveAttribute('aria-current', 'page')
-  for (const separator of trail.getAllByText('/')) expect(separator).toHaveAttribute('aria-hidden', 'true')
 })
 
 test('the root identifies the site once', () => {

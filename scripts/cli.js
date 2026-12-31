@@ -11,6 +11,7 @@ const path               = require('path')
 const { spawn }          = require('child_process')
 const { load_config, write_site_config } = require('./config')
 const ingest             = require('./ingest')
+const { write_moved }    = require('./moved')
 const { watch }          = require('./watch')
 const { prepare, real, workspace } = require('./workspace')
 
@@ -84,13 +85,15 @@ async function cmd_build(flags) {
   console.log(`  output:    ${config.output}`)
   console.log(`  workspace: ${root}\n`)
 
-  await ingest.run({ ...config, root })
+  const { moved } = await ingest.run({ ...config, root })
   write_site_config(config, root)
 
   // Ingest keeps unchanged page mtimes for the dev server; a stale production cache would
   // then reuse old compiled pages and their sidebar. Development uses .next-dev instead.
   fs.rmSync(path.join(root, '.next'), { recursive: true, force: true })
-  return next(root, ['build'])
+  const status = await next(root, ['build'])
+  if (!status) write_moved(config.output, moved)
+  return status
 }
 
 

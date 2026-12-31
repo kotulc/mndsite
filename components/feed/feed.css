@@ -74,6 +74,7 @@ html:is([data-theme="neo"], [data-theme="modern"]) .mnd-feed {
 :is(.mnd-feed-entry:not([open]) > .mnd-feed-summary, a.mnd-feed-entry):hover {
   background: color-mix(in srgb, var(--feed-card-fill, var(--feed-soft)) 94%, currentColor);
 }
+.mnd-feed-news { cursor: default; }
 .mnd-feed-summary:focus-visible { outline: 2px solid var(--feed-focus); outline-offset: 2px; }
 .mnd-feed-entry[open] > .mnd-feed-summary { padding: .85rem 1.12rem; border-radius: .25rem .25rem 0 0; }
 .mnd-feed-type {
@@ -227,3 +228,11 @@ html:is([data-theme="neo"], [data-theme="modern"]) .mnd-feed {
   .mnd-feed-entry[open] > .mnd-feed-summary { padding-inline: .85rem; }
   .mnd-feed-context, .mnd-feed-body { padding-inline: .85rem; }
 }
+
+/* The newest post, before the list (`feed.lead`) */
+.feed-lead { margin-block: 1.25rem 2.25rem; }
+.feed-lead h2 { margin: 0 0 .35rem; font-size: 1.875rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.feed-lead h2 a:hover { color: var(--mnd-accent); }
+.feed-lead img { width: 100%; height: auto; max-height: 34rem; margin: 0 0 1rem; object-fit: cover; }
+.feed-lead p { margin: 0; line-height: 1.7; }
+.feed-lead .feed-lead-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .75rem; color: var(--mnd-dim); font-size: .8125rem; }
