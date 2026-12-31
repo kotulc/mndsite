@@ -15,7 +15,7 @@ related:
 status: stable
 ---
 
-# MndSite
+# Introduction
 
 import Deck from '@site/Deck'
 

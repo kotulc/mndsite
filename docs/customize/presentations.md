@@ -104,6 +104,19 @@ Each needs at least one. The picture opens the first given.
 `pages: /projects/` in place of the list shows that folder's pages, each with its `cover`. On a
 [landing page](/advanced/site-projects#landing) a stage has the whole width.
 
+## A grid [#grid]
+
+A `grid` block takes the same items as a [stage](#stage) and shows them all at once, each a picture and its name. A press leads to
+`open`, or without it to `learn` or `docs`. `pages: /projects/` lists a folder's pages by their covers.
+
+````md
+```grid
+- title: The shop
+  image: /_assets/shop.jpg
+  open: /projects/shop/
+```
+````
+
 ## Showing how a block was written [#source]
 
 `source` after a block's kind shows the block, and under it what was written. It works for `stage`, `stack`, `network` and `cards`:

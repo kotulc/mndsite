@@ -25,7 +25,7 @@ export function media_in(main) {
   const found = new Map()
   for (const [kind, where] of KINDS) for (const at of main.querySelectorAll(where)) {
     // A picture inside a deck or a drawing is part of it
-    if ([...found.keys()].some(had => had.contains(at)) || at.closest(`${OWN}, .site-stage, .site-cards, .site-network-card`)) continue
+    if ([...found.keys()].some(had => had.contains(at)) || at.closest(`${OWN}, .site-stage, .site-grid, .site-cards, .site-network-card`)) continue
     const heading = at.querySelector?.('.mm-stack-title, h2, h3, svg > title')?.textContent
     found.set(at, { kind, at, name: (at.dataset.title || at.getAttribute('alt') || at.getAttribute('title') || heading || USUAL[kind]).trim() })
   }

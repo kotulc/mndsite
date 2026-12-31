@@ -130,7 +130,7 @@ import Deck from '@site/Deck'
 
 ## Landing pages [#landing]
 
-A home page often wants the whole window. `layout: landing` gives a page its own components and
+[Landing pages](/customize/landing) has templates that need no code. For a design of your own, `layout: landing` gives a page its own components and
 nothing else, under the site's navbar and above its footer:
 
 ```mdx
@@ -147,6 +147,7 @@ import Home from '@site/Home'
 - Name it `docs/index.mdx` to make it the site's front page, and leave `landing_page` unset.
 - The components bring their own `<h1>`; style them with CSS modules and the `--mnd-*` tokens, so they follow every theme.
 - `import meta from '@mndsite/meta'` gives components the page index, `{ pages: [{ name, url, desc, published, facets }] }`, to list posts or pages at build time.
+- `import Scenes from '@mndsite/scenes'` draws [illustrations](/customize/landing#illustrations) that turn into each other: `<Scenes scenes={[{ show: 'loose' }, { show: 'page' }]} at={0} />`, in a box of yours with a height and `position: relative`. `look="lines"` draws them in [lines](/customize/landing#settings).
 - Link sections of the site from the navbar with [`display.navbar`](/configure/configuration#display).
 
 ### Written in Markdown [#landing-markdown]

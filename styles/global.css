@@ -300,6 +300,18 @@ html:has(.site-ribbon) .nextra-nav-container { --nextra-navbar-height: 4rem; }
 
 /* A `stage` block: one thing large, its neighbours at the sides */
 :root { --stage-item: min(74vw, 68rem, 88vh); }
+.site-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(9rem, 33.3% - .5rem), 1fr)); gap: .5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.site-grid li { margin: 0; }
+.site-grid a { display: block; height: 100%; border-radius: var(--mnd-radius); overflow: hidden; background: var(--mnd-raised); color: var(--mnd-ink); text-decoration: none; }
+.site-grid-picture { display: block; overflow: hidden; aspect-ratio: 16 / 10; background: var(--mnd-fill); }
+.site-grid img { width: 100%; height: 100%; margin: 0; border-radius: 0; object-fit: cover; object-position: top; transition: transform .25s; }
+.site-grid a:hover img { transform: scale(1.03); }
+.site-grid a:hover strong { color: var(--mnd-accent); }
+.site-grid a:focus-visible { outline: 2px solid var(--mnd-accent); outline-offset: 2px; }
+.site-grid :is(strong, small) { display: block; padding: .5rem .75rem; font-size: .9375rem; line-height: 1.35; font-weight: 600; }
+.site-grid small { padding-top: 0; color: var(--mnd-dim); font-size: .875rem; font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { .site-grid img { transition: none; } }
+
 .site-stage { width: 100%; padding-block: 2rem 1rem; }
 /* On a landing page a heading names the stage under it, in its middle like the rest of it */
 .site-landing > h2:has(+ .site-stage) { margin: 2.5rem 0 0; padding: 0; border: 0; text-align: center; font-size: 1.75rem; font-weight: 700; }
@@ -1202,16 +1214,9 @@ article main :is(p:has(> img + img) > img, .site-pictures img) { width: 100%; he
 .site-profile .site-profile-head { margin-bottom: .25rem; color: var(--mnd-ink); font-weight: 600; }
 .site-profile .site-profile-head a:hover { color: var(--mnd-accent); }
 .site-profile-rows { display: grid; }
+/* In the menu of a phone it lines up with the search */
+.nextra-menu-mobile .site-profile { padding-inline: .5rem; }
 .site-profile p:not(.site-profile-head) + .site-profile-rows { margin-top: .5rem; }
 .site-profile-rows > a { display: flex; align-items: center; gap: .5rem; min-width: 0; padding-block: .3rem; overflow-wrap: anywhere; }
 .site-profile-rows > a:hover { color: var(--mnd-accent); }
 .site-profile svg { flex: none; width: 1rem; height: 1rem; }
-.site-profile-inline { display: none; }
-@media (max-width: 767px) {
-  .site-profile-inline { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; margin-top: 1.25rem; padding-block: 1rem; border-block: 1px solid var(--mnd-line); font-size: .875rem; }
-  .site-profile-inline > img { width: 4rem; }
-  .site-profile-inline > div:not(img + div) { grid-column: 1 / -1; }
-  .site-profile-inline .site-profile-head + .site-profile-rows { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
-  /* Under the title already: the menu keeps the search */
-  .nextra-menu-mobile > li:has(> .site-profile) { display: none; }
-}

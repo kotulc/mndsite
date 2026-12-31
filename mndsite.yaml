@@ -15,9 +15,9 @@ output: ./dist
 # The same four folders as every project's docs, from first steps to details.
 nav_order:
   "": [get-started, configure, customize, advanced]
-  get-started: [first-site, existing-site, features]
+  get-started: [introduction, first-site, existing-site, features]
   configure: [organize, configuration, frontmatter, publishing, deployment]
-  customize: [styling, blocks, components, presentations]
+  customize: [styling, landing, blocks, components, presentations]
   advanced: [site-projects, content-pipeline, specifications]
   advanced/specifications: [format]
 cards: { from: ./cards, explorer: "https://kotulc.github.io/mndflow/" }  # Explored in MndFlow
@@ -47,11 +47,12 @@ display:
   header: [date, reading_time, facets]
   toc: [description, sections, media, activity, related]
   ribbon:
-    - { title: Docs, url: /, pages: all }
+    - { title: Intro, url: / }
+    - { title: Docs, url: /get-started/introduction/, pages: all }
     - { title: Updates, url: /updates/ }
   navbar:
     - github
-    - { title: Docs, url: /, icon: docs }
+    - { title: Docs, url: /get-started/introduction/, icon: docs }
     - feed
     - theme
 

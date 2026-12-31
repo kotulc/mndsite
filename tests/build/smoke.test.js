@@ -69,7 +69,7 @@ test('published documentation links to the exported Feed page and current reposi
 test('article search and labels link to the published page results', () => {
   const meta = JSON.parse(fs.readFileSync(path.join(OUT, 'site-meta.json'), 'utf8'))
   const parse = file => new DOMParser().parseFromString(fs.readFileSync(path.join(OUT, file), 'utf8'), 'text/html')
-  const article = parse('index.html')
+  const article = parse('get-started/introduction/index.html')
   const base = JSON.parse(article.getElementById('__NEXT_DATA__').textContent).assetPrefix || ''
   const link = meta.browse === '/' ? base + '/' : base + meta.browse + '/'
   expect(article.querySelector('nav input[aria-label="Search all sites"]').form.getAttribute('action')).toBe(link)
@@ -87,7 +87,7 @@ test('article search and labels link to the published page results', () => {
 })
 
 test('exported Contents links resolve to the rendered headings', () => {
-  const html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8')
+  const html = fs.readFileSync(path.join(OUT, 'get-started/introduction/index.html'), 'utf8')
   const page = new DOMParser().parseFromString(html, 'text/html')
   const toc = page.querySelector('.nextra-toc')
   expect(toc).not.toBeNull()

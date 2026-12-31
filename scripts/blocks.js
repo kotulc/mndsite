@@ -1,21 +1,24 @@
 /**
  * The blocks any page may hold, as fenced YAML: a `stage` (projects or pages to scan between, one
- * large at a time) and a `stack` (a deck or a folder of pages, closed as a pile of cards, opening
+ * large at a time), a `grid` (the same as a wall of pictures) and a `stack` (a deck or a folder of pages, closed as a pile of cards, opening
  * over the whole window), and a `network` list (the projects, news or charts of the index the site
  * belongs to), an `app` (the way into one), the site's system `cards` (one, a list, or a drawing of several), a `video`, two
- * pictures to `compare`, and a `form` to write with. Each becomes its component here, so a page stays plain Markdown.
+ * pictures to `compare`, a `visual` (an illustration that moves), and a `form` to write with. Each becomes its component here, so a page stays plain Markdown.
  */
 const yaml = require('js-yaml')
 const { SHOWS } = require('./system')
+const { VISUALS, check_visual } = require('./visuals')
 
 const BLOCKS = {
   stage: { component: 'Stage', needs: ['open', 'learn', 'docs'], several: true, also: ['title', 'text', 'image'] },
+  grid: { component: 'Grid', needs: ['open', 'learn', 'docs'], several: true, also: ['title', 'text', 'image'] },
   stack: { component: 'Stack', needs: ['deck', 'pages'], also: ['title', 'text', 'cover', 'start'] },
   network: { component: 'Network', needs: ['show'], also: ['title', 'limit', 'kind', 'play'], one_of: { show: ['projects', 'activity', 'charts'] } },
   app: { component: 'Launch', needs: ['open'], also: ['title', 'image'] },
   cards: { component: 'Cards', needs: ['show', 'card'], also: ['cards', 'by', 'rows', 'columns', 'inside', 'of', 'title', 'text', 'tags'], one_of: { show: SHOWS } },
   video: { component: 'Video', needs: ['url'], also: ['title', 'image'] },
   compare: { component: 'Compare', needs: ['before'], also: ['after', 'names', 'title', 'text'] },
+  visual: { component: 'landing/Visual', needs: ['show'], also: [...new Set(Object.values(VISUALS).flatMap(({ needs, takes }) => [...needs, ...takes])), 'open', 'alt'] },
   form: { component: 'Form', needs: ['to', 'action'], also: ['fields', 'button'] },
 }
 // The kind, then `source` where the page also shows what was written
@@ -26,6 +29,7 @@ const FIELDS = ['text', 'email', 'tel', 'url', 'number', 'date', 'long']
 
 /** What a block's own words must be, beyond which there are. */
 const CHECKS = {
+  visual: (item, fail) => check_visual(item, fail),
   video: (item, fail) => { if (!/^(https?:\/\/|\/(?!\/))\S+$/.test(item.url)) fail(`has 'url: ${item.url}', which is no web address or file of the site`) },
   compare: (item, fail) => {
     if (!item.after) fail("needs 'after', the newer picture")
@@ -44,12 +48,12 @@ const CHECKS = {
 
 
 function read_block(kind, text, source, check) {
-  /** A block's items, checked: one mapping, or a list of them. A stage may name a folder's pages instead.
+  /** A block's items, checked: one mapping, or a list of them. A stage or grid may name a folder's pages instead.
    *  `check` is given each item, to refuse or complete it by what only the site can tell. */
   const fail = why => { throw new Error(`${source}: a ${kind} block ${why}`) }
   let value
   try { value = yaml.load(text) } catch (error) { fail(`does not read: ${error.message}`) }
-  if (kind === 'stage' && value?.pages) return { pages: String(value.pages) }
+  if (['stage', 'grid'].includes(kind) && value?.pages) return { pages: String(value.pages) }
   const items = [value].flat()
   const { needs, several, also, one_of = {} } = BLOCKS[kind]
   for (const item of items) {
@@ -67,6 +71,8 @@ function read_block(kind, text, source, check) {
   return { items }
 }
 
+
+const local = component => `Site${component.split('/').at(-1)}`
 
 function block_markup(body, source, address, check) {
   /** A page's body with its blocks as components, imported from `address(name)`. */
@@ -87,13 +93,13 @@ function block_markup(body, source, address, check) {
       const { component } = BLOCKS[fence.kind]
       used.add(component)
       const props = JSON.parse(JSON.stringify(read_block(fence.kind, fence.lines.join('\n'), source, check)))
-      out.push('', `<Site${component} ${Object.entries(props).map(([k, v]) => `${k}={${JSON.stringify(v)}}`).join(' ')} />`, '')
+      out.push('', `<${local(component)} ${Object.entries(props).map(([k, v]) => `${k}={${JSON.stringify(v)}}`).join(' ')} />`, '')
       if (fence.source) out.push('~~~~~md', '```' + fence.kind, ...fence.lines, '```', '~~~~~', '')
     }
     if (closes) fence = null
   }
   if (!used.size) return body
-  return [...[...used].map(name => `import Site${name} from ${JSON.stringify(address(name))}`), '', ...out].join('\n')
+  return [...[...used].map(name => `import ${local(name)} from ${JSON.stringify(address(name))}`), '', ...out].join('\n')
 }
 
 

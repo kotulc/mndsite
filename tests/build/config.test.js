@@ -113,7 +113,7 @@ test('paints the site icon in the text colour or the accent, and rejects anythin
   expect(() => load_config(write_yaml('title: t\nicon_mono: red'))).toThrow(/icon_mono/)
 })
 
-test('test_brand_is_words_in_place_of_the_icon_and_title', () => {
+test('test_brand_is_words_in_place_of_the_title', () => {
   expect(load_config(write_yaml('title: t')).brand).toBeFalsy()
   expect(load_config(write_yaml('title: t\nbrand: example.org')).brand).toBe('example.org')
 })

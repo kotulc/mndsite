@@ -23,13 +23,13 @@ export function find_page(url) {
 const SectionContext = createContext(null)
 
 
-export function SectionProvider({ headings, filePath, landing = false, lone = false, children }) {
+export function SectionProvider({ headings, filePath, landing = false, children }) {
   const { route } = useRouter()
   const page = PAGE_INDEX[strip_trailing_slash(route)] || PAGE_INDEX[route] || null
   const sections = useMemo(() => headings
     .filter(heading => heading.depth === 2 || heading.depth === 3)
     .map(({ id, value, depth }) => ({ id, name: value, level: depth })), [headings])
-  const value = useMemo(() => ({ page, sections, filePath, landing, lone }), [page, sections, filePath, landing, lone])
+  const value = useMemo(() => ({ page, sections, filePath, landing }), [page, sections, filePath, landing])
   return <SectionContext.Provider value={value}>{children}</SectionContext.Provider>
 }
 

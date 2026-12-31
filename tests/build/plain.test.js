@@ -100,13 +100,13 @@ test('test_the_feed_can_be_the_front_page_with_a_banner_and_old_addresses_lead_o
   put('docs/posts/one.md', '---\ntitle: One\ndate: 2026-01-01\n---\n\nOne.\n')
   put('look/b.css', '.b { color: red }')
   put('look/a.css', '.a { color: red }')
-  const { moved } = await build('feed: { path: /, include: [posts/] }\nmoved: { /studies/a/: "https://a.test/studies/a/", /old/: /posts/one/ }\nstyles: ./look\nprofile: { name: Me, email: me@shop.test, pages: /posts/, links: [{ title: Pictures, url: "https://www.instagram.com/shop/" }] }')
+  const { moved } = await build('feed: { path: /, include: [posts/] }\nmoved: { /studies/a/: "https://a.test/studies/a/", /old/: /posts/one/ }\nstyles: ./look\nprofile: { name: Me, email: me@shop.test, pages: /posts/, links: [{ title: Pictures, url: "https://www.instagram.com/shop/" }], groups: [{ title: Shops, links: [{ title: Two, url: "https://two.test/", icon: "https://two.test/a.svg" }] }] }')
   const home = got('pages/index.mdx')
   expect(home).toMatch(/Hello\.[\s\S]*<PublishedFeed \/>/)
   expect(JSON.parse(got('public/site-meta.json')).pages.find(p => p.url === '/').banner).toEqual({ image: '/_assets/pages/images/wheel.png', alt: '', lines: ['Strong.', 'Light.'], note: '[Pick two]' })
   expect(moved).toEqual([['studies/a', 'https://a.test/studies/a/'], ['old', '/posts/one']])
   expect(got('site-styles/_all.css')).toBe("@import './a.css';\n@import './b.css';\n")
-  expect(load_config(path.join(dir, 'mndsite.yaml')).profile).toMatchObject({ name: 'Me', pages: ['posts'], links: [{ title: 'Pictures', url: 'https://www.instagram.com/shop/', icon: 'instagram' }] })
+  expect(load_config(path.join(dir, 'mndsite.yaml')).profile).toMatchObject({ name: 'Me', pages: ['posts'], links: [{ title: 'Pictures', url: 'https://www.instagram.com/shop/', icon: 'instagram' }], groups: [{ title: 'Shops', links: [{ title: 'Two', url: 'https://two.test/', icon: 'https://two.test/a.svg' }] }] })
 })
 
 test('test_settings_that_cannot_be_say_so', async () => {
@@ -115,6 +115,8 @@ test('test_settings_that_cannot_be_say_so', async () => {
   expect(() => build('moved: { /a/: nowhere }')).toThrow(/'moved' leads from/)
   expect(() => build('profile: { email: nobody }')).toThrow(/email address/)
   expect(() => build('profile: { photo: /a.jpg }')).toThrow(/not 'photo'/)
+  expect(() => build('profile: { groups: [{ title: Empty }] }')).toThrow(/groups\[0\]' needs a title and its links/)
+  expect(() => build('profile: { links: [{ title: A, url: /a/, icon: star }] }')).toThrow(/links\[0\]' needs/)
   await expect(build('profile: { pages: [gone] }')).rejects.toThrow(/lists 'gone'/)
 })
 

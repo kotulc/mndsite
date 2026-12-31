@@ -10,6 +10,8 @@ test('test_a_stage_and_a_stack_become_their_components', () => {
   expect(one).toContain('<SiteStage items={[{"title":"One","open":"/one/app/","docs":"/one/"}]} />')
   expect(one).toContain('After')
   expect(block_markup(page('stage', 'pages: /projects/'), 'a.md', at)).toContain('<SiteStage pages={"/projects/"} />')
+  expect(block_markup(page('grid', 'pages: /projects/'), 'a.md', at)).toContain('<SiteGrid pages={"/projects/"} />')
+  expect(block_markup(page('grid', '- { title: One, learn: /one/ }'), 'a.md', at)).toContain('<SiteGrid items=')
   expect(block_markup(page('stack', 'deck: /_assets/a.md'), 'a.md', at)).toContain('<SiteStack items={[{"deck":"/_assets/a.md"}]} />')
 })
 

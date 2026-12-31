@@ -8,7 +8,7 @@ tags:
   - overview
 related:
   - title: Introduction
-    url: /
+    url: /get-started/introduction
   - title: Configuration
     url: /configure/configuration
 status: stable
@@ -18,7 +18,7 @@ status: stable
 
 MndSite renders a Markdown or MDX folder into a static site. You control the folders
 and frontmatter; MndSite provides navigation, page chrome, discovery, and publishing.
-[Core rules](/#rules)
+[Core rules](/get-started/introduction#rules)
 
 | Feature | What it does | Guide |
 |---|---|---|

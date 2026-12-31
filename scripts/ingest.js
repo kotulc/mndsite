@@ -39,6 +39,7 @@ const { copy_picture } = require('./picture')
 const { PAGE, keeper, mdx_ready, outside_code, plain_markdown } = require('./plain')
 const { DATA, PAGES, READER, prepare_shown, read_site_system } = require('./system')
 const { front, outline, system_of_pages } = require('./cards')
+const { each_picture } = require('./visuals')
 const { PARTS, landing_markup, with_parts, without_settings } = require('./landing')
 const { readingDepth, readingMarkup } = require('./reading-cards')
 const { feed_entries, write_rss, SUBSCRIPTION_FILES } = require('./rss')
@@ -444,19 +445,21 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
   // Other tools write a page's title in its frontmatter alone. A front page may go without
   const text = markdown && !bare && !listing && url !== '/' && key && meta.field_value(fm, key) && !has_title(written) ? `\n# ${escaped(title)}\n${written}` : written
   const depth = listing || bare ? 0 : readingDepth(fm, config)
+  const kept = said => {
+    const at = _keep(said, src_entry)
+    if (at === null) _warnings.push(`${source}: no picture at ${said}`)
+    return at || said
+  }
   const component = name => path.relative(dest_dir, path.join(TARGET.custom, '..', name)).split(path.sep).join('/')
   const body = app ? app_markup(text, fm, title, source, component('AppFrame'))
-    : is_landing(fm) && fm.sections ? landing_markup(text, fm, source) : text
+    : is_landing(fm) && (fm.sections || fm.landing) ? landing_markup(text, fm, source, { component, picture: kept }) : text
   const [cards, launch] = [prepare_shown(_cards, _mndmap, _drawn), launched(config)]
   const media = []
   const drawn = block_markup(body, source, component, (kind, item, fail) => {
-    for (const key of ['image', 'cover', 'before', 'after']) {
-      const at = typeof item[key] === 'string' && _keep(item[key], src_entry)
-      if (at === null) _warnings.push(`${source}: no picture at ${item[key]}`)
-      if (at) item[key] = at
-    }
+    if (kind === 'visual') return each_picture(item, kept)
+    for (const key of ['image', 'cover', 'before', 'after']) if (typeof item[key] === 'string') item[key] = kept(item[key])
     if (kind === 'compare') media.push(...['before', 'after'].map((key, i) => ({ title: [item.title ?? title, item.names?.[i] ?? key].join(': '), text: item.text, url: item[key] })))
-    if (kind === 'stage' && item.image) media.push({ title: item.title, text: item.text, url: String(item.image) })
+    if (['stage', 'grid'].includes(kind) && item.image) media.push({ title: item.title, text: item.text, url: String(item.image) })
     if (kind !== 'app') {
       cards(kind, item, fail)
       if (item.drawn) media.push({ title: item.title ?? _cards.system.title, text: item.text, block: item })

@@ -348,25 +348,33 @@ function resolve_moved(raw) {
 const PROFILE_ICONS = ['mail', 'phone', 'github', 'linkedin', 'instagram', 'facebook', 'youtube', 'link']
 
 function resolve_profile(raw) {
-  /** `profile`: `{ picture, name, text, email, links, pages }`, all optional. `pages` are folders and pages of the site. Each link is a
-   *  `{ title, url, icon }`, its icon told from the address where none is given. */
+  /** `profile`: `{ picture, name, text, email, links, groups, pages }`, all optional. `pages` are folders and pages of the site, and
+   *  `groups` lists of links under a title. Each link is a `{ title, url, icon }`, its icon one of ours, told from the address where
+   *  none is given, or a picture's own address. */
   if (raw == null || raw === false) return null
-  const keys = ['picture', 'name', 'text', 'email', 'links', 'pages']
+  const keys = ['picture', 'name', 'text', 'email', 'links', 'groups', 'pages']
   const odd = typeof raw !== 'object' || Array.isArray(raw) ? raw : Object.keys(raw).find(key => !keys.includes(key))
   if (odd !== undefined) throw new Error(`mndsite.yaml: 'profile' takes ${keys.join(', ')}, not '${odd}'`)
   const email = optional(raw.email)
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("mndsite.yaml: 'profile.email' must be an email address")
-  const links = (raw.links ?? []).map((link, i) => {
+  const links_of = (list, key) => (list ?? []).map((link, i) => {
     const title = optional(link?.title)
     const url = /^(mailto|tel):\S+$/.test(link?.url) ? link.url : resolve_link_url(link?.url)
     const icon = link?.icon ?? PROFILE_ICONS.find(name => url.includes(`${name}.com`)) ?? (url.startsWith('tel:') ? 'phone' : 'link')
-    if (!title || !url || !PROFILE_ICONS.includes(icon)) throw new Error(`mndsite.yaml: 'profile.links[${i}]' needs a title and a url, and an icon of ${PROFILE_ICONS.join(', ')}`)
+    if (!title || !url || !(PROFILE_ICONS.includes(icon) || resolve_link_url(icon))) throw new Error(`mndsite.yaml: '${key}[${i}]' needs a title and a url, and an icon of ${PROFILE_ICONS.join(', ')}, or a picture's address`)
     return { title, url, icon }
+  })
+  const links = links_of(raw.links, 'profile.links')
+  const groups = (raw.groups ?? []).map((group, i) => {
+    const title = optional(group?.title)
+    const url = group?.url == null ? '' : resolve_link_url(group.url)
+    if (!title || !group.links?.length || (group.url != null && !url)) throw new Error(`mndsite.yaml: 'profile.groups[${i}]' needs a title and its links, and may have a url`)
+    return { title, ...(url && { url }), links: links_of(group.links, `profile.groups[${i}].links`) }
   })
   const picture = optional(raw.picture)
   if (picture && !/^(\/(?!\/)|https?:\/\/)/.test(picture)) throw new Error("mndsite.yaml: 'profile.picture' must be a path of the site, such as /assets/me.jpg, or a web address")
   const pages = [raw.pages ?? []].flat().map(place => String(place).replace(/^\/+|\/+$/g, ''))
-  return { picture, name: optional(raw.name), text: optional(raw.text), email, links, pages }
+  return { picture, name: optional(raw.name), text: optional(raw.text), email, links, groups, pages }
 }
 
 
