@@ -1,7 +1,8 @@
-/** Who the site belongs to (`profile` in mndsite.yaml): a picture, a name, a few words, where else to find them, and pages of the
- *  site. It stands in the tree's place beside a page that is alone in its collection (`profile_tree`), and on a phone under the title. */
+/** Who the site belongs to (`profile` in mndsite.yaml): a picture, a name, a few words, where else to find them, groups of links,
+ *  and pages of the site. It stands in the tree's place beside a page that is alone in its collection (`profile_tree`), and so in the menu on a phone. */
 import Link from 'next/link'
 import { find_page } from './SectionContext'
+import { SiteMark } from './SiteIcon'
 import siteConfig from '../site.config'
 import siteMeta from '../public/site-meta.json'
 
@@ -18,6 +19,8 @@ const MARKS = {
 }
 
 function Mark({ name }) {
+  // A site's own icon, by its address, in the colour of the words
+  if (/^(\/|https?:)/.test(name)) return <SiteMark icon={name.startsWith('/') ? (process.env.NEXT_PUBLIC_BASE_PATH || '') + name : name} />
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d={MARKS[name] ?? MARKS.link} /></svg>
 }
 
@@ -39,21 +42,30 @@ function Pages({ place }) {
 }
 
 
+function Rows({ links }) {
+  return links.map(({ title, url, icon }) => <Link key={url} href={url}><Mark name={icon} /><span>{title}</span></Link>)
+}
+
+
 // Its rows are no lists: inside the tree a list would be drawn as one of its folders
-export default function Profile({ inline }) {
-  const { picture, name, text, email, links, pages } = siteConfig.profile
+export default function Profile() {
+  const { picture, name, text, email, links, groups, pages } = siteConfig.profile
   const src = picture?.startsWith('/') ? (process.env.NEXT_PUBLIC_BASE_PATH || '') + picture : picture
   return (
-    <section className={inline ? 'site-profile site-profile-inline' : 'site-profile'} aria-label="Profile">
+    <section className="site-profile" aria-label="Profile">
       {src && <img src={src} alt="" />}
       <div>
         {name && <p className="site-profile-name">{name}</p>}
         {text && <p>{text}</p>}
         {(email || links.length > 0) && <div className="site-profile-rows">
           {email && <a href={`mailto:${email}`}><Mark name="mail" /><span>{email}</span></a>}
-          {links.map(({ title, url, icon }) => <a key={url} href={url}><Mark name={icon} /><span>{title}</span></a>)}
+          <Rows links={links} />
         </div>}
       </div>
+      {groups.map(({ title, url, links }) => <div key={title}>
+        <p className="site-profile-head">{url ? <Link href={url}>{title}</Link> : title}</p>
+        <div className="site-profile-rows"><Rows links={links} /></div>
+      </div>)}
       {pages.map(place => <div key={place}><Pages place={place} /></div>)}
     </section>
   )

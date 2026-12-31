@@ -63,7 +63,7 @@ export default function DocsLayout(props) {
   // Nextra gives a `raw` page no <main> of its own (`layout: landing`, scripts/ingest.js)
   const landing = props.pageOpts.frontMatter?.layout === 'raw'
   return (
-    <SectionProvider headings={props.pageOpts.headings} filePath={props.pageOpts.filePath} landing={landing} lone={Boolean(page)}>
+    <SectionProvider headings={props.pageOpts.headings} filePath={props.pageOpts.filePath} landing={landing}>
       <DocsTheme {...props} pageOpts={pageOpts}>
         {landing ? <main className="site-landing">{props.children}</main> : props.children}
       </DocsTheme>

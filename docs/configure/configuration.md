@@ -22,7 +22,7 @@ reading_cards: [navigation-order, pages-and-search, frontmatter-mappings, displa
 
 `mndsite.yaml` holds site-wide settings: paths, navigation order, how frontmatter is
 read and shown, the feed selection, and the theme. Facts about a single page belong
-in that page's [frontmatter](/configure/frontmatter). [Core rules](/#rules)
+in that page's [frontmatter](/configure/frontmatter). [Core rules](/get-started/introduction#rules)
 
 Only `title` is required. `npx github:kotulc/mndsite init` writes a starting config.
 Relative paths resolve from the YAML file's folder. Unknown or retired keys are
@@ -59,7 +59,7 @@ theme:
 | Key | Default | Description |
 |---|---|---|
 | `title` | *(required)* | Site name in the navbar and browser titles |
-| `brand` | none | Words at the start of the navbar in place of the icon and the title, such as `example.org`. The title and the icon stay everywhere else |
+| `brand` | none | Words at the start of the navbar in place of the title, such as `example.org`, after the icon if there is one. The title stays everywhere else |
 | `description` | `none` | Site description and fallback page description |
 | `icon` | `none` | Site-relative image for the navbar mark and favicon, such as `/assets/mnd.svg` |
 | `icon_mono` | `false` | Recolor the icon to the theme's text color, or with `accent` to its accent; transparent areas stay cutouts |
@@ -67,7 +67,7 @@ theme:
 | `footer` | none | Footer text |
 | `credit` | `true` | A "Powered by MndSite" link to [mndspace.io](https://mndspace.io/) at the bottom of the footer; `false` removes it, and `{ title, url }` puts a link of yours in its place |
 | `support` | off | Support banner above the footer. [Support banner](#support-banner) |
-| `profile` | none | Whose site it is: `{ picture, name, text, email, links, pages }`. [Profile](/configure/organize#profile) |
+| `profile` | none | Whose site it is: `{ picture, name, text, email, links, groups, pages }`. [Profile](/configure/organize#profile) |
 | `related_links` | `[]` | Site-wide links at the end of the sidebar's **Related**. [Related links](#related-links) |
 
 ### Paths [#paths]

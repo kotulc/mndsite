@@ -95,6 +95,10 @@ profile:
   email: ada@example.org
   links:
     - { title: github.com/ada, url: "https://github.com/ada" }
+  groups:
+    - title: Studies
+      links:
+        - { title: Wind on wires, url: "https://ada.example.org/wind/", icon: "https://ada.example.org/wind/assets/icon.svg" }
   pages: [projects]
 ```
 
@@ -102,10 +106,11 @@ profile:
 |---|---|
 | `picture` | A path of the site, or a web address |
 | `name`, `text` | A name, and a few words under it |
-| `email`, `links` | Where else to find you. A link is `{ title, url, icon }`; the icon is `mail`, `phone`, `github`, `linkedin`, `instagram`, `facebook`, `youtube` or `link`, told from the address when left out. `tel:` addresses work too |
+| `email`, `links` | Where else to find you. A link is `{ title, url, icon }`; the icon is `mail`, `phone`, `github`, `linkedin`, `instagram`, `facebook`, `youtube` or `link`, told from the address when left out, or the address of a picture, shown as one shape in the color of the words. `tel:` addresses work too |
+| `groups` | Links under a title of their own, `{ title, url, links }`. The `url` is optional: it makes the title a link |
 | `pages` | Folders and pages of the site. A folder lists the pages right in it, in their order, so a new one appears by itself |
 
-All of it is optional. On a phone it stands under the page's title. Without a `profile` the column stays empty, so the text does
+All of it is optional. On a phone it is in the menu, as the list of pages is elsewhere. Without a `profile` the column stays empty, so the text does
 not move from page to page.
 
 ## What does not follow the folders [#apart]

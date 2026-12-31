@@ -135,7 +135,7 @@ describe('pages output ordering', () => {
 
   test('the browse route stays out of the site tree, and the home page is in it', () => {
     const meta = JSON.parse(fs.readFileSync(path.join(pages_dir(), '_meta.json'), 'utf8'))
-    expect(meta.index).toBe('Introduction')
+    expect(meta.index).toBe('Intro')
     // The list of pages has the sidebar, for the way to the cards
     expect(meta.browse).toEqual({ display: 'hidden', theme: { toc: true, pagination: false } })
     expect(fs.readFileSync(path.join(pages_dir(), 'configure', 'index.mdx'), 'utf8')).toContain('<AutoRedirect')

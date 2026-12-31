@@ -68,7 +68,7 @@ The repository's `mndsite.yaml` builds `docs/` into `dist/`, and `npm run previe
    [Publish a site project](/configure/deployment#publish-a-site-project)
 
 Add `status: draft` to a page to keep it out of the build until it is ready.
-[Frontmatter](/configure/frontmatter) · [Configuration](/configure/configuration) · [Core rules](/#rules)
+[Frontmatter](/configure/frontmatter) · [Configuration](/configure/configuration) · [Core rules](/get-started/introduction#rules)
 
 ## Local development [#local-development]
 

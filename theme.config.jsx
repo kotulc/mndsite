@@ -4,7 +4,6 @@ import Breadcrumbs from './components/Breadcrumbs'
 import PageHeader from './components/PageHeader'
 import TagList from './components/TagList'
 import PageContents from './components/PageContents'
-import Profile from './components/Profile'
 import { SiteFooterLayout } from './components/SiteFooter'
 import SiteIcon from './components/SiteIcon'
 import GitHubLink from './components/GitHubLink'
@@ -96,7 +95,7 @@ const THEME_CSS = [
 
 
 function PageTitle({ children, 'data-page-file': sourceFile }) {
-  const { filePath, landing, lone } = useSection()
+  const { filePath, landing } = useSection()
   const heading = <PageHeading>{children}</PageHeading>
   if (landing) return heading
   const render_header = toggle => (
@@ -106,7 +105,6 @@ function PageTitle({ children, 'data-page-file': sourceFile }) {
         {toggle ? <div className="page-title-heading">{heading}{toggle}</div> : heading}
       </div>
       <PageMeta />
-      {lone && siteConfig.profile && <Profile inline />}
     </>
   )
 
@@ -138,8 +136,8 @@ export default {
   logoLink: siteConfig.landing_page || true,
   logo: (
     <span className="site-logo">
-      {/* `brand`: words of their own, in place of the icon and the title */}
-      {!siteConfig.brand && <SiteIcon size={28} />}
+      {/* `brand`: words of their own, in place of the title */}
+      <SiteIcon size={28} />
       <span>{siteConfig.brand || siteConfig.title}</span>
     </span>
   ),

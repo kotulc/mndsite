@@ -8,14 +8,16 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- **Landing pages** in Markdown need no component of their own: `landing: { template: thread }` with `layout: landing` draws them by one of eight templates, each `##` a section that shows one of thirteen illustrations (`show`). Its last sections can be `wide`: they stand still under the rest and hold tables and components. `switch: true` puts a bar on the page to try the templates, colors, looks, backdrops and type, with their YAML to copy. The illustrations are a `visual` block in any other page, and `@mndsite/scenes` in a site's own components. `sections` still names a component of the site's own. [Landing pages](docs/customize/landing.md)
 - **Changed:** each link of the ribbon is a collection of pages, apart from every other. A link to one page is a collection of that page, where the whole site stood beside it before, and a page in no collection has its own folder. The build stops where two overlap, or where one names what is not there, and lists the pages in none. `/` in `pages` is the front page. [Organize pages](docs/configure/organize.md)
 - Ordinary Markdown builds as it is: pictures and files beside a page are published with it (`images/a.jpg`), links between `.md` files lead to their pages, and HTML that MDX refuses is written as it wants it. A missing picture is a warning. Dot folders and `node_modules` are not read.
 - A site can be built in a folder that held another app: its `postcss` settings and module type are left alone.
 - A page whose title is in its frontmatter alone opens with that title, its breadcrumbs, date and labels.
 - `nav_order` holds for folders named by a number too, such as years.
+- A `grid` block shows projects or pages as a wall of pictures, all at once. It takes what a `stage` takes.
 - A Jupyter notebook (`.ipynb`) in the content is a page.
 - New blocks: `video` (a player only once it is pressed; a YouTube or Vimeo address alone on a line is one too), `compare` (two pictures, before and after) and `form` (an email, or a form service). A picture's title is its caption, and pictures in one paragraph stand in a row.
-- New settings: `brand` (words at the start of the navbar in place of the icon and the title), `nav_closed` (folders that start closed in the sidebar), `styles` (a folder of the site's own CSS), `profile` (whose site it is, beside a page alone in its collection, which has no list of pages), and `moved` (old addresses that are now on another site). `banner` in a page's frontmatter is a picture across the window.
+- New settings: `brand` (words at the start of the navbar in place of the title), `nav_closed` (folders that start closed in the sidebar), `styles` (a folder of the site's own CSS), `profile` (whose site it is, with groups of links and their sites' icons, beside a page alone in its collection, which has no list of pages), and `moved` (old addresses that are now on another site). `banner` in a page's frontmatter is a picture across the window.
 - `feed.path: /` puts the feed on the front page, and `feed.lead: true` shows the newest post there with its picture.
 - `mirrors` takes a host's front page as itself alone, not as every site on the host.
 - Search of all sites works over a network that is only files: its one answer is searched in the browser.

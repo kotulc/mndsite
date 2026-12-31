@@ -21,7 +21,7 @@ status: stable
 
 Frontmatter holds facts about one page. MndSite reads the keys below. Any other key
 is kept on the page for custom MDX components and otherwise ignored.
-[Core rules](/#rules)
+[Core rules](/get-started/introduction#rules)
 
 ```yaml
 ---
