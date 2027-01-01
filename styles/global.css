@@ -356,6 +356,7 @@ article .site-stage-told h2 { font-size: 1.375rem; }
 
 /* A `network` block: the projects, news or charts of the index the site belongs to */
 .site-network-block > h2 { margin: 2.5rem 0 0; font-size: 1.5rem; font-weight: 600; }
+.site-network-more { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .site-network-more a { color: var(--mnd-accent); text-decoration: underline; }
 .site-network { list-style: none; margin: 1.5rem 0; padding: 0; }
 .site-network li { margin: 0; overflow-wrap: anywhere; }

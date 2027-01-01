@@ -246,7 +246,7 @@ function extract_content(mdx) {
     if (/^```/.test(line)) { in_fence = !in_fence; return true }
     if (in_fence) return true
     if (/^import\s/.test(line)) return false
-    if (/^<[A-Z][^\n>]*\/>\s*$/.test(line)) return false
+    if (/^\s*<\/?[A-Z][^\n>]*>\s*$/.test(line)) return false
     return true
   })
   return lines.join('\n').trimStart().replace(/^#\s+.+\r?\n?/, '').trim()

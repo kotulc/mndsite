@@ -74,19 +74,20 @@ function Lists({ show, limit, kind, play }) {
     const most = Number(limit) || USUAL[show]
     fetch(new URL(`${index()}api/${FROM[show]}?limit=${most}`, location.origin), { credentials: 'same-origin', signal: stop.signal })
       .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
-      .then(answer => setState({ rows: rows_of(show, answer, { kind, limit: most }), explorer: show === 'projects' && web(answer.explorer) && answer.explorer }))
+      .then(answer => setState({ rows: rows_of(show, answer, { kind, limit: most }), ...(show === 'projects' && { explorer: web(answer.explorer) && answer.explorer, contents: web(answer.contents) && answer.contents }) }))
       .catch(() => { if (!stop.signal.aborted) setState({ failed: true }) })
     return () => stop.abort()
   }, [show, limit, kind])
 
-  const { rows, failed, explorer } = state
+  const { rows, failed, explorer, contents } = state
   if (failed) return <p className="site-network-dim" role="status">The network could not be reached. Try again in a while.</p>
   if (!rows) return <p className="site-network-dim" aria-busy="true">Asking the network…</p>
   if (!rows.length) return <p className="site-network-dim">{NONE[show]}</p>
   const Row = ROW[show]
   return <>
     <ul className={`site-network site-network-${show}`}>{rows.map((r, i) => <Row key={`${r.url} ${i}`} {...r} play={play} />)}</ul>
-    {explorer && <p className="site-network-more"><a href={explorer}>Explore the network as a diagram</a></p>}
+    {(explorer || contents) && <p className="site-network-more">
+      {explorer && <a href={explorer}>Explore the network as a diagram</a>}{contents && <a href={contents}>Explore all its pages and media</a>}</p>}
   </>
 }
 
