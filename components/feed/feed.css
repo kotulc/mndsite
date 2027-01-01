@@ -236,3 +236,8 @@ html:is([data-theme="neo"], [data-theme="modern"]) .mnd-feed {
 .feed-lead img { width: 100%; height: auto; max-height: 34rem; margin: 0 0 1rem; object-fit: cover; }
 .feed-lead p { margin: 0; line-height: 1.7; }
 .feed-lead .feed-lead-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .75rem; color: var(--mnd-dim); font-size: .8125rem; }
+
+/* The weeks of a repository, beside the Feed (`CommitActivity`) */
+.feed-commits.side-lines > li > a > .feed-weeks[aria-hidden] { flex: none; width: 60px; height: 14px; margin-left: auto; fill: var(--mnd-accent); stroke: none; }
+.feed-weeks .none { fill: var(--mnd-line); }
+.feed-commits time { min-width: 3.2rem; text-align: right; }

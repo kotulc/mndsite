@@ -80,7 +80,8 @@ test('article search and labels link to the published page results', () => {
   expect(listing.title).toMatch(/^Pages/)
   expect(listing.querySelectorAll('input[type="search"]')).toHaveLength(1)
   expect(listing.querySelector('.nextra-nav-container input[type="search"]')).not.toBeNull()
-  expect(listing.querySelector('.nextra-sidebar-container a[href$="/get-started/first-site/"]')).not.toBeNull()
+  // The docs are in a network, so the sites a search covers are beside its pages
+  expect(listing.querySelector('.nextra-sidebar-container .feed-site').textContent).toMatch(/^All sites/)
   const results = [...listing.querySelectorAll('.browse-result > a')]
   expect(results).toHaveLength(meta.pages.length)
   expect(results.some(link => link.querySelector('.mnd-feed-title').textContent === 'Roadmap')).toBe(false)

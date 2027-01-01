@@ -21,6 +21,7 @@ nav_order:
   advanced: [site-projects, content-pipeline, specifications]
   advanced/specifications: [format]
 cards: { from: ./cards, explorer: "https://kotulc.github.io/mndflow/" }  # Explored in MndFlow
+network: https://mndspace.io/  # One search over the suite
 hub: { title: MndSpace, url: "https://mndspace.io/" }  # The site this one belongs to, first of the navbar's icons
 
 # The cards' own pages are gone: the diagram has it all

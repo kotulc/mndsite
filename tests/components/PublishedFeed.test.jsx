@@ -30,6 +30,7 @@ const block = name => within(screen.getByText(name, { selector: '.mnd-block-name
 const press = async button => act(async () => { fireEvent.click(button) })
 
 beforeEach(async () => {
+  global.fetch = jest.fn(async () => ({ ok: false }))   // No repositories to tell of
   mockRoute = { pathname: '/updates', query: {}, asPath: '/updates' }
   await act(async () => { render(<><FeedBlocks /><PublishedFeed /></>) })
 })

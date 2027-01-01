@@ -16,13 +16,13 @@ const config = body => {
 }
 
 
-test('test_a_network_answers_search_and_is_told_of_deploys', () => {
+test('test_a_network_answers_search_and_a_ping_is_asked_for', () => {
   const cfg = config('network: https://index.example.org')
   expect(cfg.network).toBe('https://index.example.org/')
-  expect(cfg.search).toEqual({ global: 'https://index.example.org/api/search', ping: 'https://index.example.org/api/ping' })
+  expect(cfg.search).toEqual({ global: 'https://index.example.org/api/search' })
   expect(config('network: https://i.example.org\nsearch: none').search).toBeNull()
-  expect(config('network: https://i.example.org\nsearch: { ping: none }').search).toEqual({ global: 'https://i.example.org/api/search' })
-  expect(config('').network).toBe('')
+  expect(config('network: https://i.example.org\nsearch: { ping: https://live.example.org/api/ping }').search).toEqual({ global: 'https://i.example.org/api/search', ping: 'https://live.example.org/api/ping' })
+  expect([config('').network, config('').search]).toEqual(['', null])
 })
 
 test('test_a_site_its_index_serves_asks_at_its_own_address', () => {
@@ -57,6 +57,7 @@ test('test_a_site_says_who_it_is_and_what_charts_it_holds', async () => {
     media: [
       { kind: 'image', title: 'The shop', text: 'Open', url: '/assets/shop.jpg', page: '/', on: 't' },
       { kind: 'image', title: 'A desk', url: '/_assets/desk.jpg', page: '/', on: 't' },
+      { kind: 'video', title: 'Drawn', url: '/a.mp4', page: '/drawn', on: 'Drawn' },
     ],
   })
 })

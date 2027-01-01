@@ -92,8 +92,8 @@ theme:
 | `mirrors` | none | For sites served together under another address than their published one: `{ "https://example.org/shop/": "http://localhost:4200/shop/" }`. Links in pages to the first go to the second. A host's front page, `https://example.org/`, is only itself, since other sites may be in its folders |
 | `moved` | none | Old addresses of this site that are now elsewhere: `{ /old/: https://example.org/new/ }`. For a page of this site, `moved_from` in its frontmatter does it |
 | `network` | none | The address of the [network](#network) this site joins, such as `https://index.example.org/` |
-| `search.global` | the network's, else MndSite's service | The search service readers search all sites through; `none` turns it off. [All-sites search](#all-sites-search) |
-| `search.ping` | the network's, else MndSite's service | Told the site's URL after each Pages deploy, so the service re-reads its feed; `none` turns it off |
+| `search.global` | the network's, else none | The search service readers search all sites through; `none` turns it off. [All-sites search](#all-sites-search) |
+| `search.ping` | none | Told the site's URL after each Pages deploy, where a live server wants to know, such as [MndFeed](https://github.com/kotulc/mndfeed) |
 
 ### Feed and subscriptions [#feed-settings]
 
@@ -181,39 +181,39 @@ Tags, categories and every other [facet](#facets) filter the same way.
 
 ### Joining a network [#network]
 
-A network is an index of separate sites, run by you or someone you know. One line joins it:
+A network is a hub and the separate sites it lists, run by you or someone you know. One line joins it:
 
 ```yaml
 network: https://index.example.org/
 ```
 
-- The site publishes the line in its `mnd.json`, which is how the index knows its owner agreed.
-- Each deploy asks the index to read the site. The first time, the index's owner may have to approve it.
-- The search box's globe searches the network, in place of MndSite's service. A `search` setting still wins.
+- The site publishes the line in its `mnd.json`, which is how the hub knows its owner agreed.
+- The hub's owner lists the site in its `mnd.yaml`. The hub reads it each time it is published itself, usually once a day.
+- The search box's globe searches the network. A `search` setting still wins.
 - [`network` blocks](/advanced/site-projects#network) list the network's projects, news and charts.
 - Taking the line out leaves the network.
 
-To run a network, see [mndspace](https://mndspace.io/advanced/run-your-own/).
+To run a network, see [MndHub](https://mndspace.io/advanced/run-your-own/).
 
 ### All-sites search [#all-sites-search]
 
-Every site uses MndSite's search service unless it names another or turns it off:
+A site in a [network](#network) searches it. Any other searches itself alone, unless it names a service:
 
 ```yaml
 search:
-  global: https://search.example.org/api/mndsearch   # or none
-  ping: https://search.example.org/api/ping          # or none
+  global: https://search.example.org/api/search
+  ping: https://search.example.org/api/ping      # where the service wants to know of each deploy
 ```
 
 `search: none` turns both off.
 
 - A globe in the search box switches between this site and all sites; it lights while on, and the box reads **Search all sites**.
-- It starts on, so what a reader types goes to the service unless they turn it off. Their choice is remembered in their browser.
+- It starts on, so what a reader types goes to the service unless they turn it off. A network's own search is a file, searched in the browser. Their choice is remembered in their browser.
 - The box answers in groups: what the open diagram holds, then each site with what was found on it, this one first. This site's results show at once; the others load in the background.
 - If other sites have nothing, or the service is down, this site's results stand alone with a quiet note.
 - Pages is in the same groups, with the best of each site and a link to the rest. The sites answering are also listed at the left, each a filter (`?site=`).
 - Any service answering the [global search contract](/advanced/specifications/global-search) can be named.
-- After a deploy, the Pages workflows post `{"url": <site URL>}` to `search.ping`. The service then re-reads the feed of a site it indexes; a failed ping doesn't fail the deploy.
+- After a deploy, the Pages workflows post `{"url": <site URL>}` to `search.ping`. The service then re-reads the site; a failed ping doesn't fail the deploy.
 
 ## Frontmatter mappings [#frontmatter-mappings]
 

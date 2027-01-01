@@ -8,6 +8,9 @@ sections describe the behavior at the time of each release. The
 
 ## Unreleased
 
+- **Changed:** a site in no network searches itself alone, and no deploy pings anything unless `search.ping` names it. Both went to a service of MndSite's before.
+- **Git activity** beside the Feed shows the last weeks of work in each site's repository, where the network tells of it (`feed.network`).
+- `mnd.json` lists video and audio too, and every page that shows a medium (`also`).
 - **Landing pages** in Markdown need no component of their own: `landing: { template: thread }` with `layout: landing` draws them by one of eight templates, each `##` a section that shows one of thirteen illustrations (`show`). Its last sections can be `wide`: they stand still under the rest and hold tables and components. `switch: true` puts a bar on the page to try the templates, colors, looks, backdrops and type, with their YAML to copy. The illustrations are a `visual` block in any other page, and `@mndsite/scenes` in a site's own components. `sections` still names a component of the site's own. [Landing pages](docs/customize/landing.md)
 - **Changed:** each link of the ribbon is a collection of pages, apart from every other. A link to one page is a collection of that page, where the whole site stood beside it before, and a page in no collection has its own folder. The build stops where two overlap, or where one names what is not there, and lists the pages in none. `/` in `pages` is the front page. [Organize pages](docs/configure/organize.md)
 - Ordinary Markdown builds as it is: pictures and files beside a page are published with it (`images/a.jpg`), links between `.md` files lead to their pages, and HTML that MDX refuses is written as it wants it. A missing picture is a warning. Dot folders and `node_modules` are not read.

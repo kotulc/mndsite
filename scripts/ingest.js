@@ -31,7 +31,7 @@ const { DEFAULT_CONFIG_PATH, load_config, mirrored, write_site_config } = requir
 const meta = require('./meta')
 const { first_paragraph, plain_text, section_tree } = require('./text')
 const { BLOCKS, block_markup, decks_in, without_blocks } = require('./blocks')
-const { images_in, kinds_of } = require('./media')
+const { images_in, kinds_of, played_in } = require('./media')
 const { identity } = require('./identity')
 const { old_addresses } = require('./moved')
 const { notebook_markdown } = require('./notebook')
@@ -460,6 +460,7 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
     for (const key of ['image', 'cover', 'before', 'after']) if (typeof item[key] === 'string') item[key] = kept(item[key])
     if (kind === 'compare') media.push(...['before', 'after'].map((key, i) => ({ title: [item.title ?? title, item.names?.[i] ?? key].join(': '), text: item.text, url: item[key] })))
     if (['stage', 'grid'].includes(kind) && item.image) media.push({ title: item.title, text: item.text, url: String(item.image) })
+    if (kind === 'video') media.push({ kind, title: item.title, url: String(item.url) })
     if (kind !== 'app') {
       cards(kind, item, fail)
       if (item.drawn) media.push({ title: item.title ?? _cards.system.title, text: item.text, block: item })
@@ -488,7 +489,7 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
   const decks = [...decks_in(body, source), ...[...body.matchAll(/<Deck\s[^>]*\bsrc="([^"]+)"/g)].map(found => ({ deck: found[1] }))]
   _shown.decks.push(...decks.map(({ deck, title, text }) => ({ page, deck: String(deck), title: title && String(title), text: text && String(text) })))
   const cover = meta.parse_cover(fm)
-  media.push(...images_in(rewrite_asset_refs(strip_fm(raw))), ...(cover && !app ? [{ title, text: page.desc, url: cover.url }] : []),
+  media.push(...images_in(rewrite_asset_refs(strip_fm(raw))), ...played_in(rewrite_asset_refs(strip_fm(raw))), ...(cover && !app ? [{ title, text: page.desc, url: cover.url }] : []),
     ...(page.banner ? [{ title: page.banner.alt || title, url: page.banner.image }] : []))
   _shown.media.push(...media.map(item => ({ page, ...item })))
   const shows = kinds_of(strip_fm(raw), { decks, media })

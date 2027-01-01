@@ -47,7 +47,7 @@ jobs:
 | `prepare` | none | A command run before the build, its packages installed: `npm run build:app` builds an app the site [holds](/advanced/site-projects#app) |
 | `base_path` | `auto` | Route prefix; `auto` uses the Pages site's own, none for a custom domain |
 
-- After deploying, it pings the config's [`search.ping`](/configure/configuration#all-sites-search), unless that is `none`.
+- After deploying, it pings the config's [`search.ping`](/configure/configuration#all-sites-search), where it names one.
 - It builds with the MndSite commit it is called at: `@v0.6.0` pins a release.
 - It installs the site's own packages when the repository has a `package.json`.
 - With subscriptions on, set `rss.site_url` to the published address.

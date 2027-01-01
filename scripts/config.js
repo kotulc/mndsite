@@ -32,11 +32,8 @@ const FACET_DEFAULTS = {
   status:     { key: ['status'],     label: 'Status',     color: 'amber' },
 }
 
-// MndSite's all-sites search service, used unless a site names another or none
-const SEARCH = {
-  global: 'https://trendly-gamma-six.vercel.app/api/mndsearch',
-  ping:   'https://trendly-gamma-six.vercel.app/api/ping',
-}
+// The services a site may name: one that searches other sites too, and one told of each deploy
+const SEARCH = ['global', 'ping']
 
 const DEFAULTS = {
   icon:           'none',
@@ -112,7 +109,7 @@ function resolve_rss(raw) {
 }
 
 function resolve_network(raw) {
-  /** `network`: the address of the index this site belongs to (mndfeed), with a slash at its end, or
+  /** `network`: the address of the index this site belongs to (its hub), with a slash at its end, or
    *  `/` for a site served by the index itself. Naming one is how a site opts in. */
   if (raw === false || unset(raw)) return ''
   if (raw === '/') return '/'
@@ -146,14 +143,11 @@ function resolve_cards(raw, dir) {
 
 function resolve_search(raw, network) {
   /** `search.global` (searched from the search bar) and `search.ping` (told the site's URL after
-   *  each deploy): absolute HTTP(S) URLs, the network's when the site is in one, else MndSite's
-   *  service; `none` turns one off, `search: none` both. */
+   *  each deploy): absolute HTTP(S) URLs. A network answers the first. The second is for a live server, so
+   *  it is only used where the site names one; `search: none` turns both off. */
   if (raw === false || (typeof raw === 'string' && unset(raw))) return null
-  // A site the index serves needs no telling: the index built it
-  const usual = !network ? SEARCH
-    : { global: `${network}api/search`, ping: network === '/' ? 'none' : `${network}api/ping` }
-  const search = { ...usual, ...raw }
-  const urls = Object.entries(search).filter(([key, value]) => key in SEARCH && !unset(value))
+  const search = { ...(network && { global: `${network}api/search` }), ...raw }
+  const urls = Object.entries(search).filter(([key, value]) => SEARCH.includes(key) && !unset(value))
   return urls.length ? Object.fromEntries(urls.map(([key, value]) => [key, service_url(key, value)])) : null
 }
 

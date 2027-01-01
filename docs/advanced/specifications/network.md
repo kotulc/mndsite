@@ -41,7 +41,7 @@ agreed to be in the index.
 | `app` | no | the first page with `layout: app` |
 | `system` | no | the site's [system cards](/advanced/specifications/system-cards), when it has any |
 | `charts` | yes | the site's own decks shown in a `stack` block or a `Deck`, each once, by the first page showing it |
-| `media` | no | the images and the diagrams of the pages, each once, with the page it is on. A diagram's `shows` is its [`cards` block](/advanced/specifications/system-cards#blocks), to be drawn from `system`. MndMap's library lists them |
+| `media` | no | the images, diagrams, video and audio of the pages, each once, with the page it is `on` first and any other that shows it (`also`). A diagram's `shows` is its [`cards` block](/advanced/specifications/system-cards#blocks), to be drawn from `system`. MndMap's library lists them |
 
 - Addresses starting with `/` are from the site's root, wherever it is served.
 - Drafts are left out.
@@ -50,6 +50,6 @@ agreed to be in the index.
 ## Joining [#joining]
 
 1. The site publishes `mnd.json` with `network`.
-2. The deploy posts `{"url": <site URL>}` to `<network>api/ping`.
-3. The index reads `mnd.json`, and refuses a site that does not name it.
-4. When `network` changes or goes, the index drops the site the next time it reads it.
+2. The hub's owner lists the site, and it is in the next time the hub is published.
+3. A live server ([MndFeed](https://github.com/kotulc/mndfeed)) can also be asked: the deploy posts `{"url": <site URL>}` to `search.ping`.
+   It reads `mnd.json`, refuses a site that does not name its network, and drops one that no longer does.
