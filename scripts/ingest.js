@@ -439,7 +439,7 @@ function ingest_page(src_entry, dest_dir, rel, slug, base, config) {
   const written = prepare_body(raw, markdown)
   const parts = [...(rel ? rel.split('/') : []), ...(slug === 'index' ? [] : [slug])]
   const url   = '/' + parts.join('/') || '/'
-  const listing = config.feed?.path && url === config.feed.path
+  const listing = config.posts?.path && url === config.posts.path
   const app = fm.layout === 'app'
   const bare = app || is_landing(fm)
   // Other tools write a page's title in its frontmatter alone. A front page may go without
@@ -608,12 +608,12 @@ function add_meta_entry(directory, slug, value) {
   write_meta(file, [...entries, [slug, value]])
 }
 
-function write_feed_page(config, pages) {
-  const feed = config.feed
-  if (!feed?.path) return
-  const authored = pages.some(page => page.url === feed.path)
+function write_posts_page(config, pages) {
+  const { posts } = config
+  if (!posts?.path) return
+  const authored = pages.some(page => page.url === posts.path)
 
-  const parts = feed.path.split('/').filter(Boolean)
+  const parts = posts.path.split('/').filter(Boolean)
   const target = path.join(TARGET.pages, ...parts)
   const index = fs.existsSync(target) && !fs.existsSync(target + '.mdx')
   const landing = index ? path.join(target, 'index.mdx') : target + '.mdx'
@@ -630,7 +630,8 @@ function write_feed_page(config, pages) {
     add_meta_entry(parent, parts.at(-1), { display: 'hidden' })
   }
 
-  if (!authored) fs.writeFileSync(landing, '---\ntitle: "Recent Posts"\npagination: false\n---\n\n# Recent Posts\n')
+  const title = posts.network ? 'Feed' : 'Recent Posts'
+  if (!authored) fs.writeFileSync(landing, `---\ntitle: "${title}"\npagination: false\n---\n\n# ${title}\n`)
   const root = '../'.repeat(parts.length + Number(index))
   fs.appendFileSync(landing, `\n\nimport PublishedFeed from '${root}components/feed/PublishedFeed'\n\n<PublishedFeed />\n`)
 }
@@ -655,7 +656,7 @@ async function post_cards(config, entries) {
 
 function write_post_feed(config, cards) {
   // Empty without a feed: the sidebar's own feed parts read it in any site
-  fs.writeFileSync(path.join(TARGET.public, 'post-feed.json'), JSON.stringify(config.feed?.path ? cards : []) + '\n')
+  fs.writeFileSync(path.join(TARGET.public, 'post-feed.json'), JSON.stringify(config.posts?.path ? cards : []) + '\n')
 }
 
 function write_browse_page(config) {
@@ -777,7 +778,7 @@ async function check_collections(config, pages, browse) {
   const links = config.display.ribbon
   if (links === 'pages' || !links.length) return
   const { check } = await import('../components/collections.mjs')
-  const apart = [config.feed?.path, browse].filter(place => place && place !== '/')
+  const apart = [config.posts?.path, browse].filter(place => place && place !== '/')
   const { wrong, loose } = check(links, ['/', ...apart, ...pages.map(page => page.url)], apart)
   if (wrong.length) throw new Error(`mndsite.yaml: 'display.ribbon': ${wrong.join('; ')}`)
   if (!loose.length) return
@@ -856,8 +857,8 @@ async function generate(config) {
   }
 
   const { pages } = ingest_dir(src, TARGET.pages, '', config)
-  const entries = feed_entries(pages, config.feed)
-  write_feed_page(config, pages)
+  const entries = feed_entries(pages, config.posts)
+  write_posts_page(config, pages)
   const browse = write_browse_page(config)
   const cards_view = write_cards_page(config)
   write_landing_page(config)
@@ -887,7 +888,7 @@ async function generate(config) {
     }
   }
   // One spare, as a post's own sidebar leaves itself out
-  const recent_posts = (config.feed?.path || config.rss ? entries : []).slice(0, 4)
+  const recent_posts = (config.posts?.path || config.rss ? entries : []).slice(0, 4)
     .map(({ page }) => ({ href: page.url, name: page.name, ...(page.published && { date: page.published }) }))
   const ordered = reading_order(pages, config.nav_order)
   write_systems(config, ordered, src)

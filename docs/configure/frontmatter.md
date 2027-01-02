@@ -58,6 +58,7 @@ related:
 | `layout` | `landing` | The page's own components, edge to edge: no sidebar, title or contents. [Landing pages](/advanced/site-projects#landing) |
 | `layout` | `app` | A web app fills the window under the navbar; `app` is its address in the site. [App pages](/advanced/site-projects#app) |
 | `sections`, `parts` | text / list | On a landing page: the component that draws its `##` sections, and more files of them. [In Markdown](/advanced/site-projects#landing-markdown) |
+| `export` | `pdf` | Adds a **PDF** button to the page, which opens the print window |
 | `site`, `sources`, `cover` | text / list / map | Feed card source label, cited sources and media, and cover image. See [Feed cards](/configure/publishing#feed-cards). |
 
 Site config can map these fields to other keys and declare more label types
@@ -87,7 +88,7 @@ Site config can map these fields to other keys and declare more label types
 | Under the title | Date, reading time, label chips | `display.header` |
 | Right sidebar | Description, page sections, Related | `display.toc` |
 | Pages listing | Title, description or excerpt, label chips | Search and label filters |
-| Feed card | Title, date, description, source, media, chips | `feed.include` |
+| Feed card | Title, date, description, source, media, chips | `posts.include` |
 
 Label chips link to matching pages in the Pages listing.
 

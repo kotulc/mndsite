@@ -9,10 +9,12 @@ sections describe the behavior at the time of each release. The
 ## Unreleased
 
 - **Changed:** a site in no network searches itself alone, and no deploy pings anything unless `search.ping` names it. Both went to a service of MndSite's before.
-- **Git activity** beside the posts shows the last weeks of work in the site's repository, or in every site's with `feed.network`, where the network tells of it.
-- **Page options** at the top right of every page: **Info**, **Filter** on a listing, and **Export**, which saves the page as a PDF or a PowerPoint file.
-- `show: members` in a `network` block lists every site of the network with the latest on each, and the `hub` icon is circled on the page it leads to.
-- **Changed:** a feed page nobody wrote is titled Recent Posts.
+- **Changed:** `feed` is now `posts`, in the config and in `display.navbar`. The old name still works.
+- The posts page has tabs in a network: **Feed** (every site's posts, with `posts.network`), **Posts** (this site's own) and **Git activity** (the last 12 weeks of commits in each repository). News of joined sites and changed pages is out of the list; changed pages are under Git activity.
+- A post opens in the list to show how it begins. Another site's post is read from its `feed.json`.
+- **Page options** at the right of every page: **Info**, **Filter** on a listing, and **PDF** on a page with `export: pdf` in its frontmatter.
+- The `hub` icon is a filled circle on the hub's own pages.
+- **Changed:** a posts page nobody wrote is titled Recent Posts, or Feed with `posts.network`.
 - `mnd.json` lists video and audio too, and `pages.json` says what each section is made of and where each page links to elsewhere.
 - **Landing pages** in Markdown need no component of their own: `landing: { template: thread }` with `layout: landing` draws them by one of eight templates, each `##` a section that shows one of thirteen illustrations (`show`). Its last sections can be `wide`: they stand still under the rest and hold tables and components. `switch: true` puts a bar on the page to try the templates, colors, looks, backdrops and type, with their YAML to copy. The illustrations are a `visual` block in any other page, and `@mndsite/scenes` in a site's own components. `sections` still names a component of the site's own. [Landing pages](docs/customize/landing.md)
 - **Changed:** each link of the ribbon is a collection of pages, apart from every other. A link to one page is a collection of that page, where the whole site stood beside it before, and a page in no collection has its own folder. The build stops where two overlap, or where one names what is not there, and lists the pages in none. `/` in `pages` is the front page. [Organize pages](docs/configure/organize.md)
@@ -24,7 +26,7 @@ sections describe the behavior at the time of each release. The
 - A Jupyter notebook (`.ipynb`) in the content is a page.
 - New blocks: `video` (a player only once it is pressed; a YouTube or Vimeo address alone on a line is one too), `compare` (two pictures, before and after) and `form` (an email, or a form service). A picture's title is its caption, and pictures in one paragraph stand in a row.
 - New settings: `brand` (words at the start of the navbar in place of the title), `nav_closed` (folders that start closed in the sidebar), `styles` (a folder of the site's own CSS), `profile` (whose site it is, with groups of links and their sites' icons, beside a page alone in its collection, which has no list of pages), and `moved` (old addresses that are now on another site). `banner` in a page's frontmatter is a picture across the window.
-- `feed.path: /` puts the feed on the front page, and `feed.lead: true` shows the newest post there with its picture.
+- `posts.path: /` puts the feed on the front page, and `posts.lead: true` shows the newest post there with its picture.
 - `mirrors` takes a host's front page as itself alone, not as every site on the host.
 - Search of all sites works over a network that is only files: its one answer is searched in the browser.
 - `mnd.json` lists the images and diagrams the pages show (`media`), for MndMap's library.

@@ -1,10 +1,11 @@
-/** The Feed: the selected posts and, with `feed.network`, what is new on the network's other sites among them. What narrows
- *  it is in the sidebar (`FeedBlocks`); over the list are its size, what holds it narrow, and its order. */
+/** The feed page: this site's posts, with `posts.network` the Feed of every site's before them, and the work in their repositories, a tab
+ *  each. What narrows a list is in the sidebar (`FeedBlocks`); over it are its size, what holds it narrow, and its order. */
 import Link from 'next/link'
 import Feed from './Feed'
 import { FacetChip } from './FeedCard'
+import GitActivity from './GitActivity'
 import { normalize_tags } from './card-meta.mjs'
-import useFeed, { KINDS } from './useFeed'
+import useFeed, { KINDS, VIEWS } from './useFeed'
 import { Held } from '../LabelRow'
 import siteConfig from '../../site.config'
 
@@ -24,23 +25,34 @@ function Lead({ entry: { title, href, date, summary, cover, facets = [] } }) {
 }
 
 
-export default function PublishedFeed() {
-  const { everything, shown, labels, media, oldest, update, toggle } = useFeed()
+function Posts({ shown, everything, labels, media, oldest }) {
   const sorted = oldest ? [...shown].reverse() : shown
-  const lead = siteConfig.feed?.lead && !oldest && !media && !labels.length ? sorted.find(({ entry }) => entry.cover && entry.href)?.entry : null
-  const one = shown.length === 1
-  const noun = shown.some(({ entry }) => entry.update) ? (one ? 'entry' : 'entries') : one ? 'post' : 'posts'
+  const lead = siteConfig.posts?.lead && !oldest && !media && !labels.length ? sorted.find(({ entry }) => entry.cover && entry.href)?.entry : null
+  return <>
+    {!shown.length && <p className="feed-empty">{everything.length ? 'No posts match these filters.' : 'No published posts yet.'}</p>}
+    {lead && <Lead entry={lead} />}
+    <Feed entries={sorted.map(({ entry }) => entry).filter(entry => entry !== lead)} defaultSource={siteConfig.title} />
+  </>
+}
+
+
+export default function PublishedFeed() {
+  const feed = useFeed()
+  const { shown, labels, media, oldest, view, repositories, news, update, toggle } = feed
+  const listing = view !== 'activity'
 
   return <section className="published-feed" aria-label="Published posts">
     <div className="feed-head">
-      <span className="feed-count" role="status">{shown.length} {noun}</span>
-      {media && <Held name={KINDS[media] ?? media} drop={() => update({ media: '' })} />}
-      {labels.map(l => <Held key={l.key} name={l.term} drop={() => toggle(l)} />)}
-      <button type="button" className="feed-order" onClick={() => update({ sort: oldest ? '' : 'oldest' })}
-        title={oldest ? 'Show the newest first' : 'Show the oldest first'}>{oldest ? 'Oldest first ↑' : 'Newest first ↓'}</button>
+      {VIEWS.length > 1 && <div className="feed-tabs" role="group" aria-label="Show">{VIEWS.map(([key, name]) =>
+        <button key={key} type="button" aria-pressed={view === key} onClick={() => update({ view: key === VIEWS[0][0] ? '' : key })}>{name}</button>)}</div>}
+      {listing && <>
+        <span className="feed-count" role="status">{shown.length} {shown.length === 1 ? 'post' : 'posts'}</span>
+        {media && <Held name={KINDS[media] ?? media} drop={() => update({ media: '' })} />}
+        {labels.map(l => <Held key={l.key} name={l.term} drop={() => toggle(l)} />)}
+        <button type="button" className="feed-order" onClick={() => update({ sort: oldest ? '' : 'oldest' })}
+          title={oldest ? 'Show the newest first' : 'Show the oldest first'}>{oldest ? 'Oldest first ↑' : 'Newest first ↓'}</button>
+      </>}
     </div>
-    {!shown.length && <p className="feed-empty">{everything.length ? 'No posts match these filters.' : 'No published posts yet.'}</p>}
-    {lead && <Lead entry={lead} />}
-    <Feed entries={sorted.map(({ entry }) => entry).filter(entry => entry !== lead)} defaultSource={siteConfig.title} linkCards />
+    {listing ? <Posts {...feed} /> : <GitActivity sites={repositories} news={news} />}
   </section>
 }

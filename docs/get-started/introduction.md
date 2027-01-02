@@ -38,7 +38,7 @@ These rules hold for every site. The rest of the documentation builds on them.
 | 2 | **Frontmatter holds facts about one page** | Title, description, date, status, tags, categories, and related links live in the page's own frontmatter. [Frontmatter](/configure/frontmatter) |
 | 3 | **Site config holds site-wide settings** | `mndsite.yaml` sets how frontmatter is read and shown, navigation order, feed selection, theme, and paths. It never stores per-page facts. [Configuration](/configure/configuration) |
 | 4 | **`status: draft` unpublishes a page** | Drafts are left out of pages, navigation, search, and feeds. Remove the line to publish; the URL stays the same. |
-| 5 | **Dated pages can join the feed** | A page appears in the Feed, RSS, and JSON Feed when it has a valid `date` and sits under `feed.include`. |
+| 5 | **Dated pages can join the feed** | A page appears in the Feed, RSS, and JSON Feed when it has a valid `date` and sits under `posts.include`. |
 | 6 | **Labels are authored, never generated** | MndSite renders the tags, categories, and related links you write. It does not infer, score, or invent them. |
 | 7 | **Links and assets are final** | Write links to final routes. Put shared files in the content-root `_assets/` folder. |
 | 8 | **Releases are recorded in the changelog** | A release's `MAJOR.MINOR` is the config contract. Unknown or retired keys are ignored. [Publishing and versions](/configure/publishing#versions-and-releases) |

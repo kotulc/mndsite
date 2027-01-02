@@ -1,20 +1,15 @@
-/** The network the site belongs to (a `network` block): its projects, its members with the latest of each, what is new on them, or their
- *  charts, asked of the index in the reader's browser, so the list is today's without a new build. A
+/** The network the site belongs to (a `network` block): its projects, what is new on them, or their charts, asked of the index in the reader's browser, so the list is today's without a new build. A
  *  site in no network shows nothing. What the index answers is text and web addresses, never HTML. */
 import { useEffect, useState } from 'react'
 import siteConfig from '../site.config'
 import { known, told } from './activity.mjs'
 import NewsPages from './NewsPages'
-import { SiteMark } from './SiteIcon'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || ''
 const index = () => siteConfig.network || ''
 
-const USUAL = { projects: 24, members: 100, activity: 10, charts: 24 }
-const FROM = { projects: 'network', members: 'network', activity: 'activity', charts: 'charts' }
-const SITES = ['projects', 'members']
-// How much of each member's news is shown
-const LATEST = 3
+const USUAL = { projects: 24, activity: 10, charts: 24 }
+const FROM = { projects: 'network', activity: 'activity', charts: 'charts' }
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
 
 const web = value => typeof value === 'string' && /^https?:\/\//i.test(value)
@@ -25,9 +20,9 @@ const day = at => new Date(at).toLocaleDateString(undefined, { day: 'numeric', m
 function rows_of(show, answer, { kind, limit }) {
   /** The answer's rows with what they need to be shown. */
   if (answer?.version !== 1) throw new Error('version')
-  const rows = answer[SITES.includes(show) ? 'sites' : show]
+  const rows = answer[show === 'projects' ? 'sites' : show]
   if (!Array.isArray(rows)) throw new Error('rows')
-  return rows.filter(r => web(r?.url) && text(r.title) && (SITES.includes(show) ? !kind || r.kind === kind : web(r.site?.url) && text(r.site.title) && (show !== 'activity' || known(r.kind))))
+  return rows.filter(r => web(r?.url) && text(r.title) && (show === 'projects' ? !kind || r.kind === kind : web(r.site?.url) && text(r.site.title) && (show !== 'activity' || known(r.kind))))
     .slice(0, limit)
 }
 
@@ -40,21 +35,6 @@ function Project({ title, description, url, app, pages, updated }) {
       {updated ? `${many(pages, 'page')} · changed ${day(updated)}` : 'New here'}
       {web(app) && app !== url && <> · <a href={app}>Open the app</a></>}
     </p>
-  </li>
-}
-
-
-function Member({ title, description, url, app, icon, pages, updated, news }) {
-  /** A member site and the latest on it, its posts before the pages it changed. */
-  const latest = [...news.filter(e => e.kind === 'post'), ...news.filter(e => e.kind !== 'post')].slice(0, LATEST).sort((a, b) => b.at.localeCompare(a.at))
-  return <li className="site-network-card site-network-member">
-    <a href={url}><SiteMark icon={web(icon) ? icon : undefined} name={title} size={22} />{title}</a>
-    {text(description) && <p>{description}</p>}
-    {latest.length > 0 && <ul>{latest.map(entry => <li key={`${entry.url} ${entry.at}`}>
-      <a href={told(entry).href}>{Number(entry.count) === 1 && entry.kind !== 'joined' ? entry.title : told(entry).title.replace(` on ${title}`, '').replace(`${title} joined`, 'Joined')}</a>
-      <time dateTime={entry.at}>{day(entry.at)}</time>
-    </li>)}</ul>}
-    <p className="site-network-dim">{many(pages, 'page')}{updated && ` · changed ${day(updated)}`}{web(app) && app !== url && <> · <a href={app}>Open the app</a></>}</p>
   </li>
 }
 
@@ -81,8 +61,8 @@ function Chart({ title, text: line, url, page, site, play }) {
   </li>
 }
 
-const ROW = { projects: Project, members: Member, activity: News, charts: Chart }
-const NONE = { projects: 'No projects yet.', members: 'No sites yet.', activity: 'Nothing new yet.', charts: 'No charts yet.' }
+const ROW = { projects: Project, activity: News, charts: Chart }
+const NONE = { projects: 'No projects yet.', activity: 'Nothing new yet.', charts: 'No charts yet.' }
 
 
 function Lists({ show, limit, kind, play }) {
@@ -93,10 +73,8 @@ function Lists({ show, limit, kind, play }) {
     const most = Number(limit) || USUAL[show]
     const ask = (name, limit) => fetch(new URL(`${index()}api/${name}?limit=${limit}`, location.origin), { credentials: 'same-origin', signal: stop.signal })
       .then(r => r.ok ? r.json() : Promise.reject(new Error(r.status)))
-    // The sites stand without their news
-    const news = show === 'members' ? ask('activity', 100).then(answer => rows_of('activity', answer, { limit: 100 })).catch(() => []) : []
-    Promise.all([ask(FROM[show], most), news])
-      .then(([answer, latest]) => setState({ rows: rows_of(show, answer, { kind, limit: most }).map(row => show === 'members' ? { ...row, news: latest.filter(e => e.site.url === row.url) } : row), explorer: SITES.includes(show) && web(answer.explorer) && answer.explorer }))
+    ask(FROM[show], most)
+      .then(answer => setState({ rows: rows_of(show, answer, { kind, limit: most }), explorer: show === 'projects' && web(answer.explorer) && answer.explorer }))
       .catch(() => { if (!stop.signal.aborted) setState({ failed: true }) })
     return () => stop.abort()
   }, [show, limit, kind])

@@ -14,7 +14,7 @@ const DEFAULT_CONFIG_PATH = path.join(__dirname, '..', 'mndsite.yaml')
 const DISPLAY_ELEMENTS = {
   header:   ['date', 'reading_time', 'facets'],
   toc:      ['description', 'sections', 'media', 'activity', 'related'],
-  navbar:   ['github', 'feed', 'theme'],
+  navbar:   ['github', 'posts', 'theme'],
 }
 
 // The footer's own link: the home of the tools a site is built with
@@ -52,7 +52,7 @@ const DEFAULTS = {
     pages:  true,
     header: ['date', 'reading_time', 'facets'],
     toc:    ['description', 'sections', 'media', 'activity', 'related'],
-    navbar: ['github', 'feed', 'theme'],
+    navbar: ['github', 'posts', 'theme'],
   },
   nav_order:      {},
   nav_closed:     [],
@@ -165,26 +165,27 @@ function service_url(key, value) {
 }
 
 
-function resolve_feed(raw) {
+function resolve_posts(raw) {
+  /** `posts`: the page of the site's dated pages, which folders they are in, and with `network` the Feed of the other sites' posts. */
   if (raw == null) return null
   if (typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.include)) {
-    throw new Error("mndsite.yaml: 'feed.include' must be a list of content-relative paths")
+    throw new Error("mndsite.yaml: 'posts.include' must be a list of content-relative paths")
   }
   const route = typeof raw.path === 'string' ? raw.path.trim().replace(/^\/+|\/+$/g, '') : ''
   const front = raw.path === '/'
   if (raw.path != null && !front && (!route || !/^[\w-]+(?:\/[\w-]+)*$/.test(route))) {
-    throw new Error("mndsite.yaml: 'feed.path' must be a site path such as /feed/")
+    throw new Error("mndsite.yaml: 'posts.path' must be a site path such as /posts/")
   }
   const include = raw.include.map(value => {
     const entry = typeof value === 'string' ? value.trim() : ''
     if (entry === '.' || entry === './') return './'
     const relative = entry.replace(/^\.\//, '').replace(/\/$/, '')
     if (/[\\:\0]/.test(relative) || relative.split('/').some(part => !part || part === '.' || part === '..')) {
-      throw new Error("mndsite.yaml: 'feed.include' must contain paths relative to content")
+      throw new Error("mndsite.yaml: 'posts.include' must contain paths relative to content")
     }
     return entry.endsWith('/') || !/\.mdx?$/i.test(relative) ? relative + '/' : relative
   })
-  for (const key of ['network', 'lead']) if (raw[key] != null && typeof raw[key] !== 'boolean') throw new Error(`mndsite.yaml: 'feed.${key}' is true or false`)
+  for (const key of ['network', 'lead']) if (raw[key] != null && typeof raw[key] !== 'boolean') throw new Error(`mndsite.yaml: 'posts.${key}' is true or false`)
   return { path: route || front ? '/' + route : '', include: [...new Set(include)], ...(raw.network && { network: true }), ...(raw.lead && { lead: true }) }
 }
 
@@ -437,7 +438,7 @@ function resolve_display(raw, facets) {
   cfg.crumbs = as_bool('display.crumbs', raw_display.crumbs, DEFAULTS.display.crumbs)
   cfg.pages = as_bool('display.pages', raw_display.pages, DEFAULTS.display.pages)
   // Once the icon of the page list, which the search box and the sidebar's View now open
-  if (Array.isArray(cfg.navbar)) cfg.navbar = cfg.navbar.filter(item => item !== 'browse')
+  if (Array.isArray(cfg.navbar)) cfg.navbar = cfg.navbar.filter(item => item !== 'browse').map(item => item === 'feed' ? 'posts' : item)
 
   cfg.ribbon = resolve_ribbon(raw_display.ribbon)
 
@@ -512,7 +513,8 @@ function load_config(yaml_path, { content, output } = {}) {
   cfg.rss = resolve_rss(raw.rss)
   cfg.support = resolve_support(raw.support)
   cfg.related_links = resolve_related_links(raw.related_links)
-  cfg.feed = resolve_feed(raw.feed)
+  // Before 2027 they were under `feed`
+  cfg.posts = resolve_posts(raw.posts ?? raw.feed)
   cfg.network = resolve_network(raw.network)
   cfg.cards = resolve_cards(raw.cards, dir)
   cfg.search = resolve_search(raw.search, cfg.network)
@@ -560,7 +562,7 @@ function load_config(yaml_path, { content, output } = {}) {
 function write_site_config(config, dest_dir) {
   const dir  = dest_dir || path.join(__dirname, '..')
   const keys = [
-    'title', 'brand', 'icon', 'icon_mono', 'repo_url', 'feed', 'network', 'search', 'landing_page', 'rss',
+    'title', 'brand', 'icon', 'icon_mono', 'repo_url', 'posts', 'network', 'search', 'landing_page', 'rss',
     'description', 'footer', 'credit', 'hub', 'profile',
     'support',
     'theme', 'colormap', 'nav_order', 'frontmatter',

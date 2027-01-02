@@ -1,7 +1,7 @@
 /**
  * The blocks any page may hold, as fenced YAML: a `stage` (projects or pages to scan between, one
  * large at a time), a `grid` (the same as a wall of pictures) and a `stack` (a deck or a folder of pages, closed as a pile of cards, opening
- * over the whole window), and a `network` list (the projects, members, news or charts of the index the site
+ * over the whole window), and a `network` list (the projects, news or charts of the index the site
  * belongs to), an `app` (the way into one), the site's system `cards` (one, a list, or a drawing of several), a `video`, two
  * pictures to `compare`, a `visual` (an illustration that moves), and a `form` to write with. Each becomes its component here, so a page stays plain Markdown.
  */
@@ -13,7 +13,7 @@ const BLOCKS = {
   stage: { component: 'Stage', needs: ['open', 'learn', 'docs'], several: true, also: ['title', 'text', 'image'] },
   grid: { component: 'Grid', needs: ['open', 'learn', 'docs'], several: true, also: ['title', 'text', 'image'] },
   stack: { component: 'Stack', needs: ['deck', 'pages'], also: ['title', 'text', 'cover', 'start'] },
-  network: { component: 'Network', needs: ['show'], also: ['title', 'limit', 'kind', 'play'], one_of: { show: ['projects', 'members', 'activity', 'charts'] } },
+  network: { component: 'Network', needs: ['show'], also: ['title', 'limit', 'kind', 'play'], one_of: { show: ['projects', 'activity', 'charts'] } },
   app: { component: 'Launch', needs: ['open'], also: ['title', 'image'] },
   cards: { component: 'Cards', needs: ['show', 'card'], also: ['cards', 'by', 'rows', 'columns', 'inside', 'of', 'title', 'text', 'tags'], one_of: { show: SHOWS } },
   video: { component: 'Video', needs: ['url'], also: ['title', 'image'] },

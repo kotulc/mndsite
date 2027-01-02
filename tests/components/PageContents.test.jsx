@@ -56,10 +56,10 @@ test('test_page_contents_returns_null_without_page', () => {
   expect(container).toBeEmptyDOMElement()
 })
 
-test('a page with nothing said of it can still be exported', () => {
-  mock_page({})
+test('a page that asks for it can be a PDF, with nothing said of it', () => {
+  mock_page({ export: 'pdf' })
   render(<PageContents order={ORDER} />)
-  expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Export'])
+  expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['PDF'])
 })
 
 test('the page header renders without a contents toggle when there is nothing to expand', () => {

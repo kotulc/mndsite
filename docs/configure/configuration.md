@@ -41,7 +41,7 @@ nav_order:
   "": [getting-started, configuration]
 landing_page: /get-started/first-site/
 
-feed:
+posts:
   path: /updates/
   include: [updates/]
 rss:
@@ -88,7 +88,7 @@ theme:
 | `nav_closed` | `[]` | Folders that start closed in the sidebar, such as `[posts]`. One opens beside its own pages |
 | `landing_page` | `none` | Route to open from `/`, such as `/guide/` or the Feed path |
 | `cards` | `./cards` when it holds any | Where the site's [system cards](/advanced/specifications/system-cards) are: a folder, a page, a list of them, or `{ from, title, description, explorer }`; `none` for no cards |
-| `hub` | none | The site this one belongs to: `{ title, url }`. Its link is the first icon in the navbar, on every page, circled on the page it leads to. A hub names its own page of members, `/hub/` |
+| `hub` | none | The site this one belongs to: `{ title, url }`. Its link is the first icon in the navbar, on every page, a filled circle on the hub's own pages. A hub names its own feed page, `/blog/` |
 | `mirrors` | none | For sites served together under another address than their published one: `{ "https://example.org/shop/": "http://localhost:4200/shop/" }`. Links in pages to the first go to the second. A host's front page, `https://example.org/`, is only itself, since other sites may be in its folders |
 | `moved` | none | Old addresses of this site that are now elsewhere: `{ /old/: https://example.org/new/ }`. For a page of this site, `moved_from` in its frontmatter does it |
 | `network` | none | The address of the [network](#network) this site joins, such as `https://index.example.org/` |
@@ -99,10 +99,10 @@ theme:
 
 | Key | Default | Description |
 |---|---|---|
-| `feed.path` | unset | Route of the Feed page and its navbar link. `/` puts the feed on the front page, under what that page says |
-| `feed.include` | every dated page | Folders or files, relative to `content`, that feed the Feed, RSS, and JSON Feed |
-| `feed.network` | `false` | `true` puts what is new on the network's other sites in the Feed page too, and lists the sites beside it, each a filter. It needs `network`, and shows only the site's own posts while the index is out of reach |
-| `feed.lead` | `false` | `true` starts the Feed with the newest post that has a `cover`, its picture at full width |
+| `posts.path` | unset | Route of the Feed page and its navbar link. `/` puts the feed on the front page, under what that page says |
+| `posts.include` | every dated page | Folders or files, relative to `content`, that feed the Feed, RSS, and JSON Feed |
+| `posts.network` | `false` | `true` adds a **Feed** tab with every network site's posts, and lists the sites beside it, each a filter. It needs `network` |
+| `posts.lead` | `false` | `true` starts the Feed with the newest post that has a `cover`, its picture at full width |
 | `rss.site_url` | unset | Full public URL, including any subpath. Writes `rss.xml`, `feed.json`, and `feeds.opml`. |
 
 How feeds work: [Publishing and versions](/configure/publishing#feed).
@@ -115,7 +115,7 @@ How feeds work: [Publishing and versions](/configure/publishing#feed).
 | `display.crumbs` | `true` | Breadcrumbs above the title |
 | `display.header` | `[date, reading_time, facets]` | Items under the title, in order |
 | `display.toc` | `[description, sections, media, activity, related]` | Right sidebar blocks to show |
-| `display.navbar` | `[github, feed, theme]` | Navbar icons, left to right, after the `hub` |
+| `display.navbar` | `[github, posts, theme]` | Navbar icons, left to right, after the `hub` |
 | `display.ribbon` | `none` | The site's [collections](/configure/organize#collections), in a row under the navbar: `pages`, or a list. [Display](#display) |
 | `reading_cards` | off | `{ max_depth: 2 or 3 }` folds every page; `false` turns cards off everywhere. [Reading cards](#reading-cards) |
 
@@ -268,12 +268,12 @@ to hide it, or use `[]` to hide them all. `crumbs` and `pages` (the [list of pag
 |---|---|
 | `header` | `date`, `reading_time`, `facets` (all remaining facets), or a facet name to place it |
 | `toc` | `description`, `sections`, `media`, `activity`, `related` |
-| `navbar` | `feed`, `github`, `theme`, or a link: `{ title: Docs, url: /docs/, icon: docs }`. `icon` is `docs`, `app` or `home`; without it the link is text |
+| `navbar` | `posts`, `github`, `theme`, or a link: `{ title: Docs, url: /docs/, icon: docs }`. `icon` is `docs`, `app` or `home`; without it the link is text |
 | `ribbon` | A row of links under the navbar: `pages` for the content's top level, or a list of `{ title, url, pages }` paths in this site. Off by default |
 
 - `ribbon` keeps the navbar to search and icons on a site with several collections. It shows on every page, centred, and scrolls sideways where it does not fit. It stays in the site: a link to another address fails the build. Link another site from the navbar, as an icon.
 - Each link is a collection: the list of pages at the left keeps to it, and the build checks that no two overlap. [Collections](/configure/organize#collections)
-- Over the sidebar are the page's options: **Info** shows these blocks, **Filter** narrows a listing, and **Export** saves the page as a PDF or as PowerPoint, a slide for each section. On a small screen they are beside the title.
+- Over the sidebar are the page's options: **Info** shows these blocks, **Filter** narrows a listing, and **PDF** saves a page that has `export: pdf` in its frontmatter. On a small screen they are in line with the title.
 - The sidebar is a stack of blocks that fold, and stay folded from page to page. They always run in the order below; `toc` only chooses which appear. Empty blocks are left out.
 - Below 1280px wide, a button beside the title opens the same blocks inline.
 

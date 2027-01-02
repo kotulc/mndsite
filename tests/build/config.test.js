@@ -137,9 +137,9 @@ test('resolves YAML paths from the config directory and CLI overrides from the w
   })
 })
 
-test('resolves the feed path and content-relative selection', () => {
-  const config_path = write_yaml('title: t\nfeed:\n  path: /news/\n  include: [updates/, guide.md]\n')
-  expect(load_config(config_path).feed).toEqual({ path: '/news', include: ['updates/', 'guide.md'] })
+test.each(['posts', 'feed'])('resolves the path and content-relative selection of %s', key => {
+  const config_path = write_yaml(`title: t\n${key}:\n  path: /news/\n  include: [updates/, guide.md]\n`)
+  expect(load_config(config_path).posts).toEqual({ path: '/news', include: ['updates/', 'guide.md'] })
 })
 
 

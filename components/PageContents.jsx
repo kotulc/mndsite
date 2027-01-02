@@ -205,7 +205,7 @@ function Panel({ tabs, save, render_header }) {
 export default function PageContents({ order, on_navigate, render_header }) {
   const { page: listed, sections } = useSection()
   const { pathname } = useRouter()
-  const feed = Boolean(siteConfig.feed?.path) && bare(pathname) === bare(siteConfig.feed.path)
+  const feed = Boolean(siteConfig.posts?.path) && bare(pathname) === bare(siteConfig.posts.path)
   const browse = Boolean(siteMeta.browse) && bare(pathname) === siteMeta.browse
   const listing = feed || browse
   // A listing nobody wrote is in no list of pages
@@ -226,8 +226,8 @@ export default function PageContents({ order, on_navigate, render_header }) {
     feed, browse, media: !listing, activity: !listing && Boolean(siteConfig.network || (siteMeta.recent_posts || []).some(post => bare(post.href) !== bare(page.url))),
   }
   const shown = ORDER.filter(name => (name === 'feed' || name === 'browse' || order.includes(name)) && has[name])
-  // A page that is written can be a file; a listing is narrowed instead
-  const save = !listing
+  // Only a page that says so can be a file (`export: pdf`)
+  const save = page.export === 'pdf'
   // Media is known only in the browser, so it alone is no reason for a button that may open nothing
   const talks = shown.some(name => name !== 'media')
   if (!talks && !save) return render_header?.() ?? null

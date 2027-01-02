@@ -117,9 +117,9 @@ not move from page to page.
 
 | What | How it is placed |
 |---|---|
-| [Feed](/configure/publishing#feed) | By date, from any folder in `feed.include`. The posts also stay pages of their folder |
+| [Feed](/configure/publishing#feed) | By date, from any folder in `posts.include`. The posts also stay pages of their folder |
 | [Tags and categories](/configure/configuration#facets) | They filter Pages and the Feed, across all folders and collections |
-| [Pages](/configure/configuration#pages-and-search), Cards and the Feed page | Made by the build, at `/browse/`, `/cards/` and `feed.path`. They are not in the list |
+| [Pages](/configure/configuration#pages-and-search), Cards and the Feed page | Made by the build, at `/browse/`, `/cards/` and `posts.path`. They are not in the list |
 | [System cards](/advanced/specifications/system-cards) | From a `cards` folder beside `mndsite.yaml`. They are data and make no pages: a `cards` block draws them on a page of yours, and `card: Shop` says a page is about one |
 | [Landing and app pages](/advanced/site-projects#landing) | In their folder, but shown without the list beside them |
 | `landing_page` | Opens another page at `/`, for a site with no front page of its own |

@@ -32,11 +32,11 @@ function published_date(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : null
 }
 
-function feed_entries(pages, feed) {
-  const include = feed?.include || ['./']
+function feed_entries(pages, posts) {
+  const include = posts?.include || ['./']
   return pages.flatMap(page => {
     const date = published_date(page.published)
-    if (!date || page.url === '/' || page.url === feed?.path) return []
+    if (!date || page.url === '/' || page.url === posts?.path) return []
     if (!include.some(entry => entry === './' ||
       (entry.endsWith('/') ? page.source.startsWith(entry) : page.source === entry))) return []
     return [{ page, date }]
@@ -45,7 +45,7 @@ function feed_entries(pages, feed) {
 
 function render_rss(entries, config, blogroll) {
   const base = config.rss.site_url
-  const channel_url = post_url(config.feed?.path || '/', base)
+  const channel_url = post_url(config.posts?.path || '/', base)
   const self = new URL('rss.xml', base).href
   const items = entries.map(({ page, date }) => {
     const link = xml(post_url(page.url, base))
@@ -109,7 +109,7 @@ function render_json_feed(entries, cards, config, blogroll) {
   })
   return JSON.stringify({
     version: 'https://jsonfeed.org/version/1.1', title: config.title,
-    home_page_url: post_url(config.feed?.path || '/', base), feed_url: new URL('feed.json', base).href,
+    home_page_url: post_url(config.posts?.path || '/', base), feed_url: new URL('feed.json', base).href,
     ...(config.description && { description: config.description }),
     ...(blogroll && { _source: { about: SOURCE_NS, blogroll } }), _mndsite: GENERATOR, items,
   }, null, 2) + '\n'

@@ -27,6 +27,24 @@ export function told(e) {
 }
 
 
+export function sites_of(answer) {
+  /** The repositories told of (`/api/commits`), each with the commits that can be shown. */
+  if (answer?.version !== 1 || !Array.isArray(answer.sites)) return []
+  return answer.sites.filter(s => web(s?.url) && web(s.repo) && text(s.title) && Array.isArray(s.commits))
+    .map(({ icon, ...s }) => ({ ...s, ...(web(icon) && { icon }), commits: s.commits.filter(c => text(c?.title) && web(c.url) && !Number.isNaN(Date.parse(c.at))) }))
+    .filter(s => s.commits.length)
+}
+
+
+let commits
+export function network_commits(index) {
+  /** The last commits of each site, asked for once; none while the network is out of reach. */
+  commits ??= fetch(`${index}api/commits`).then(answer => answer.ok ? answer.json() : null).then(sites_of)
+    .catch(() => { commits = null; return [] })
+  return commits
+}
+
+
 let asked
 export function network_news(index) {
   /** The news from a network's index, asked for once however many pages and lists show it; none while it is out of reach. */

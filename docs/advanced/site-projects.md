@@ -279,10 +279,10 @@ limit: 5
 
 | Key | Is |
 |---|---|
-| `show` | `projects`, `members` (each with the latest on it), `activity` or `charts` |
+| `show` | `projects`, `activity` or `charts` |
 | `title` | A heading over the list. A site in no network shows neither |
 | `limit` | The most to list |
-| `kind` | With `projects` or `members`: `project`, `study` or `site` |
+| `kind` | With `projects`: `project`, `study` or `site` |
 | `play` | With `charts`: the page of this site that holds mndmap's player, such as `/app/`. Without it, a chart opens on its own site |
 
 ## Workspace [#workspace]

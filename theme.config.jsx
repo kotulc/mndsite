@@ -154,7 +154,7 @@ export default {
           if (item.icon) return <IconLink key={item.href} {...item} />
           if (item.href) return <NavbarLink key={item.href} {...item} />
           if (item === 'theme') return <ThemeToggle key={item} />
-          if (item === 'feed') return <FeedLink key={item} />
+          if (item === 'posts') return <FeedLink key={item} />
           if (item === 'github') return <GitHubLink key={item} />
           return null
         })}

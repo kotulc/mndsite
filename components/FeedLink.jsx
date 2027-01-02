@@ -1,4 +1,4 @@
-/** The navbar's link to the feed: its page, or without one the RSS file itself. */
+/** The navbar's link to the posts: their page, or without one the RSS file itself. */
 import Link from 'next/link'
 import siteConfig from '../site.config'
 
@@ -11,12 +11,13 @@ const RSS_ICON = (
 )
 
 
-const section = siteConfig.feed?.path
+const section = siteConfig.posts?.path
+const name = siteConfig.posts?.network ? 'Feed' : 'Recent posts'
 export const rss_url = siteConfig.rss && new URL('rss.xml', siteConfig.rss.site_url).href
 
 export default function FeedLink() {
   if (section) return (
-    <Link href={section} className="mnd-tool icon-link" aria-label="Recent posts" title="Recent posts">
+    <Link href={section} className="mnd-tool icon-link" aria-label={name} title={name}>
       {RSS_ICON}
     </Link>
   )

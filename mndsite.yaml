@@ -22,7 +22,7 @@ nav_order:
   advanced/specifications: [format]
 cards: { from: ./cards, explorer: "https://kotulc.github.io/mndflow/" }  # Explored in MndFlow
 network: https://mndspace.io/  # One search over the suite
-hub: { title: MndSpace, url: "https://mndspace.io/hub/" }  # The site this one belongs to, first of the navbar's icons
+hub: { title: MndSpace, url: "https://mndspace.io/blog/" }  # The site this one belongs to, first of the navbar's icons
 
 # The cards' own pages are gone: the diagram has it all
 moved:
@@ -30,8 +30,8 @@ moved:
   /system/explore/: https://kotulc.github.io/mndflow/
   /system/mndsite/: https://kotulc.github.io/mndflow/
 
-# Updates and subscriptions. Feed and RSS share the same content-relative selection.
-feed:
+# Updates and subscriptions. The posts page and RSS share the same content-relative selection.
+posts:
   path: /updates/
   include: [updates/]
 rss:
@@ -54,7 +54,7 @@ display:
   navbar:
     - github
     - { title: Docs, url: /get-started/introduction/, icon: docs }
-    - feed
+    - posts
     - theme
 
 # Appearance and site-wide links

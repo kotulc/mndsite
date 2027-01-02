@@ -64,7 +64,7 @@ date: 2020-06-01
 - `styles` names a folder of your own CSS, which comes after MndSite's. Fonts can be in it too.
 - `theme.tokens` sets the colors. Prefer it to CSS, as every theme, chart and diagram follows.
 - A `banner` in a page's frontmatter puts a [picture across the window](/customize/blocks#banner).
-- `feed: { path: / }` makes the front page the latest posts, under whatever its own page says.
+- `posts: { path: / }` makes the front page the latest posts, under whatever its own page says.
 
 Colors that are right on white can be hard to read on black. Look at the site in all four themes.
 

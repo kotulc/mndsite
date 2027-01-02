@@ -18,12 +18,11 @@
   "dependencies": {
     "js-yaml": "^4.2.0",
     "katex": "^0.16.33",
-    "mndmap": "git+https://github.com/kotulc/mndmap.git#8926897537e9f89eec72114a50b569d4dac74b16",
+    "mndmap": "git+https://github.com/kotulc/mndmap.git#6bd2703d3d8359343e009ea7e9d013e873e4978b",
     "next": "^14.2.0",
     "next-themes": "^0.2.1",
     "nextra": "^2.13.4",
     "nextra-theme-docs": "^2.13.4",
-    "pptxgenjs": "^4.0.1",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "react-markdown": "^10.1.0",

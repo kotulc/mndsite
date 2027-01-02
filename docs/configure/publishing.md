@@ -38,23 +38,24 @@ live. Releases of MndSite itself are recorded in the changelog.
 The file never moves, so the URL and feed item ID never change.
 [Status values](/configure/frontmatter#status)
 
-## Feed [#feed]
+## Posts [#feed]
 
 ```yaml
-feed:
-  path: /updates/            # public Feed page
+posts:
+  path: /updates/            # the posts page
   include: [updates/]        # folders or files, relative to content
 rss:
   site_url: https://example.org/my-site/
 ```
 
-- A page joins the feed when it is published, has a valid `date`, and sits under `feed.include`.
+- A page joins the feed when it is published, has a valid `date`, and sits under `posts.include`.
 - Items are newest first; equal dates sort by URL.
-- `feed.include: [./]` selects the whole site, and `[]` selects nothing. Without a `feed` block, every dated page is selected.
-- An authored page at `feed.path` introduces the cards. Otherwise MndSite generates a **Feed** page.
+- `posts.include: [./]` selects the whole site, and `[]` selects nothing. Without a `posts` block, every dated page is selected.
+- An authored page at `posts.path` introduces the cards. Otherwise MndSite generates the page.
 - The site root (`/`) and the Feed page itself are never feed items.
 - To open the Feed from `/`, set `landing_page` to the same path.
-- A feed page you do not write is titled Recent Posts. Its sidebar holds **Subscribe**, **Filters** (one kind of post, and whether other sites' updates are listed) and **Tags**. On a small screen the **Filter** button opens them. Filters and order are shareable URLs.
+- A page you do not write is titled Recent Posts. Click a post to read its opening in the list. The sidebar holds **Filters** (one kind of post), **Tags** and **Subscribe**. On a small screen the **Filter** button opens them. Tabs, filters and order are shareable URLs.
+- In a network the page has tabs: **Posts** (this site's own), **Git activity** (the last 12 weeks of commits) and, with `posts.network: true`, **Feed**. The Feed holds every site's posts and is titled Feed. Git activity then covers every site too.
 
 ## Subscriptions [#subscriptions]
 
@@ -66,7 +67,7 @@ Setting `rss.site_url` (the full public URL, including any subpath) writes:
 | `feed.json` | JSON Feed 1.1 with post bodies, tags, the first cited source, and audio or video attachments |
 | `feeds.opml` | Recommended feeds from an adjacent `feeds.yaml`, linked from both feeds |
 
-Pages include autodiscovery links. Without `feed.path`, the navbar feed icon links
+Pages include autodiscovery links. Without `posts.path`, the navbar feed icon links
 straight to RSS.
 
 ```yaml

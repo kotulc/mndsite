@@ -1,6 +1,7 @@
-import { createElement, Fragment, lazy, Suspense, useState } from 'react'
+import { createElement, Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { normalize_tags } from './card-meta.mjs'
 import { FacetChip, FeedCard } from './FeedCard'
+import usePost, { place_of } from './usePost'
 
 export { FeedCard }
 
@@ -191,7 +192,20 @@ function PostLink({ href, title, children, external, resolve_media }) {
   </span>
 }
 
-function Post({ entry, open, focus_on_open, toggle, default_source, resolve_image, resolve_link, publication_controls, link_card }) {
+function Opening({ href, children }) {
+  /** How a post begins, as much as a card has room for: one that is longer fades, and is read on its page. */
+  const box = useRef(null)
+  const [cut, set_cut] = useState(false)
+  useEffect(() => {
+    const watch = new ResizeObserver(() => set_cut(Boolean(href) && box.current.scrollHeight > box.current.clientHeight + 2))
+    watch.observe(box.current.firstChild)
+    return () => watch.disconnect()
+  }, [href])
+  return <div ref={box} className={`mnd-feed-opening${cut ? ' mnd-feed-cut' : ''}`}><div className="mnd-feed-prose">{children}</div></div>
+}
+
+function Post({ entry, open, focus_on_open, toggle, default_source, resolve_image = place_of, resolve_link = place_of, publication_controls }) {
+  const body = usePost(entry, open)
   const first_source = entry.sources?.[0]
   const source_url = web_url(first_source?.url)
   const first_host = source_url?.hostname.replace(/^www\./, '')
@@ -206,7 +220,7 @@ function Post({ entry, open, focus_on_open, toggle, default_source, resolve_imag
       .map(value => ({ ...facet, value })))
   const show_draft_chip = entry.draft && !publication_controls
   const publication = entry.date && (!entry.draft || publication_controls)
-    ? <time className="mnd-feed-publication" dateTime={entry.date}>{!publication_controls && !entry.update && 'Published '}{entry.date}</time>
+    ? <time className="mnd-feed-publication" dateTime={entry.date}>{!publication_controls && 'Published '}{entry.date}</time>
     : !publication_controls && <span className="mnd-feed-publication">{entry.draft ? 'Unpublished' : 'Published'}</span>
 
   function markdown_url(url, key, node) {
@@ -217,8 +231,7 @@ function Post({ entry, open, focus_on_open, toggle, default_source, resolve_imag
     return resolve_link?.(url, entry) || ''
   }
   return (
-    <FeedCard title={entry.title} excerpt={entry.summary} preview={link_card ? entry.summary : entry.searchExcerpt}
-      news={link_card && entry.pages ? entry : undefined} href={link_card ? entry.href : undefined} open={open} focusOnOpen={focus_on_open} toggle={toggle} meta={<>
+    <FeedCard title={entry.title} excerpt={entry.summary} searchExcerpt={entry.searchExcerpt} open={open} focusOnOpen={focus_on_open} toggle={toggle} meta={<>
       {site && <span className="mnd-feed-site" title={site}>{site}</span>}
       {publication}
     </>} tags={(show_draft_chip || chips.length > 0) && (
@@ -226,7 +239,7 @@ function Post({ entry, open, focus_on_open, toggle, default_source, resolve_imag
         {show_draft_chip && <FacetChip facet={{ name: 'status', label: 'Status', value: 'draft' }} />}
         {chips.map(facet => <FacetChip key={`${facet.name}:${facet.value}`} facet={facet} />)}
       </span>
-    )} badge={!publication_controls && !entry.update && <span className="mnd-feed-type" data-media={kind}>
+    )} badge={!publication_controls && <span className="mnd-feed-type" data-media={kind}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
             <path d={icon} />
@@ -238,21 +251,22 @@ function Post({ entry, open, focus_on_open, toggle, default_source, resolve_imag
           {entry.sources.map((source, index) => <SourceCard key={`${source.url}-${index}`} source={source} />)}
         </div>
       )}
-      <div className="mnd-feed-prose">
+      {open && entry.cover && <img className="mnd-feed-cover" src={resolve_image(entry.cover.url, entry) || entry.cover.url} alt={entry.cover.alt || ''} />}
+      <Opening href={entry.href}>
         {entry.externalContent ? <ExternalContent content={entry.externalContent} text={entry.body} /> : <Suspense fallback={null}><Markdown skipHtml
           urlTransform={markdown_url}
           components={{
             a: ({ href, title, children }) => <PostLink href={href} title={title}
               resolve_media={url => resolve_image?.(url, entry)}>{children}</PostLink>,
             img: ({ src, alt }) => src ? <img src={src} alt={alt || ''} loading="lazy" referrerPolicy="no-referrer" /> : <span>{alt}</span>,
-          }}>{entry.body}</Markdown></Suspense>}
-      </div>
-      {entry.href && <a className="mnd-feed-permalink" href={entry.href} target="_blank" rel="noreferrer">Open full post</a>}
+          }}>{body}</Markdown></Suspense>}
+      </Opening>
+      {entry.href && <a className="mnd-feed-permalink" href={entry.href}>Open full post</a>}
     </FeedCard>
   )
 }
 
-export default function Feed({ entries, defaultSource, resolveImage, resolveLink, renderAction, initialExpanded, publicationControls, linkCards }) {
+export default function Feed({ entries, defaultSource, resolveImage, resolveLink, renderAction, initialExpanded, publicationControls }) {
   const [expanded, set_expanded] = useState(initialExpanded ?? null)
 
   return (
@@ -262,7 +276,7 @@ export default function Feed({ entries, defaultSource, resolveImage, resolveLink
           focus_on_open={initialExpanded === entry.id}
           toggle={() => set_expanded(current => current === entry.id ? null : entry.id)}
           default_source={defaultSource} resolve_image={resolveImage} resolve_link={resolveLink}
-          publication_controls={publicationControls} link_card={linkCards} />
+          publication_controls={publicationControls} />
         const action = renderAction?.(entry)
         return action ? <div className="mnd-feed-row" key={entry.id}>
           {post}<div className="mnd-feed-action">{action}</div>

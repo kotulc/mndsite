@@ -139,6 +139,7 @@ function build_page({ slug, title, url, content, source, created, fm }, config) 
     excerpt:   excerpt || '',
     ...(cover && { cover }),
     ...(banner && { banner }),
+    ...(fm?.export === 'pdf' && { export: 'pdf' }),
     metrics,
     links:     extract_links(content),
     ...(Object.keys(named).length && { link_names: named }),

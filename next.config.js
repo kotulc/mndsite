@@ -55,10 +55,8 @@ module.exports = withNextra({
   images: { unoptimized: true },
   basePath,
   assetPrefix: basePath,
-  webpack: (config, { isServer, webpack }) => {
+  webpack: (config, { isServer }) => {
     Object.assign(config.resolve.alias, ALIAS)
-    // What writes a page's slides asks for these only when Node runs it
-    if (!isServer) config.plugins.push(new webpack.IgnorePlugin({ resourceRegExp: /^node:(fs|https)$/, contextRegExp: /pptxgenjs/ }))
     // The server leaves packages to Node, where a site's own would load its own React: bundle
     // those, so the alias applies
     if (isServer) config.externals = config.externals.map(external => typeof external !== 'function'
