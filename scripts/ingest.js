@@ -29,9 +29,9 @@ const { execFileSync } = require('child_process')
 const yaml = require('js-yaml')
 const { DEFAULT_CONFIG_PATH, load_config, mirrored, write_site_config } = require('./config')
 const meta = require('./meta')
-const { first_paragraph, plain_text, section_tree } = require('./text')
+const { first_paragraph, plain_text, section_tree, word_count } = require('./text')
 const { BLOCKS, block_markup, decks_in, without_blocks } = require('./blocks')
-const { images_in, kinds_of, played_in } = require('./media')
+const { blocks_of, images_in, kinds_of, played_in } = require('./media')
 const { identity } = require('./identity')
 const { old_addresses } = require('./moved')
 const { notebook_markdown } = require('./notebook')
@@ -630,7 +630,7 @@ function write_feed_page(config, pages) {
     add_meta_entry(parent, parts.at(-1), { display: 'hidden' })
   }
 
-  if (!authored) fs.writeFileSync(landing, '---\ntitle: "Feed"\npagination: false\n---\n\n# Feed\n')
+  if (!authored) fs.writeFileSync(landing, '---\ntitle: "Recent Posts"\npagination: false\n---\n\n# Recent Posts\n')
   const root = '../'.repeat(parts.length + Number(index))
   fs.appendFileSync(landing, `\n\nimport PublishedFeed from '${root}components/feed/PublishedFeed'\n\n<PublishedFeed />\n`)
 }
@@ -690,7 +690,7 @@ function write_systems(config, pages, src) {
   if (listed) {
     const system = system_of_pages({ title: config.title, description: config.description, pages: pages.map(page =>
       ({ name: page.name, url: page.url, desc: page.desc || page.excerpt, links: page.links, size: page.metrics?.word_count, folder: page.folder_title,
-        sections: sections_of(page, src, 120).slice(0, 12).map(({ title, text }) => ({ title, body: text.replace(/^([-*+]|\d+\.)\s+/, '') })) })) })
+        ...made_of(page, src), away: page.links.filter(link => /^https?:/.test(link)).map(url => ({ url, ...(page.link_names?.[url] && { name: page.link_names[url] }) })) })) })
     fs.writeFileSync(path.join(TARGET.public, PAGES), JSON.stringify(system) + '\n')
     if (_cards && pages.length) {
       const pages_of = { at: PAGES, ...outline(system) }
@@ -814,6 +814,20 @@ function sections_of(page, src, max = 160) {
     title: plain_text(section.name.replace(/\s*\[#[^\]]+\]\s*$/, '')),
     text: first_paragraph(section.content, max) || '',
   }))
+}
+
+
+function made_of(page, src) {
+  /** What a page is made of: its sections, each with its length and the blocks it has, and the blocks of it all. */
+  const body = extract_content(page_text(source_of(page, src)))
+  const whole = node => [node.content, ...node.children.map(whole)].join('\n\n')
+  const tree = section_tree(body).sections
+  const holds = blocks_of(body)
+  // What a component shows is known only of the page
+  for (const kind of page.shows ?? []) holds[kind] ??= 1
+  const sections = sections_of(page, src, 120).slice(0, 24).map(({ title, text }, i) =>
+    ({ title, body: text.replace(/^([-*+]|\d+\.)\s+/, ''), size: word_count(whole(tree[i])), holds: blocks_of(whole(tree[i])) }))
+  return { holds, sections }
 }
 
 

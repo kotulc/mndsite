@@ -56,17 +56,17 @@ test('test_page_contents_returns_null_without_page', () => {
   expect(container).toBeEmptyDOMElement()
 })
 
-test('test_page_contents_returns_null_when_nothing_to_list', () => {
+test('a page with nothing said of it can still be exported', () => {
   mock_page({})
-  const { container } = render(<PageContents order={ORDER} />)
-  expect(container).toBeEmptyDOMElement()
+  render(<PageContents order={ORDER} />)
+  expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Export'])
 })
 
 test('the page header renders without a contents toggle when there is nothing to expand', () => {
   mock_page({})
   render(<PageContents order={ORDER} render_header={toggle => <header>Title{toggle}</header>} />)
   expect(screen.getByText('Title')).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Page contents' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Info' })).not.toBeInTheDocument()
 })
 
 test('the contents toggle focuses the panel and Escape returns focus to the button', () => {
@@ -76,7 +76,7 @@ test('the contents toggle focuses the panel and Escape returns focus to the butt
     [{ name: heading, id: 'fields', level: 2 }])
 
   render(<PageContents order={ORDER} render_header={toggle => toggle} />)
-  const toggle = screen.getByRole('button', { name: 'Page contents' })
+  const toggle = screen.getByRole('button', { name: 'Info' })
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   expect(screen.queryByRole('region', { name: 'Page contents' })).not.toBeInTheDocument()
 
@@ -100,8 +100,8 @@ test('test_page_contents_renders_labeled_description_first', () => {
   /** The description leads the list, under its own label, when supplied. */
   mock_page({ desc: 'A page about things.' }, [{ name: 'Fields', id: 'fields', level: 2 }])
   const { container } = render(<PageContents order={ORDER} />)
-  const first = container.querySelector('.page-contents').firstElementChild
-  expect(names(first)).toEqual(['Description'])
+  const first = container.querySelector('.page-contents > [id]').firstElementChild.parentElement
+  expect(names(first)[0]).toBe('Description')
   expect(first).toHaveTextContent('A page about things.')
 })
 

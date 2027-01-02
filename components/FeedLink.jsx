@@ -16,7 +16,7 @@ export const rss_url = siteConfig.rss && new URL('rss.xml', siteConfig.rss.site_
 
 export default function FeedLink() {
   if (section) return (
-    <Link href={section} className="mnd-tool icon-link" aria-label="Feed" title="Open site feed">
+    <Link href={section} className="mnd-tool icon-link" aria-label="Recent posts" title="Recent posts">
       {RSS_ICON}
     </Link>
   )

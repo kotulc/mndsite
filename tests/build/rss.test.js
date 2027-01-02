@@ -160,7 +160,7 @@ describe('static RSS feed', () => {
     const output = path.join(root, 'pages', 'updates', 'index.mdx')
     await run(config)
     expect(fs.readFileSync(path.join(root, 'pages', 'index.mdx'), 'utf8')).toContain('to="/updates/"')
-    expect(fs.readFileSync(output, 'utf8')).toContain('# Feed')
+    expect(fs.readFileSync(output, 'utf8')).toContain('# Recent Posts')
     expect(fs.readFileSync(output, 'utf8')).toContain('<PublishedFeed />')
     expect(JSON.parse(fs.readFileSync(path.join(root, 'public', 'post-feed.json'), 'utf8')))
       .toEqual([expect.objectContaining({

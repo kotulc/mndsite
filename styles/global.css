@@ -356,7 +356,6 @@ article .site-stage-told h2 { font-size: 1.375rem; }
 
 /* A `network` block: the projects, news or charts of the index the site belongs to */
 .site-network-block > h2 { margin: 2.5rem 0 0; font-size: 1.5rem; font-weight: 600; }
-.site-network-more { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .site-network-more a { color: var(--mnd-accent); text-decoration: underline; }
 .site-network { list-style: none; margin: 1.5rem 0; padding: 0; }
 .site-network li { margin: 0; overflow-wrap: anywhere; }
@@ -365,8 +364,15 @@ article .site-stage-told h2 { font-size: 1.375rem; }
 .site-network a:hover { text-decoration: underline; }
 .site-network p { margin: .3rem 0 0; line-height: 1.5; }
 .site-network-dim, .site-network .site-network-dim { color: var(--mnd-dim); font-size: .875rem; }
-.site-network-projects, .site-network-charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.site-network-projects, .site-network-members, .site-network-charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
 .site-network-card { padding: 1rem; border: 1px solid var(--mnd-line); border-radius: var(--mnd-radius, 8px); background: var(--mnd-surface); }
+.site-network-member { display: flex; flex-direction: column; }
+.site-network-member > a { display: flex; align-items: center; gap: .6rem; font-size: 1.125rem; }
+.site-network-member > ul { margin: .9rem 0 0; padding: .7rem 0 0; border-top: 1px solid var(--mnd-line); list-style: none; }
+.site-network-member > ul > li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .2rem 0; font-size: .9375rem; }
+.site-network-member > ul > li > a { min-width: 0; overflow: hidden; color: var(--mnd-ink); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.site-network-member time { flex: none; color: var(--mnd-dim); font-size: .8125rem; }
+.site-network-member > .site-network-dim { margin-top: auto; padding-top: .8rem; }
 .site-network-activity > li { padding: .8rem 0; border-top: 1px solid var(--mnd-line); }
 .site-network-activity > li:last-child { border-bottom: 1px solid var(--mnd-line); }
 
@@ -672,6 +678,7 @@ html .search-box input:focus-visible { outline: none; box-shadow: none; }
 /* Navbar icon buttons/links (GitHub, feed, theme toggle) */
 /* Navbar and panel icons are the suite's .mnd-tool; they only keep a quick fade here */
 .icon-link { transition: background 0.15s, color 0.15s; }
+.site-hub[aria-current] { border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--mnd-accent); color: var(--mnd-accent); }
 
 
 /* Responsive images */
@@ -829,39 +836,18 @@ button.chip-danger:hover { background: #fee2e2; filter: none; }
 /* What a row of Media points at, for a moment */
 .site-pointed { outline: 2px solid var(--mnd-accent); outline-offset: 6px; border-radius: 2px; }
 
-button.page-contents-toggle {
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-}
-/* On a listing it says what it opens */
-button.page-contents-toggle.mnd-tool-text { width: auto; margin-inline-start: .5rem; padding-inline: .75rem; background: var(--mnd-fill); color: var(--mnd-ink); font-size: .875rem; font-weight: 600; }
-
-button.page-contents-toggle:hover {
-  color: var(--site-gray-900);
-}
-
-.page-contents-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--site-gray-400);
-  border-radius: 2px;
-  font: bold 0.875rem/1 Georgia, serif;
-}
-
-.page-contents-toggle:hover .page-contents-icon {
-  border-color: currentColor;
-  background: var(--site-gray-100);
-}
-
-.page-contents-toggle[aria-expanded="true"] .page-contents-icon {
-  border-color: currentColor;
-  background: var(--site-primary-100);
-  color: var(--site-primary-700);
-}
+/* A page's options (components/PageOptions.jsx), at the top of the sidebar or beside the title */
+.page-options { display: flex; align-items: center; gap: .25rem; }
+.page-contents > .page-options { justify-content: flex-end; margin-bottom: .75rem; }
+button.page-option { display: flex; align-items: center; gap: .4rem; width: auto; height: 2.25rem; padding: 0 .6rem; color: var(--mnd-dim); font-size: .8125rem; font-weight: 500; }
+button.page-option:is(:hover, [aria-expanded="true"]) { color: var(--mnd-ink); }
+button.page-option[aria-expanded="true"] { background: var(--mnd-fill); }
+@media (width < 640px) { .page-option > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.page-save { position: relative; }
+.page-save-list { position: absolute; z-index: 20; top: calc(100% + .35rem); right: 0; width: 14rem; margin: 0; padding: .3rem; border: 1px solid var(--mnd-line); border-radius: var(--mnd-radius-sm, 4px); background: var(--mnd-surface); box-shadow: 0 8px 24px rgb(0 0 0 / .18); list-style: none; }
+.page-save-list button { display: block; width: 100%; padding: .5rem .65rem; border-radius: min(4px, var(--mnd-radius-sm, 4px)); color: var(--mnd-ink); font-size: .875rem; font-weight: 600; text-align: left; }
+.page-save-list button:hover { background: var(--mnd-fill); }
+.page-save-list small { display: block; color: var(--mnd-dim); font-size: .8125rem; font-weight: 400; }
 
 .page-contents-panel {
   margin-block: 0.75rem 1.25rem;
@@ -890,11 +876,11 @@ button.page-contents-toggle:hover {
   }
 
   .page-title-heading > h1 { min-width: 0; }
-  .page-title-heading > .page-contents-toggle { margin-block-end: -0.125rem; }
+  .page-title-heading > .page-options { flex: none; margin-inline-start: .75rem; }
 }
 
 @media (min-width: 1280px) {
-  button.page-contents-toggle,
+  .page-title-row .page-options,
   .page-contents-panel { display: none; }
 }
 
@@ -1096,7 +1082,7 @@ html .nx-text-primary-600, html.dark .dark\:nx-text-primary-600 { color: var(--m
 @media print {
   .nextra-nav-container, .nextra-sidebar-container, .nextra-toc, footer, .reading-controls,
   .reading-continue, .nextra-content > main > .nx-border-t:has(> a[title]), .subheading-anchor,
-  .site-deck, .label-row { display: none !important; }
+  .site-deck, .label-row, .page-options, .page-crumbs { display: none !important; }
 
   *, *::before, *::after {
     color: #000 !important;
@@ -1104,6 +1090,8 @@ html .nx-text-primary-600, html.dark .dark\:nx-text-primary-600 { color: var(--m
     box-shadow: none !important;
   }
 
+  /* On paper, whatever the theme: also where the browser prints backgrounds */
+  html:root { color-scheme: light !important; background: #fff !important; }
   a { text-decoration: underline; }
   pre, figure, img, svg, tr, .mnd-chip { break-inside: avoid; }
   h1, h2, h3, summary { break-after: avoid; }

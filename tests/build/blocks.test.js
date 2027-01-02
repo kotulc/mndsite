@@ -39,7 +39,7 @@ test('test_a_block_that_does_not_read_names_its_page', () => {
 
 test('test_a_network_block_shows_one_of_its_lists', () => {
   expect(block_markup(page('network', 'show: charts\nplay: /play/'), 'a.md', at)).toContain('<SiteNetwork items={[{"show":"charts","play":"/play/"}]} />')
-  expect(() => block_markup(page('network', 'show: people'), 'a.md', at)).toThrow("has 'show: people', which can be projects, activity, charts")
+  expect(() => block_markup(page('network', 'show: people'), 'a.md', at)).toThrow("has 'show: people', which can be projects, members, activity, charts")
   expect(without_blocks(page('network', 'show: charts'))).toMatch(/^# Hi\n+After\n$/)
 })
 

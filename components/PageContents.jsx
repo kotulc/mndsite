@@ -1,6 +1,7 @@
 /**
  * The right sidebar: sections that fold: Description, Sections, Media, Activity, Related, in that order.
- * `display.toc` chooses which. Below the xl breakpoint the same blocks open from a button beside the title.
+ * `display.toc` chooses which. Over them are the page's options (PageOptions.jsx). Below the xl breakpoint those stand
+ * beside the title, and open the same blocks.
  */
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -9,6 +10,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import Block from './Block'
 import PageActivity from './PageActivity'
 import PageMedia from './PageMedia'
+import PageOptions from './PageOptions'
 import { useSection, find_page } from './SectionContext'
 import { folder_of } from './useResults'
 import siteConfig from '../site.config'
@@ -163,35 +165,37 @@ function Related({ links }) {
 }
 
 
-function ContentsToggle({ label, children, render_header }) {
-  const [open, set_open] = useState(false)
+function Panel({ tabs, save, render_header }) {
+  /** The page's options and what the one open shows: under them in the sidebar, where the first is open, or under the title. */
+  const names = Object.keys(tabs)
+  const [at, set_at] = useState(render_header ? null : names[0])
   const id = useId()
-  const button = useRef(null)
-  const panel = useRef(null)
+  const box = useRef(null)
+  const picked = useRef(false)
 
   useEffect(() => {
-    if (open) panel.current.focus()
-  }, [open])
+    if (render_header && at && picked.current) box.current.focus()
+  }, [at, render_header])
 
-  function close_on_escape(event) {
-    if (event.key !== 'Escape') return
-    event.stopPropagation()
-    set_open(false)
-    button.current.focus()
+  function pick(tab) {
+    picked.current = true
+    set_at(tab)
   }
 
+  function close_on_escape(event) {
+    if (event.key !== 'Escape' || !render_header) return
+    event.stopPropagation()
+    document.querySelector(`.page-option[aria-controls="${id}"][aria-expanded="true"]`)?.focus()
+    set_at(null)
+  }
+
+  const options = <PageOptions tabs={names} at={at} controls={id} onPick={pick} save={save} />
+  if (!render_header) return <div className="page-contents">{options}{at && <div id={id} className="mnd-side">{tabs[at]}</div>}</div>
   return (
     <>
-      {render_header(
-        <button type="button" className={`mnd-tool ${label ? 'mnd-tool-text' : 'icon-link'} page-contents-toggle`} ref={button}
-          aria-label={label ? undefined : 'Page contents'} aria-expanded={open} aria-controls={id} title={label ? undefined : 'Page contents'}
-          onClick={() => set_open(!open)}>
-          {label ?? <span className="page-contents-icon" aria-hidden="true">i</span>}
-        </button>
-      )}
-      <section id={id} className="page-contents-panel" ref={panel} tabIndex={-1}
-        aria-label="Page contents" hidden={!open} onKeyDown={close_on_escape}>
-        {children}
+      {render_header(options)}
+      <section id={id} className="page-contents-panel" ref={box} tabIndex={-1} aria-label="Page contents" hidden={!at} onKeyDown={close_on_escape}>
+        <div className="page-contents mnd-side">{tabs[at]}</div>
       </section>
     </>
   )
@@ -222,8 +226,11 @@ export default function PageContents({ order, on_navigate, render_header }) {
     feed, browse, media: !listing, activity: !listing && Boolean(siteConfig.network || (siteMeta.recent_posts || []).some(post => bare(post.href) !== bare(page.url))),
   }
   const shown = ORDER.filter(name => (name === 'feed' || name === 'browse' || order.includes(name)) && has[name])
+  // A page that is written can be a file; a listing is narrowed instead
+  const save = !listing
   // Media is known only in the browser, so it alone is no reason for a button that may open nothing
-  if (!shown.some(name => name !== 'media')) return render_header?.() ?? null
+  const talks = shown.some(name => name !== 'media')
+  if (!talks && !save) return render_header?.() ?? null
 
   const blocks = {
     description: () => <Block key="description" name="Description"><p className="page-contents-desc">{page.desc}</p></Block>,
@@ -234,12 +241,8 @@ export default function PageContents({ order, on_navigate, render_header }) {
     activity: () => <PageActivity key="activity" page={page} />,
     related: () => <Related key="related" links={related} />,
   }
-  const contents = <div className="page-contents mnd-side">{shown.map(name => blocks[name]())}</div>
-  if (!render_header) return contents
-
-  return (
-    <ContentsToggle key={page.url} label={listing ? 'Filter' : undefined} render_header={render_header}>
-      {contents}
-    </ContentsToggle>
-  )
+  const narrows = name => name === 'feed' || name === 'browse'
+  const tab = names => names.length > 0 && names.map(name => blocks[name]())
+  const tabs = Object.fromEntries(Object.entries({ filter: tab(shown.filter(narrows)), info: talks && tab(shown.filter(name => !narrows(name))) }).filter(([, held]) => held))
+  return <Panel key={page.url} {...{ tabs, save, render_header }} />
 }

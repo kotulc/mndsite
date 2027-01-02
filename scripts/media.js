@@ -48,25 +48,44 @@ function kinds_of(text, { decks, media }) {
 }
 
 
+// What each block of ours is, to one who asks what a page is made of
+const MADE = { stage: 'gallery', grid: 'gallery', compare: 'image', stack: 'presentation', mndmap: 'presentation', cards: 'diagram', visual: 'diagram', mermaid: 'diagram', network: 'network', app: 'app', video: 'video', form: 'form' }
+
+
+function blocks_of(text) {
+  /** How many of each kind of block a page or a part of one is made of, plain paragraphs aside: `{ table: 1, code: 2 }`. */
+  const counts = {}
+  const add = (kind, n = 1) => { if (n) counts[kind] = (counts[kind] ?? 0) + n }
+  for (const [block] of text.matchAll(FENCED)) {
+    const name = /^[`~]+\s*(\S*)/.exec(block)[1].toLowerCase()
+    add(Object.hasOwn(MADE, name) ? MADE[name] : 'code')
+  }
+  const plain = text.replace(FENCED, '\n\n')
+  const tables = plain.match(/^[ \t]*\|?[ \t]*:?-{3,}[-:| \t]*\|[-:| \t]*$/gm) ?? []
+  add('table', tables.length)
+  // A list is one block, however long
+  add('list', (plain.match(/(?:^|\n)(?![ \t]*(?:[-*+]|\d+\.)[ \t])[^\n]*\n(?=[ \t]*(?:[-*+]|\d+\.)[ \t]+\S)/g) ?? []).length)
+  add('quote', (plain.match(/(?:^|\n)(?!>)[^\n]*\n(?=>)/g) ?? []).length)
+  add('image', images_in(text).filter(item => item.url).length)
+  for (const { kind } of played_in(text)) add(kind)
+  return counts
+}
+
+
 function media_of(shown, order) {
-  /** Each medium once, by the first page showing it, with the other pages that do (`also`), and each diagram; in the order of the pages.
+  /** Each medium once, by the first page showing it, and each diagram; in the order of the pages.
    *  `shown` lists `{ page, title, text, url }` for a picture, with a `kind` for video and audio, and `{ page, title, text, block }` for a diagram. */
   const at = new Map(order.map((page, i) => [page.url, i]))
-  const seen = new Map()
+  const seen = new Set()
   return [...shown].sort((a, b) => at.get(a.page.url) - at.get(b.page.url)).flatMap(({ page, title, text, url, block, kind }) => {
     const shows = block && { layout: block.show, ...Object.fromEntries(TOLD.filter(k => block[k] != null).map(k => [k, block[k]])) }
     const key = url ?? JSON.stringify(shows)
     if (url !== undefined && !/^(\/(?!\/)|https?:\/\/)/.test(url)) return []
-    const had = seen.get(key)
-    if (had) {
-      if (had.page !== page.url && !had.also?.includes(page.url)) (had.also ??= []).push(page.url)
-      return []
-    }
-    const item = { kind: block ? 'diagram' : kind ?? 'image', title: String(title || page.name), ...(text && { text: String(text) }), ...(block ? { shows } : { url }), page: page.url, on: page.name }
-    seen.set(key, item)
-    return [item]
+    if (seen.has(key)) return []
+    seen.add(key)
+    return [{ kind: block ? 'diagram' : kind ?? 'image', title: String(title || page.name), ...(text && { text: String(text) }), ...(block ? { shows } : { url }), page: page.url, on: page.name }]
   })
 }
 
 
-module.exports = { images_in, kinds_of, media_of, played_in }
+module.exports = { blocks_of, images_in, kinds_of, media_of, played_in }

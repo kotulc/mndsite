@@ -54,7 +54,7 @@ rss:
 - An authored page at `feed.path` introduces the cards. Otherwise MndSite generates a **Feed** page.
 - The site root (`/`) and the Feed page itself are never feed items.
 - To open the Feed from `/`, set `landing_page` to the same path.
-- The Feed's sidebar holds **Subscribe**, **Filters** (one kind of post, and whether other sites' updates are listed) and **Tags**. On a small screen the **Filter** button opens them. Filters and order are shareable URLs.
+- A feed page you do not write is titled Recent Posts. Its sidebar holds **Subscribe**, **Filters** (one kind of post, and whether other sites' updates are listed) and **Tags**. On a small screen the **Filter** button opens them. Filters and order are shareable URLs.
 
 ## Subscriptions [#subscriptions]
 

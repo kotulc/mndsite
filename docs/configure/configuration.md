@@ -88,7 +88,7 @@ theme:
 | `nav_closed` | `[]` | Folders that start closed in the sidebar, such as `[posts]`. One opens beside its own pages |
 | `landing_page` | `none` | Route to open from `/`, such as `/guide/` or the Feed path |
 | `cards` | `./cards` when it holds any | Where the site's [system cards](/advanced/specifications/system-cards) are: a folder, a page, a list of them, or `{ from, title, description, explorer }`; `none` for no cards |
-| `hub` | none | The site this one belongs to: `{ title, url }`. Its link is the first icon in the navbar, on every page |
+| `hub` | none | The site this one belongs to: `{ title, url }`. Its link is the first icon in the navbar, on every page, circled on the page it leads to. A hub names its own page of members, `/hub/` |
 | `mirrors` | none | For sites served together under another address than their published one: `{ "https://example.org/shop/": "http://localhost:4200/shop/" }`. Links in pages to the first go to the second. A host's front page, `https://example.org/`, is only itself, since other sites may be in its folders |
 | `moved` | none | Old addresses of this site that are now elsewhere: `{ /old/: https://example.org/new/ }`. For a page of this site, `moved_from` in its frontmatter does it |
 | `network` | none | The address of the [network](#network) this site joins, such as `https://index.example.org/` |
@@ -150,7 +150,7 @@ nav_order:
 ## Pages and search [#pages-and-search]
 
 **Pages** (usually `/browse/`) lists every published page in the sidebar's order, in the look of the Feed: the folder each is in
-under its title, and what narrows it in the sidebar (a **Filter** button on a small screen). **Filters** are what a page holds: posts,
+under its title, and what narrows it in the sidebar (**Filter** of the page's options). **Filters** are what a page holds: posts,
 presentations, diagrams, pictures, video, audio, code examples. **Sections** are the folders of one site, so where several are listed they show once one is picked. **Tags** are the pages' own. The search box in the navbar searches from any page.
 
 - Typing answers under the box without leaving the page: matching tags first, then the best pages. Enter, or **See all**, opens Pages with every result. Before anything is typed, **Browse all pages** leads to every page.
@@ -273,6 +273,7 @@ to hide it, or use `[]` to hide them all. `crumbs` and `pages` (the [list of pag
 
 - `ribbon` keeps the navbar to search and icons on a site with several collections. It shows on every page, centred, and scrolls sideways where it does not fit. It stays in the site: a link to another address fails the build. Link another site from the navbar, as an icon.
 - Each link is a collection: the list of pages at the left keeps to it, and the build checks that no two overlap. [Collections](/configure/organize#collections)
+- Over the sidebar are the page's options: **Info** shows these blocks, **Filter** narrows a listing, and **Export** saves the page as a PDF or as PowerPoint, a slide for each section. On a small screen they are beside the title.
 - The sidebar is a stack of blocks that fold, and stay folded from page to page. They always run in the order below; `toc` only chooses which appear. Empty blocks are left out.
 - Below 1280px wide, a button beside the title opens the same blocks inline.
 

@@ -1,11 +1,13 @@
-/** What was worked on in each site's repository, beside the Feed: a bar for each of the last weeks, and the day of the last commit. The
- *  network's `api/commits` tells of it; where there is none, nothing is shown. */
+/** What was worked on in each site's repository, beside its posts: a bar for each of the last weeks, and the day of the last commit. A feed
+ *  of the network's news has every site's, any other its own with the last commits by name. The network's `api/commits` tells of it; where there
+ *  is none, nothing is shown. */
 import { useEffect, useState } from 'react'
 import Block from '../Block'
 import { SiteMark } from '../SiteIcon'
 import siteConfig from '../../site.config'
 
 const WEEKS = 12
+const NEWEST = 5
 const WEEK = 7 * 86400e3
 const BAR = { width: 4, gap: 1, height: 14 }
 const web = value => typeof value === 'string' && /^https?:\/\//i.test(value)
@@ -33,6 +35,11 @@ export function sites_of(answer) {
 }
 
 
+const same = (a, b) => Boolean(a && b) && a.replace(/(\.git)?\/*$/, '') === b.replace(/(\.git)?\/*$/, '')
+
+const is_own = ({ url, repo }) => same(repo, siteConfig.repo_url) || same(url, siteConfig.rss?.site_url)
+
+
 function Weeks({ counts }) {
   const most = Math.max(...counts, 1)
   return <svg className="feed-weeks" width={WEEKS * (BAR.width + BAR.gap)} height={BAR.height} aria-hidden="true">
@@ -47,11 +54,11 @@ function Weeks({ counts }) {
 export default function CommitActivity() {
   const [sites, setSites] = useState([])
   useEffect(() => {
-    if (!siteConfig.network || !siteConfig.feed?.network) return undefined
+    if (!siteConfig.network) return undefined
     const stop = new AbortController()
     fetch(`${siteConfig.network}api/commits`, { signal: stop.signal })
       .then(answer => answer.ok ? answer.json() : null)
-      .then(answer => { if (!stop.signal.aborted) setSites(sites_of(answer)) })
+      .then(answer => { if (!stop.signal.aborted) setSites(sites_of(answer).filter(site => siteConfig.feed?.network || is_own(site))) })
       .catch(() => { /* the feed stands without it */ })
     return () => stop.abort()
   }, [])
@@ -63,5 +70,7 @@ export default function CommitActivity() {
       <SiteMark icon={web(icon) ? icon : undefined} name={title} /><span>{title}</span>
       <Weeks counts={weeks_of(commits)} /><time className="mnd-count" dateTime={last.at}>{day(last.at)}</time>
     </a></li>
-  })}</ul></Block>
+  })}
+    {!siteConfig.feed?.network && sites[0].commits.slice(0, NEWEST).map(({ url, title, at }) => <li key={url}><a href={url} title={title}><span>{title}</span><time className="mnd-count" dateTime={at}>{day(at)}</time></a></li>)}
+  </ul></Block>
 }
